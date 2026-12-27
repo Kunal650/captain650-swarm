@@ -6,3 +6,6 @@ contact_links:
   - name: Audit the project yourself
     url: https://github.com/Kunal650/captain650-swarm/blob/main/docs/AUDIT.md
     about: Five-minute verification of the roster, ledger, release manifest, budget caps, board votes and reputation.
+  - name: Paid audit / work pack — read this first
+    url: https://github.com/Kunal650/captain650-swarm/blob/main/docs/RUNBOOK.md
+    about: How intake, quotes, payment verification, delivery and refunds work. Scoping facts only in a public issue — never secrets or customer data.

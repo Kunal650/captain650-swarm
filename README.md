@@ -37,6 +37,8 @@ PYTHONPATH=src python3 -m swarm650 export --out /tmp/swarm650-export
 PYTHONPATH=src python3 -m swarm650 commerce offers
 PYTHONPATH=src python3 -m swarm650 commerce quote --offer agent-audit-starter --currency INR
 PYTHONPATH=src python3 -m swarm650 commerce revenue
+PYTHONPATH=src python3 -m swarm650 intake template
+PYTHONPATH=src python3 -m swarm650 intake validate --record intake.json
 PYTHONPATH=src python3 -m swarm650 audit
 PYTHONPATH=src python3 -m swarm650 audit --markdown
 PYTHONPATH=src python3 -m swarm650 dashboard
@@ -87,12 +89,14 @@ methodology run on this repo itself, known gaps included),
 nothing posted or sent),
 [docs/PAGES.md](docs/PAGES.md) (exact GitHub Pages + CI enable
 steps; neither is live yet),
+[docs/RUNBOOK.md](docs/RUNBOOK.md) (client intake + delivery
+runbook: inquiry to refund, exact commands),
 [TRANSPARENCY.md](TRANSPARENCY.md) and
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-v1.4.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
+v1.5.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
 landing page + dashboard (`docs/index.html`, regenerate with
 `python3 -m swarm650 dashboard`; GitHub Pages is not enabled yet, so
 there is no public URL — exact enable steps in
@@ -130,7 +134,17 @@ client — plus an outreach kit of honest launch drafts
 posted or sent), and a landing-page polish of `docs/index.html`
 (honest hero, offers/pricing, sample-audit verdict, revenue at
 zero, board goals, ledger status; accessible, no JavaScript, no
-external assets — only github.com/Kunal650 links). CI is not
+external assets — only github.com/Kunal650 links), and a client
+intake kit + delivery runbook (`python3 -m swarm650 intake
+template|validate`, [docs/RUNBOOK.md](docs/RUNBOOK.md)): an audit /
+work-pack issue template that asks only non-sensitive scoping
+facts (an issue is public — never secrets or customer data), a
+local intake validator that rejects secrets/PII-shaped fields and
+produces a deterministic scoping summary with a suggested offer
+and quote inputs (records nothing, no network call), and the
+full inquiry → free scan → quote → payment verification →
+delivery → revenue → refund procedure with exact commands, time
+budgets, and what is never promised. CI is not
 running on GitHub yet (the workflow file cannot be pushed with
 the current app permissions — see [docs/FAQ.md](docs/FAQ.md)).
 See [CHANGELOG.md](CHANGELOG.md).
@@ -516,6 +530,45 @@ permissions). [docs/PAGES.md](docs/PAGES.md) gives the exact
 one-time owner steps for both — Pages from branch `main`, folder
 `/docs`, producing `https://kunal650.github.io/captain650-swarm/`
 once enabled — without claiming either is live.
+
+## Client intake and delivery runbook (v1.5)
+
+The front door for the earning engine, privacy-safe by construction:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 intake template > intake.json
+# edit intake.json: scoping facts only
+PYTHONPATH=src python3 -m swarm650 intake validate --record intake.json
+```
+
+An intake is a small JSON document of scoping facts — requested
+offer (or `not-sure`), intent, currency, workflow count, team-size
+band, stack, material that could be shared, records and budget
+controls today, timeline, a short goal summary. There is no field
+for a name, email, or credential, and validation rejects
+secrets-shaped and PII-shaped fields and values (including
+phone/card-shaped digit sequences in free text). Validation is
+local and read-only: no network call, nothing recorded, nothing
+leaves the machine. The deterministic summary states a suggested
+offer with reasons, readiness warnings, and the exact quote inputs
+for `commerce quote` — a suggestion is not a quote, not a charge,
+and not a promise of availability.
+
+Prefer to start in public? The *Audit / work-pack request* issue
+template mirrors the same fields and opens with the warning that
+matters: an issue is public, so share scoping facts only — never
+secrets, credentials, customer data, or contact/payment details.
+Material for an audit is agreed in writing first and shared only
+through a channel the maintainer confirms.
+
+[docs/RUNBOOK.md](docs/RUNBOOK.md) is the whole delivery
+procedure: inquiry → free scan → quote → payment verification
+(external, maintainer, from the provider/bank record — never a
+customer screenshot) → order record → delivery → public revenue
+→ refund path, with exact commands, per-offer time budgets, a
+quality checklist, and what is never promised (no guaranteed
+outcomes, no security certification, no credential access, no
+private side deals, no fake anything).
 
 ## Sister project: Captain650 Janata
 

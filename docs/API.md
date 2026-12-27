@@ -1,11 +1,12 @@
-# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0 additions marked)
+# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0/v1.5.0 additions marked)
 
 This document is the contract. It lists every CLI command, its flags
 and defaults, what it writes, the JSON formats it reads and writes,
 and the exit codes — verified against the v1.0.0 code by running the
 commands, with v1.1.0 additions (`simulate`, anchored `verify`)
-v1.2.0 additions (`commerce`), v1.3.0 additions (`audit`), and
-v1.4.0 additions (`dashboard --sample-audit`) verified the same way. If this document and the code disagree, that is a bug:
+v1.2.0 additions (`commerce`), v1.3.0 additions (`audit`),
+v1.4.0 additions (`dashboard --sample-audit`), and v1.5.0
+additions (`intake`) verified the same way. If this document and the code disagree, that is a bug:
 propose it on the board.
 
 ## Invocation and conventions
@@ -64,7 +65,8 @@ From v1.0.0, within the 1.x series:
    `...-task-templates/1`, `...-release-manifest/1`,
    `...-export/1`, `...-benchmark/1`,
    `...-simulation/1`, `...-offers/1`, `...-quote/1`,
-   `...-revenue-ledger/1`, `...-audit-report/1`) keeps its required fields and
+   `...-revenue-ledger/1`, `...-audit-report/1`,
+   `...-intake/1`, `...-intake-summary/1`) keeps its required fields and
    their meanings. Changes are **additive only**: new optional
    fields may appear (readers must ignore unknown fields in
    *output*; registry/template *input* validation stays strict, see
@@ -360,6 +362,27 @@ sample) instead of JSON. Exit `0` unless a finding fails
 (`1`); known gaps do not fail the audit; `--agents` below 100
 exits `2`. A broken tree produces `fail` findings, not a crash.
 
+### `intake …` (v1.5)
+
+The client intake kit (procedure: [RUNBOOK.md](RUNBOOK.md)).
+Local only: no network call, nothing recorded, nothing leaves
+the machine. Validation errors exit `2`.
+
+- `intake template` — prints a blank intake (Intake format
+  below) with placeholder values that themselves validate, so
+  the exact expected shape is visible. Edit every field before
+  use; the placeholders are not a real customer.
+- `intake validate --record PATH|- [--offers PATH]` — validates
+  a filled intake and prints the deterministic scoping summary
+  (Intake summary format below): suggested offer with stated
+  reasons, exact `quote_inputs` for `commerce quote`, readiness
+  warnings, next steps. Secrets-shaped and PII-shaped fields
+  and values are rejected (including phone/card-shaped digit
+  sequences in free text), as are unknown fields, missing
+  acknowledgements, and out-of-enum values. A suggestion is not
+  a quote, not a charge, and not a promise of availability;
+  scope is confirmed in writing before any quote is accepted.
+
 ## JSON formats
 
 ### Ledger (`transparency/ledger.jsonl`)
@@ -575,6 +598,58 @@ Markdown twin `docs/SAMPLE_AUDIT.md`; a sample describes the
 tree at generation time (the release anchor appended afterwards
 grows the ledger by one entry).
 
+### Intake (`captain650-swarm-intake/1`, v1.5)
+
+Input to `intake validate`; output of `intake template`. Fields
+(exactly these; unknown fields are rejected, `constraints` is
+the only optional one): `format`, `requested_offer` (a
+requestable offer ID — `free-scan`, `agent-audit-starter`,
+`swarm-work-pack`, `transparency-audit-pro`,
+`assurance-retainer` — or `not-sure`; sponsorship has nothing to
+scope and is refused), `intent` (`assess-transparency`,
+`produce-deliverable`, `ongoing-assurance`, `not-sure`),
+`currency` (`INR`|`USD`), `workflows` (integer 1–10),
+`team_size` (`solo`, `2-5`, `6-20`, `21+`), `agent_stack`
+(non-empty list from `custom-python`, `langchain`, `crewai`,
+`autogen`, `openai-agents`, `mcp`, `local-models`, `other`,
+`none-yet`; `none-yet` cannot combine), `material_available`
+(non-empty list from `public-repo`,
+`private-repo-description`, `architecture-doc`,
+`sample-logs-redacted`, `screenshots-redacted`,
+`goal-statement`, `none-yet`; `none-yet` cannot combine),
+`records_today` (`none`, `spreadsheets`, `provider-dashboard`,
+`custom-logs`, `hash-chained-ledger`, `not-sure`),
+`budget_controls` (`none`, `manual`, `provider-limits`,
+`hard-caps-in-code`, `not-sure`), `timeline` (`exploring`,
+`this-month`, `this-quarter`, `urgent`), `goal_summary`
+(non-empty, ≤ 500 chars), `constraints` (≤ 5 strings, ≤ 200
+chars each), `acknowledgements` (exactly
+`nothing_sensitive_shared` and `understand_issue_is_public`,
+both `true`). There is deliberately no field for a name, email,
+or credential; validation rejects secrets-shaped and
+PII-shaped fields/values anywhere in the document. The GitHub
+issue template
+(`.github/ISSUE_TEMPLATE/audit_work_pack_request.md`) mirrors
+these fields.
+
+### Intake summary (`captain650-swarm-intake-summary/1`, v1.5)
+
+Output of `intake validate`: `{"format", "valid",
+"intake_sha256", "requested_offer", "suggested_offer",
+"suggested_offer_name", "suggestion_reasons", "quote_inputs"
+{offer_id, currency, quantity, unit_price, total, command},
+"scoping", "readiness" {material_ready, warnings},
+"next_steps", "privacy", "note"}`. Deterministic for a given
+intake and catalogue. Suggestion rules: a requested offer is
+kept and sized by quantity (workflows per unit from the
+catalogue limits: 1 for scan/starter/work-pack/retainer, 3 for
+Audit Pro; retainer quantity is months); `not-sure` resolves by
+intent (`produce-deliverable` → work packs,
+`ongoing-assurance` → retainer), then scope (≥ 2 workflows →
+Audit Pro; one workflow with no material/records yet → free
+scan; otherwise Audit Starter). `intake_sha256` is the SHA-256
+of the intake's canonical JSON. Records nothing.
+
 ## Python API
 
 Stable public surface (signatures preserved across 1.x; validation
@@ -594,6 +669,7 @@ raises `ValueError`):
 - `swarm650.benchmark`: `run_benchmark`
 - `swarm650.simulate` (v1.1): `run_simulation(seed="captain650", agents=10000, scenarios=None)`, `SCENARIO_NAMES`, `SIMULATION_FORMAT`
 - `swarm650.commerce` (v1.2): `load_offers`, `validate_offers`, `list_offers`, `get_offer`, `make_quote`, `verify_quote`, `quote_hash`, `load_revenue`, `validate_revenue`, `revenue_summary`, `OrderBook(revenue_path, offers_path)` with `record`, `transition`, `list`, `summary`, `save`; `assert_no_pii`, `CURRENCIES`, `ORDER_STATUSES`, `TRANSITIONS`
+- `swarm650.intake` (v1.5): `intake_template`, `validate_intake`, `summarize_intake(intake, offers_path=...)`, `intake_hash`, `INTAKE_FORMAT`, `INTAKE_SUMMARY_FORMAT`, `REQUESTABLE_OFFERS`, `INTENTS`, `TEAM_SIZES`, `AGENT_STACKS`, `MATERIAL_KINDS`, `RECORDS_TODAY`, `BUDGET_CONTROLS`, `TIMELINES`
 - `swarm650.audit` (v1.3): `run_audit(root='.', agents=10000, ledger=..., board=..., registry=..., templates=..., offers=..., revenue=..., manifest=...)`, `render_audit_markdown`, `report_hash`, `verify_audit_report`, `AUDIT_FORMAT`
 - `swarm650.dashboard`: `render_dashboard`, `write_dashboard`
 - `swarm650.cli`: `main(argv=None) -> int` (the exit codes above)

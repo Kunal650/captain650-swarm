@@ -19,6 +19,7 @@ from .templates import (DEFAULT_TEMPLATES, get_template, instantiate,
 from .commerce import (CURRENCIES, DEFAULT_OFFERS, DEFAULT_REVENUE,
                        ORDER_STATUSES, OrderBook, get_offer,
                        list_offers, load_offers, make_quote)
+from .intake import intake_template, summarize_intake
 
 
 def _add_worker_args(parser):
@@ -330,6 +331,20 @@ def _main(argv=None):
                     default="transparency/release-manifest.json")
     au.add_argument("--markdown", action="store_true",
                     help="print the Markdown rendering instead of JSON")
+    ik = sub.add_parser("intake", help="client intake kit: "
+                        "non-sensitive scoping in, deterministic "
+                        "offer suggestion out; local only, records "
+                        "nothing (v1.5)")
+    iksub = ik.add_subparsers(dest="intake_cmd", required=True)
+    ikt = iksub.add_parser("template", help="print a blank intake "
+                           "JSON to edit (placeholder values)")
+    ikv = iksub.add_parser("validate", help="validate a filled "
+                           "intake and print the scoping summary + "
+                           "suggested offer/quote inputs")
+    ikv.add_argument("--record", required=True,
+                     help="path to the intake JSON file, or - "
+                          "for stdin")
+    ikv.add_argument("--offers", default=DEFAULT_OFFERS)
     args = p.parse_args(argv)
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
@@ -608,4 +623,25 @@ def _main(argv=None):
         else:
             print(json.dumps(out, indent=2))
         return 1 if out["verdict"] == "fail" else 0
+    elif args.cmd == "intake":
+        try:
+            if args.intake_cmd == "template":
+                out = intake_template()
+            else:  # validate
+                if args.record == "-":
+                    raw = sys.stdin.read()
+                else:
+                    with open(args.record, encoding="utf-8") as fh:
+                        raw = fh.read()
+                try:
+                    record = json.loads(raw)
+                except ValueError as exc:
+                    raise ValueError(
+                        f"intake record is not valid JSON: {exc}")
+                out = summarize_intake(record,
+                                       offers_path=args.offers)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2))
     return 0

@@ -171,3 +171,14 @@ launch drafts (drafts only, nothing posted or sent) are in
 [OUTREACH.md](OUTREACH.md). Progress is measured the only way this
 project measures anything: in public, in the ledger, starting
 from zero.
+
+Since v1.5 the front door is formalised: a client intake kit
+(`python3 -m swarm650 intake template|validate` — non-sensitive
+scoping facts only, secrets/PII-shaped fields rejected in code,
+deterministic suggested offer with exact quote inputs, local
+only and recording nothing), an audit/work-pack GitHub issue
+template with the public-issue warning, and
+[RUNBOOK.md](RUNBOOK.md): the full inquiry → free scan → quote →
+payment verification → delivery → revenue → refund procedure
+with exact commands, per-offer time budgets, and what is never
+promised.

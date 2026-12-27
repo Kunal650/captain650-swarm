@@ -118,3 +118,20 @@
     until it is. The sister project, Captain650 Janata, is
     cross-linked as what it is: a separate repo with its own
     ledger and revenue book — no shared numbers.
+20. Intake asks for scoping facts, never for trust (v1.5): the
+    client intake kit (`python3 -m swarm650 intake
+    template|validate`, the audit/work-pack issue template) has
+    no field for a name, email, credential, or customer data,
+    and validation rejects secrets-shaped and PII-shaped fields
+    and values in code. Validation is local and read-only —
+    nothing is recorded, no network call is made — and the
+    deterministic summary's suggested offer is stated with its
+    reasons, never presented as a quote or a promise. The
+    delivery runbook (docs/RUNBOOK.md) publishes the whole
+    inquiry-to-refund procedure with exact commands: scope
+    confirmed in writing, quote hash recomputable, payment
+    verified by the maintainer from the provider/bank record
+    (never a customer screenshot), order recorded at the
+    catalogue amount with the customer as a salted hash,
+    refunds recorded the same day. What is never promised is
+    written down too.

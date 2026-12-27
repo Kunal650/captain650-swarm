@@ -33,9 +33,10 @@ not sales.
       safety claims (`simulate`), (4) the earning model and the
       revenue ledger starting at zero. Each post links the exact
       command to verify its claim.
-- [ ] Captain650: write the free-scan intake checklist (what to
-      share, what never to share — no credentials, ever) and a
-      one-page scan report template, so scans are consistent.
+- [x] Captain650: free-scan intake checklist — shipped in v1.5
+      as the intake kit (`intake template|validate`, audit/
+      work-pack issue template) and docs/RUNBOOK.md (what to
+      share, what never to share — no credentials, ever).
 - [ ] Kunal (optional, his call): enable GitHub Pages for the
       dashboard and GitHub Sponsors tiers; both are settings only
       the repo owner can change. The plan does not block on them.

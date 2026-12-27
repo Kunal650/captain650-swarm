@@ -6,9 +6,10 @@ the release, the budget caps, the board votes, agent reputation,
 benchmarks, public data exports, the worker registry, the
 task templates, the end-to-end example, the adversarial
 simulation, the earning engine (offers, quotes, public
-revenue), the sample self-audit report, and the landing page
+revenue), the sample self-audit report, the landing page, and
+the client intake kit
 yourself in about five minutes. Every expected output below
-was produced by running these exact commands against v1.4.0.
+was produced by running these exact commands against v1.5.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -55,11 +56,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v1.4.0 (the count grows with later versions; `valid` is
+Expected at v1.5.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 54}
+{"valid": true, "entries": 55}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -81,7 +82,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 70 shipped files, checks them
+This recomputes the SHA-256 of all 74 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -133,7 +134,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v1.4.0: four seeded goals, each `status: "voting"` with
+Expected at v1.5.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -223,7 +224,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 54`,
+`"board_goals": 4`, `"ledger_entries": 55`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -325,13 +326,13 @@ cannot also rewrite):
 ```bash
 HEAD=$(tail -1 transparency/ledger.jsonl | python3 -c \
   'import json,sys; print(json.load(sys.stdin)["hash"])')
-python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 54
+python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 55
 echo "exit=$?"
-python3 -m swarm650 verify --expect-entries 53
+python3 -m swarm650 verify --expect-entries 54
 echo "exit=$?"
 ```
 
-Expected: first `"valid": true`, `"entries": 54`, `"errors": []`,
+Expected: first `"valid": true`, `"entries": 55`, `"errors": []`,
 `exit=0`; second `"valid": false` with an error naming the count
 mismatch, `exit=1`. Methodology and the full actual run:
 [docs/SIMULATION.md](SIMULATION.md).
@@ -409,7 +410,7 @@ print('external urls:', len(urls),
 for needle in ("10,000 deterministic lightweight agents",
                "pass-with-known-gaps",
                "0 orders", "net ₹0", "net $0",
-               "G-51fac1605f", "54 entries", "chain valid",
+               "G-51fac1605f", "55 entries", "chain valid",
                "captain650-janata"):
     print(repr(needle), needle in page)
 print('script tags:', page.lower().count('<script'))
@@ -427,20 +428,68 @@ board goals and ledger status are rendered from the same public
 files the CLI reads, so the page cannot claim numbers the repo
 does not back up. Regenerate twice and diff: identical bytes.
 Honest circularity, as with the sample audit: the shipped
-`docs/index.html` snapshot was generated before the v1.4.0
-release event was anchored, so it shows 53 ledger entries; a
-fresh regeneration shows 54. And the page is Pages-ready but
+`docs/index.html` snapshot was generated before the v1.5.0
+release event was anchored, so it shows 54 ledger entries; a
+fresh regeneration shows 55. And the page is Pages-ready but
 **GitHub Pages is not enabled yet** — there is no public URL,
 and CI is not running on GitHub; the exact owner steps for
 both are in [PAGES.md](PAGES.md).
 
-## 14. The test suite (~30 seconds)
+## 14. Client intake: scoping in, suggestion out, nothing recorded (~30 seconds)
+
+```bash
+cat > /tmp/swarm650-intake.json <<'JSON'
+{
+  "format": "captain650-swarm-intake/1",
+  "requested_offer": "not-sure",
+  "intent": "assess-transparency",
+  "currency": "INR",
+  "workflows": 1,
+  "team_size": "2-5",
+  "agent_stack": ["custom-python"],
+  "material_available": ["architecture-doc"],
+  "records_today": "custom-logs",
+  "budget_controls": "manual",
+  "timeline": "this-month",
+  "goal_summary": "Support agents answer tickets; we cannot prove what each run cost.",
+  "constraints": [],
+  "acknowledgements": {
+    "nothing_sensitive_shared": true,
+    "understand_issue_is_public": true
+  }
+}
+JSON
+python3 -m swarm650 intake validate --record /tmp/swarm650-intake.json
+echo "exit=$?"
+```
+
+Expected: `"valid": true`, `"suggested_offer":
+"agent-audit-starter"`, quote inputs totalling `4999` INR with
+the exact `commerce quote` command to issue it,
+`"intake_sha256":
+"d0e6c283d1faa7ee6ceb9d9cf3862f419060950c1f6d27c1afc546e422265ef8"`,
+and `exit=0`. Run it twice and diff: byte-identical. Validation
+is local and read-only — re-run section 2 and the public ledger
+count is unchanged, and no order was recorded. Now try to sneak
+identity in — add an `"email"` field, a phone-shaped digit
+sequence in `goal_summary`, or a secrets-shaped field, and
+validation refuses with `exit=2` and an error naming the field:
+there is deliberately no field for a name, email, or credential.
+The GitHub issue template
+(`.github/ISSUE_TEMPLATE/audit_work_pack_request.md`) mirrors
+these fields for public starts and opens with the warning that
+an issue is public; its embedded JSON example validates with
+the same command. A suggestion is not a quote, not a charge, and
+not a promise of availability — the full inquiry-to-refund
+procedure is [RUNBOOK.md](RUNBOOK.md).
+
+## 15. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 129 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 141 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove
@@ -458,7 +507,10 @@ public revenue ledger honestly starts at zero, a sample
 self-audit report (section 12) whose findings, known gaps, and
 report hash you just recomputed yourself, and a landing page
 (section 13) whose every number comes from those same public
-files, with no JavaScript and no external assets.
+files, with no JavaScript and no external assets, and a client
+intake kit (section 14) that accepts only non-sensitive scoping
+facts, rejects secrets/PII-shaped fields in code, and produces
+a deterministic suggested offer while recording nothing.
 
 It does not prove the 10,000 agents are 10,000 large models (they are
 lightweight registered agents; real model workers are batched and

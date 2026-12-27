@@ -4,6 +4,56 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v1.5.0 — Client intake kit and delivery runbook
+
+Additive only, per the 1.x stability promise: one new command
+(`intake template|validate`), two new formats
+(`captain650-swarm-intake/1`, `...-intake-summary/1`), no changed
+meanings. The earning engine gets a privacy-safe front door and a
+published delivery procedure.
+
+- Intake kit (`src/swarm650/intake.py`,
+  `python3 -m swarm650 intake template|validate --record PATH|-`):
+  a strict scoping schema — requested offer or `not-sure`, intent,
+  currency, workflow count, team-size band, stack, shareable
+  material, records/budget controls today, timeline, short goal
+  summary, bounded constraints, two required acknowledgements.
+  There is no field for a name, email, or credential, and
+  validation rejects secrets-shaped and PII-shaped fields and
+  values (the registry/commerce scans) plus phone/card-shaped
+  digit sequences in free text. Validation is local and
+  read-only: no network call, nothing recorded, nothing leaves
+  the machine. The deterministic summary
+  (`captain650-swarm-intake-summary/1`) carries the intake
+  SHA-256, a suggested offer with stated reasons (a requested
+  offer is kept and sized by the catalogue's per-unit workflow
+  limits; otherwise intent/scope rules), exact quote inputs for
+  `commerce quote`, readiness warnings, and next steps. A
+  suggestion is not a quote, not a charge, and not a promise of
+  availability.
+- Audit/work-pack issue template
+  (`.github/ISSUE_TEMPLATE/audit_work_pack_request.md`): mirrors
+  the intake fields for public starts and opens with the warning
+  that an issue is public — scoping facts only, never secrets,
+  credentials, customer data, or contact/payment details. Its
+  embedded JSON example is tested against the validator so the
+  two doors cannot drift. Issue-template config gains a
+  runbook contact link.
+- Delivery runbook (`docs/RUNBOOK.md`): inquiry → free scan →
+  quote → payment verification (external, maintainer, from the
+  provider/bank record — never a customer screenshot) → order
+  record → delivery → public revenue → refund/cancellation, with
+  exact commands, per-offer time budgets, a delivery quality
+  checklist, and what is never promised (no guaranteed outcomes,
+  no security certification or legal advice, no credential
+  access, no private side deals, no fake anything).
+- Dashboard offers section links the intake kit, the issue
+  template, and the runbook. Sample audit regenerated against
+  the v1.5.0 tree (verdict still pass-with-known-gaps). README,
+  roadmap, architecture, transparency charter, API contract,
+  FAQ, earning/launch docs and audit guide updated (new intake
+  section, exact outputs re-run). 141 tests.
+
 ## v1.4.0 — Landing page and dashboard polish
 
 Additive only, per the 1.x stability promise: one new optional

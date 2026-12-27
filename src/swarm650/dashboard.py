@@ -3,7 +3,8 @@
 History: dashboard v0.2; board v0.5; reputation v0.6; benchmark/export
 pointers v0.8; worker registry and task templates v0.9; adversarial
 simulation v1.1; earning engine v1.2; sample self-audit and outreach
-kit v1.3; landing-page polish ready for GitHub Pages v1.4.
+kit v1.3; landing-page polish ready for GitHub Pages v1.4; client
+intake + delivery runbook pointers v1.5.
 
 Zero dependencies: reads the deterministic roster, the hash-chained
 transparency ledger, the community board, the offer catalogue, the
@@ -366,6 +367,15 @@ is processed here, no card data is collected, and taxes/fees are
 explicitly not included. Model, pricing rationale and honest risks:
 <a href="{REPO_URL}/blob/main/docs/EARNING.md">docs/EARNING.md</a>;
 launch plan: <a href="{REPO_URL}/blob/main/docs/LAUNCH.md">docs/LAUNCH.md</a>.</p>
+<p>Start with the intake kit: non-sensitive scoping facts only
+(<span class="mono">python3 -m swarm650 intake template</span>, then
+<span class="mono">intake validate</span> — local only, records
+nothing, secrets/PII-shaped fields rejected), or the public
+<a href="{REPO_URL}/issues/new?template=audit_work_pack_request.md">audit /
+work-pack request template</a> — an issue is public, so never post
+secrets, credentials, or customer data. The full inquiry-to-refund
+procedure, with exact commands and what is never promised, is the
+<a href="{REPO_URL}/blob/main/docs/RUNBOOK.md">delivery runbook</a>.</p>
 <table><caption>Public offer catalogue (deliverables, limits and refund terms in commerce/offers.json)</caption>
 <thead><tr><th scope="col">Offer</th><th scope="col">INR</th><th scope="col">USD</th><th scope="col">Turnaround</th></tr></thead>
 <tbody>{offer_rows}</tbody></table>

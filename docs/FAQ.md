@@ -255,6 +255,26 @@ The two projects cross-link for discoverability; neither claims
 the other's numbers, revenue or results, and buying from one
 buys nothing in the other.
 
+## How do I request an audit or work pack? What should I share?
+
+Start with scoping facts only — never secrets, credentials,
+customer data, or contact/payment details. Two doors with the
+same fields: the *Audit / work-pack request* GitHub issue
+template (an issue is **public**, and the template says so at
+the top), or a local intake file you validate on your own
+machine (`python3 -m swarm650 intake template`, edit, then
+`intake validate --record intake.json` — local only, records
+nothing, and rejects secrets/PII-shaped fields in code). You get
+a deterministic summary with a suggested offer, stated reasons,
+and exact quote inputs; a suggestion is not a quote or a promise
+of availability. Scope is confirmed in writing before any quote
+is accepted, material is shared only as agreed (never credential
+access), payment is by invoice/external provider and verified by
+the maintainer from the provider/bank record, and the order —
+customer as a salted hash only — lands in the public revenue
+book. The whole procedure, including refunds and what is never
+promised, is in [RUNBOOK.md](RUNBOOK.md).
+
 ## What license?
 
 MIT. Open source, no hidden core — see [LICENSE](../LICENSE).

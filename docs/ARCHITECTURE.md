@@ -288,3 +288,29 @@ The page is Pages-ready but GitHub Pages is not enabled yet, and CI
 is not running on GitHub; `docs/PAGES.md` documents the exact
 owner steps for both and the URL Pages will produce, without
 claiming either is live.
+
+## Client intake and delivery runbook (v1.5)
+
+`src/swarm650/intake.py` is the earning engine's front door: a
+strict scoping schema (`captain650-swarm-intake/1` — requested
+offer or `not-sure`, intent, currency, workflow count, team-size
+band, stack, shareable material, records/budget controls today,
+timeline, short goal summary, bounded constraints, two required
+acknowledgements) validated with the same secrets scan as the
+registry and the commerce PII scan, plus a phone/card-shaped
+digit-sequence check on free text. There is no identity field to
+fill in. `summarize_intake` is a pure function of the intake and
+the public offer catalogue: deterministic suggested offer with
+stated reasons (requested offer kept and sized by the catalogue's
+per-unit workflow limits; otherwise intent/scope rules), exact
+quote inputs, readiness warnings, and next steps. It records
+nothing and makes no network call; the CLI (`intake
+template|validate`, `--record PATH|-`) is additive. The GitHub
+issue template mirrors the fields for public starts, with the
+public-issue warning, and its embedded JSON example is tested
+against the validator so the two doors cannot drift.
+`docs/RUNBOOK.md` documents the maintainer procedure the code
+cannot enforce: scope in writing, quote, external payment
+verification from the provider/bank record, order recording,
+delivery checklist and time budgets, refunds — and what is
+never promised. The dashboard offers section links both.
