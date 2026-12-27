@@ -204,3 +204,20 @@ to the template's suggested credits, and records the template in
 close, dispatch via template + registry worker, reputation,
 export — against a throwaway board/ledger with deterministic
 output (`docs/END_TO_END.md`).
+
+## Adversarial simulation (v1.1)
+`src/swarm650/simulate.py` attacks the system's own safety
+properties in throwaway state: hostile workers (overcharge,
+mismatched result, mid-run crash, estimate failure), budget
+exhaustion, vote ties, quorum failure, duplicate votes across both
+identity kinds, duplicate PR imports, secrets injected into the
+worker registry, and ledger mid-chain edits, reordering,
+truncation, and full-history rewriting with recomputed hashes.
+Scenarios are deterministic per seed, report expected vs observed
+as JSON (`captain650-swarm-simulation/1`), and never touch the
+public board or ledger. The exercise exposed the chain's honest
+limit — truncation and rewriting are self-consistent and invisible
+to `verify` alone — so v1.1 adds anchored verification
+(`ledger.verify_anchored`, CLI `verify --expect-head/--expect-entries`)
+comparing head hash and entry count against a published anchor.
+Methodology and an actual run: docs/SIMULATION.md.

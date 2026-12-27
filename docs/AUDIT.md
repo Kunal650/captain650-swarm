@@ -4,9 +4,10 @@ You don't have to trust Captain650. With a fresh clone and Python 3.11+
 (no dependencies to install), you can verify the roster, the ledger,
 the release, the budget caps, the board votes, agent reputation,
 benchmarks, public data exports, the worker registry, the
-task templates, and the end-to-end example
-yourself in about five minutes. Every expected output below was
-produced by running these exact commands against v1.0.0.
+task templates, the end-to-end example, and the adversarial
+simulation yourself in about five minutes. Every expected output
+below was produced by running these exact commands against
+v1.1.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -53,11 +54,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v1.0.0 (the count grows with later versions; `valid` is
+Expected at v1.1.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 50}
+{"valid": true, "entries": 51}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -79,7 +80,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 54 shipped files, checks them
+This recomputes the SHA-256 of all 57 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -131,7 +132,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v1.0.0: four seeded goals, each `status: "voting"` with
+Expected at v1.1.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -221,7 +222,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 50`,
+`"board_goals": 4`, `"ledger_entries": 51`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -290,13 +291,57 @@ ledger that are deleted afterwards: re-run section 2 and the
 public ledger count is unchanged, and the three example votes
 never touched the real board.
 
-## 10. The test suite (~30 seconds)
+## 10. Attack it yourself: adversarial simulation (~30 seconds)
+
+```bash
+python3 -m swarm650 simulate
+echo "exit=$?"
+```
+
+Expected: `"summary": {"total": 15, "held": 15, "failed": 0}`,
+`"all_held": true`, `exit=0`. Fifteen deterministic scenarios
+attack the budget cap (overcharging, mismatched, crashing and
+quote-failing workers; budget exhaustion), the vote rules (tie,
+quorum failure, duplicate votes across both identity kinds,
+duplicate PR imports), the registry secrets scan, and the ledger
+(mid-chain edit, reorder, truncation, full-history rewrite) —
+each in throwaway state, each reporting expected vs observed.
+Re-run section 2 afterwards: the public ledger count is
+unchanged. Run it again and diff: byte-identical. Change
+`--seed` and the attack amounts change; every property must
+still hold.
+
+Two scenarios state an honest limit in their own output:
+`ledger_truncation` and `ledger_rewrite_rehash` report
+`"chain_alone_valid": true` with `"anchored_valid": false` —
+deleting the tail or rewriting history with fresh hashes leaves
+a self-consistent chain, detectable only against an anchored
+head hash / entry count published elsewhere. That comparison is
+one command (here anchored on the values from section 2 and the
+release manifest; a real anchor comes from a copy an attacker
+cannot also rewrite):
+
+```bash
+HEAD=$(tail -1 transparency/ledger.jsonl | python3 -c \
+  'import json,sys; print(json.load(sys.stdin)["hash"])')
+python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 51
+echo "exit=$?"
+python3 -m swarm650 verify --expect-entries 50
+echo "exit=$?"
+```
+
+Expected: first `"valid": true`, `"entries": 51`, `"errors": []`,
+`exit=0`; second `"valid": false` with an error naming the count
+mismatch, `exit=1`. Methodology and the full actual run:
+[docs/SIMULATION.md](SIMULATION.md).
+
+## 11. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 83 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 97 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove
@@ -306,13 +351,17 @@ tamper-evident: deterministic roster, intact hash chain, files
 matching the anchored manifest, budget caps enforced in code, board
 tallies matching ledger events, reputation replayable from history,
 coordination throughput measured on your own machine, a worker
-registry that describes without granting trust, and template runs
-recorded in the chain before they start.
+registry that describes without granting trust, template runs
+recorded in the chain before they start, and fifteen adversarial
+scenarios that attack those properties and report expected vs
+observed.
 
 It does not prove the 10,000 agents are 10,000 large models (they are
 lightweight registered agents; real model workers are batched and
 capped), it does not prove voter identity (self-asserted, see above),
-and the release anchor is not an identity signature (no key yet).
+the release anchor is not an identity signature (no key yet), and
+the chain alone cannot see truncation or a full rewrite with fresh
+hashes — only an anchored head/count comparison can (section 10).
 Those limits are stated in the README, the transparency charter, and
 here — if you find a claim anywhere in this repo that the code does
 not back up, that is a bug: propose it on the board.

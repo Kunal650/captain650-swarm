@@ -1,6 +1,6 @@
 """Generate the public Captain650 Swarm dashboard (v0.2; board v0.5,
 reputation v0.6; benchmark/export pointers v0.8; worker registry and
-task templates v0.9).
+task templates v0.9; adversarial simulation v1.1).
 
 Zero dependencies: reads the deterministic roster and the hash-chained
 transparency ledger, verifies the chain, and emits one self-contained
@@ -189,6 +189,20 @@ versioned public plans; running one records a
 below before the run starts.</p>
 <table><tr><th>Worker</th><th>Kind</th><th>Capabilities</th><th>Network</th><th>Maintainer</th></tr>{registry_rows}</table>
 <table><tr><th>Template</th><th>Title</th><th>Role sequence</th><th>Steps</th><th>Budget guidance</th></tr>{template_rows}</table></section>
+<section><h2>Adversarial simulation</h2>
+<p>Safety claims, attacked on purpose: <span class="mono">python3 -m
+swarm650 simulate</span> runs 15 deterministic scenarios against
+throwaway state — overcharging and crashing workers, budget
+exhaustion, tied and below-quorum votes, duplicate votes and PR
+imports, secrets smuggled into the worker registry, and ledger
+editing, reordering, truncation and full-history rewriting — and
+reports expected vs observed for each. The public board and ledger
+are never touched. Honest limit, stated in the output: truncation
+and a full rewrite with fresh hashes are invisible to the chain
+alone and are caught only against an anchored head hash / entry
+count (<span class="mono">verify --expect-head HASH
+--expect-entries N</span>). Methodology and an actual run:
+<span class="mono">docs/SIMULATION.md</span>.</p></section>
 <section><h2>Transparency ledger</h2>
 <table><tr><th>#</th><th>Event</th><th>Hash</th></tr>{ledger_rows}</table>
 <p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>

@@ -32,6 +32,7 @@ PYTHONPATH=src python3 -m swarm650 work --goal "Design a public AI research lab"
 PYTHONPATH=src python3 -m swarm650 board list
 PYTHONPATH=src python3 -m swarm650 reputation
 PYTHONPATH=src python3 -m swarm650 benchmark
+PYTHONPATH=src python3 -m swarm650 simulate
 PYTHONPATH=src python3 -m swarm650 export --out /tmp/swarm650-export
 PYTHONPATH=src python3 -m swarm650 registry list
 PYTHONPATH=src python3 -m swarm650 registry select --role researcher --budget 100
@@ -70,12 +71,14 @@ promise), [docs/FAQ.md](docs/FAQ.md) (honest answers, including
 what is *not* live yet), [docs/END_TO_END.md](docs/END_TO_END.md)
 (the whole flow in one runnable example),
 [docs/PERFORMANCE.md](docs/PERFORMANCE.md) (scale proof),
+[docs/SIMULATION.md](docs/SIMULATION.md) (attack the safety claims
+yourself),
 [TRANSPARENCY.md](TRANSPARENCY.md) and
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-v1.0.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+v1.1.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
 dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`;
 GitHub Pages is not enabled yet, so there is no public dashboard URL),
 model-backed worker adapters with hard budget caps (including a
@@ -92,7 +95,10 @@ benchmarks at advertised scale, deterministic public data exports
 (`templates/tasks.json`), board dispatch through a template and a
 registry-selected worker, a runnable end-to-end example
 (`examples/end_to_end.py`), and a documented public API with a
-1.x stability promise ([docs/API.md](docs/API.md)). CI is not
+1.x stability promise ([docs/API.md](docs/API.md)), and an
+adversarial simulation suite (`python3 -m swarm650 simulate`,
+[docs/SIMULATION.md](docs/SIMULATION.md)) that attacks the budget
+caps, vote rules, registry and ledger in throwaway state. CI is not
 running on GitHub yet (the workflow file cannot be pushed with
 the current app permissions — see [docs/FAQ.md](docs/FAQ.md)).
 See [CHANGELOG.md](CHANGELOG.md).
@@ -240,6 +246,7 @@ Scale proof, not adjectives:
 
 ```bash
 PYTHONPATH=src python3 -m swarm650 benchmark
+PYTHONPATH=src python3 -m swarm650 simulate
 PYTHONPATH=src python3 -m swarm650 export --out /tmp/swarm650-export
 ```
 
@@ -345,3 +352,24 @@ exits 1 instead of crashing, validation errors exit 2 with
 `{"error": ...}` on stderr, and `board dispatch` exits 2 when the
 dispatched run was not accepted, exactly like `work` and
 `template run`.
+
+## Adversarial simulation (v1.1)
+
+```bash
+PYTHONPATH=src python3 -m swarm650 simulate
+PYTHONPATH=src python3 -m swarm650 verify --expect-head <hash> --expect-entries <n>
+```
+
+Fifteen deterministic scenarios attack the safety claims — an
+overcharging worker, a crashing worker, budget exhaustion, tied
+and below-quorum votes, duplicate votes and PR imports, secrets
+smuggled into the worker registry, and ledger editing, reordering,
+truncation and full-history rewriting — each in throwaway state,
+each reporting expected vs observed as JSON. The public board and
+ledger are never touched, and the same seed produces byte-identical
+output anywhere. Honest limit, stated in the output itself:
+truncating the ledger tail or rewriting history with fresh hashes
+leaves a chain that verifies — those are caught only against an
+anchored head hash / entry count, which is what the new
+`verify --expect-head/--expect-entries` flags compare against.
+Methodology and an actual run: [docs/SIMULATION.md](docs/SIMULATION.md).

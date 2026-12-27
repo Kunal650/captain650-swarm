@@ -4,6 +4,38 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v1.1.0 — Adversarial/chaos simulation
+
+Additive only, per the 1.x stability promise: one new command, two
+new optional flags, one new format, no changed meanings.
+
+- Adversarial simulation (`src/swarm650/simulate.py`,
+  `python3 -m swarm650 simulate [--seed TEXT] [--agents N]
+  [--scenario NAME]...`): fifteen deterministic seeded scenarios
+  attack the safety claims in throwaway state — overcharging,
+  mismatched, crashing and quote-failing workers; budget
+  exhaustion; vote ties, quorum failure, duplicate votes across
+  both identity kinds, duplicate PR imports; secrets-shaped fields
+  and values injected into the worker registry; ledger mid-chain
+  edits, reordering, truncation and full-history rewriting with
+  recomputed hashes. Machine-readable JSON
+  (`captain650-swarm-simulation/1`) with expected vs observed per
+  scenario; exit 0 iff every property held. The public board and
+  ledger are never touched; the same seed is byte-identical
+  anywhere. Methodology and an actual run: `docs/SIMULATION.md`.
+- Anchored ledger verification (`verify --expect-head HASH
+  --expect-entries N`, `ledger.verify_anchored` / `head_hash`):
+  the simulation states the honest limit plainly — truncating the
+  ledger tail or rewriting history with fresh hashes leaves a
+  chain that verifies on its own. Those attacks are detected only
+  against an anchored head hash / entry count published elsewhere
+  (release manifest, dashboard, saved copy); the new flags make
+  that comparison one command, naming each mismatch.
+- Dashboard gained an adversarial-simulation section; README,
+  roadmap, architecture, transparency charter, API contract and
+  audit guide updated (new simulation section, exact outputs
+  re-run). 97 tests.
+
 ## v1.0.0 — Stability milestone
 
 The journey: v0.1 registered 10,000 deterministic agents under

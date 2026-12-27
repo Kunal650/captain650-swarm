@@ -1,9 +1,10 @@
-# Public API and stability promise (v1.0.0)
+# Public API and stability promise (v1.0.0; v1.1.0 additions marked)
 
 This document is the contract. It lists every CLI command, its flags
 and defaults, what it writes, the JSON formats it reads and writes,
 and the exit codes — verified against the v1.0.0 code by running the
-commands. If this document and the code disagree, that is a bug:
+commands, with v1.1.0 additions (`simulate`, anchored `verify`)
+verified the same way. If this document and the code disagree, that is a bug:
 propose it on the board.
 
 ## Invocation and conventions
@@ -55,7 +56,8 @@ From v1.0.0, within the 1.x series:
 2. **JSON formats**: every format identifier ending in `/1`
    (`captain650-swarm-board/1`, `...-worker-registry/1`,
    `...-task-templates/1`, `...-release-manifest/1`,
-   `...-export/1`, `...-benchmark/1`) keeps its required fields and
+   `...-export/1`, `...-benchmark/1`,
+   `...-simulation/1`) keeps its required fields and
    their meanings. Changes are **additive only**: new optional
    fields may appear (readers must ignore unknown fields in
    *output*; registry/template *input* validation stays strict, see
@@ -118,12 +120,19 @@ Prints `agents`, `squads`, `first` and `last` agent objects
 (`id`, `squad`, `role`, `reputation` — the seeded score). Read-only.
 `--count` must be positive (exit `2` otherwise).
 
-### `verify [--ledger PATH]`
+### `verify [--ledger PATH] [--expect-head HASH] [--expect-entries N]`
 
 Recomputes the hash chain. Output `{"valid": bool, "entries": n}`;
 on a missing/malformed ledger, `valid` is `false`, `entries` is
 `0`, and an `error` field explains. Exit `0` iff valid, else `1`.
-Read-only.
+Read-only. With `--expect-head` and/or `--expect-entries` (v1.1,
+additive) the output additionally carries `head` (actual head
+hash, `null` if the chain is broken), `anchor`
+(`{"expect_head", "expect_entries"}`) and `errors` naming each
+mismatch; exit `0` iff the chain is intact *and* matches the
+anchor. This anchored comparison is what detects ledger
+truncation and full-history rewriting, which the chain alone
+cannot see (see [SIMULATION.md](SIMULATION.md)).
 
 ### `dashboard [--agents 10000] [--ledger PATH] [--out docs/index.html] [--board PATH] [--registry PATH] [--templates PATH]`
 
@@ -210,6 +219,17 @@ Read-only.
 Scale proof as JSON (Benchmark format below). Deterministic work,
 honest wall-clock timings. Never writes to the public ledger.
 Non-positive parameters exit `2`.
+
+### `simulate [--seed captain650] [--agents 10000] [--scenario NAME]...` (v1.1)
+
+Adversarial/chaos simulation (Simulation format below): fifteen
+deterministic seeded scenarios attack budget caps, vote rules, the
+registry secrets scan, and the ledger, all in throwaway state —
+the public board and ledger are never touched. `--scenario` is
+repeatable and selects a subset (reported in canonical order);
+unknown names, an empty seed, or `--agents` below 100 exit `2`.
+Exit `0` iff every selected scenario's safety property held,
+else `1`.
 
 ### `export [--out exports] [--agents 10000] [--top 10] [--ledger PATH] [--board PATH]`
 
@@ -389,6 +409,23 @@ credits plus `seconds` and per-second rates. The deterministic
 fields are stable across 1.x for identical parameters; timings
 and `machine` are not.
 
+### Simulation (`captain650-swarm-simulation/1`, v1.1)
+
+`{"format", "version", "seed", "agents", "scenarios", "summary",
+"all_held", "note"}`. Each scenario: `{"name", "attack",
+"property", "expected", "observed", "held"}`. Scenario names are
+stable within 1.x (new scenarios may be added): `worker_overcharge`,
+`worker_mismatched_result`, `worker_error_mid_run`,
+`worker_estimate_error`, `budget_exhaustion`, `vote_tie_rejects`,
+`quorum_failure`, `duplicate_vote`, `duplicate_pr_import`,
+`registry_secret_field`, `registry_secret_value`,
+`ledger_mid_chain_edit`, `ledger_reorder`, `ledger_truncation`,
+`ledger_rewrite_rehash`. Deterministic for a given seed and agent
+count. The two ledger scenarios report `chain_alone_valid: true`
+with `anchored_valid: false` — truncation and rewriting are
+invisible to the chain alone, by design of hash chains, and the
+output says so.
+
 ## Python API
 
 Stable public surface (signatures preserved across 1.x; validation
@@ -396,7 +433,7 @@ raises `ValueError`):
 
 - `swarm650.__version__`
 - `swarm650.agents`: `ROLES`, `Agent`, `generate_roster(count=10000, seed="captain650")`
-- `swarm650.ledger`: `Ledger(path).append(event, data)`, `verify(path) -> (bool, int)`, `GENESIS`
+- `swarm650.ledger`: `Ledger(path).append(event, data)`, `verify(path) -> (bool, int)`, `GENESIS`; v1.1 adds `head_hash(path)`, `verify_anchored(path, expect_head=None, expect_entries=None)`
 - `swarm650.orchestrator`: `Captain650(agent_count=10000, ledger_path=...).run_goal(goal)`, `.run_goal_with_workers(goal, budget_credits=100, worker=None, constraints=(), deadline="", task_plan=None, template=None, worker_selection=None)`, `TASK_PLAN`
 - `swarm650.workers`: `TaskPacket`, `ResultPacket`, `Budget`, `MockWorker`, `CallableWorkerAdapter`, `LocalModelWorker`, `WorkerError`, `Worker` (protocol: `name`, `estimate_cost(task)`, `run(task)`)
 - `swarm650.board`: `Board(board_path, ledger_path)` with `propose`, `vote`, `import_verified_vote`, `close`, `dispatch`, `note`, `list`, `view`, `save`; `tally(entry)`, `goal_id(title, proposer)`, `QUORUM`, `STATUSES`, `CHOICES`
@@ -406,6 +443,7 @@ raises `ValueError`):
 - `swarm650.release`: `build_manifest`, `write_release`, `verify_release`, `shipped_files`, `count_tests`, `canonical_bytes`
 - `swarm650.export`: `build_export`, `write_export`, `assert_no_secret_fields`
 - `swarm650.benchmark`: `run_benchmark`
+- `swarm650.simulate` (v1.1): `run_simulation(seed="captain650", agents=10000, scenarios=None)`, `SCENARIO_NAMES`, `SIMULATION_FORMAT`
 - `swarm650.dashboard`: `render_dashboard`, `write_dashboard`
 - `swarm650.cli`: `main(argv=None) -> int` (the exit codes above)
 

@@ -62,3 +62,15 @@
     demonstrate the flow (examples/end_to_end.py) run against
     throwaway boards and ledgers and say so; example votes are
     never real votes.
+16. Safety claims ship with their attacker (v1.1):
+    `python3 -m swarm650 simulate` runs fifteen deterministic
+    adversarial scenarios (overcharging/crashing workers, budget
+    exhaustion, tied/below-quorum/duplicate votes, registry secret
+    injection, ledger edit/reorder/truncation/rewrite) against
+    throwaway state and reports expected vs observed; the public
+    board and ledger are never touched. The honest limit is stated
+    in the output: truncation and a full rewrite with fresh hashes
+    are invisible to the chain alone and are detected only against
+    an anchored head hash / entry count
+    (`verify --expect-head/--expect-entries`, the release
+    manifest). Docs: docs/SIMULATION.md.

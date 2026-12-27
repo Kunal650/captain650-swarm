@@ -1,6 +1,6 @@
 import argparse, json, sys
 from .agents import generate_roster
-from .ledger import verify
+from .ledger import verify, verify_anchored
 from .orchestrator import Captain650
 from .dashboard import write_dashboard
 from .release import verify_release, write_release
@@ -8,6 +8,7 @@ from .board import Board, CHOICES, STATUSES
 from .reputation import reputation_report
 from .workers import LocalModelWorker
 from .benchmark import run_benchmark
+from .simulate import SCENARIO_NAMES, run_simulation
 from .export import write_export
 from .registry import (DEFAULT_REGISTRY, build_worker, list_workers,
                        load_registry, select_worker)
@@ -105,6 +106,13 @@ def _main(argv=None):
     d = sub.add_parser("demo"); d.add_argument("--agents", type=int, default=10000)
     d.add_argument("--goal", required=True); d.add_argument("--ledger", default="transparency/ledger.jsonl")
     v = sub.add_parser("verify"); v.add_argument("--ledger", default="transparency/ledger.jsonl")
+    v.add_argument("--expect-head", default=None, metavar="HASH",
+                   help="anchored head hash to compare against "
+                        "(detects truncation / rewritten history, "
+                        "which the chain alone cannot see; v1.1)")
+    v.add_argument("--expect-entries", type=int, default=None,
+                   metavar="N",
+                   help="anchored entry count to compare against")
     a = sub.add_parser("agents"); a.add_argument("--count", type=int, default=10000)
     db = sub.add_parser("dashboard"); db.add_argument("--agents", type=int, default=10000)
     db.add_argument("--ledger", default="transparency/ledger.jsonl"); db.add_argument("--out", default="docs/index.html")
@@ -172,6 +180,17 @@ def _main(argv=None):
                     help="synthetic ledger size for verification "
                          "throughput")
     bm.add_argument("--ledger", default="transparency/ledger.jsonl")
+    sm = sub.add_parser("simulate", help="adversarial/chaos "
+                        "simulation: attack budget caps, votes, "
+                        "registry and ledger in throwaway state "
+                        "(v1.1)")
+    sm.add_argument("--seed", default="captain650",
+                    help="deterministic scenario seed")
+    sm.add_argument("--agents", type=int, default=10000)
+    sm.add_argument("--scenario", action="append", default=None,
+                    metavar="NAME",
+                    help="run only this scenario (repeatable); "
+                         "default: all of " + ", ".join(SCENARIO_NAMES))
     ex = sub.add_parser("export", help="public data export: JSON + CSV "
                         "of roster, board and ledger summary (v0.8)")
     ex.add_argument("--out", default="exports",
@@ -232,6 +251,13 @@ def _main(argv=None):
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
     elif args.cmd == "verify":
         try:
+            if args.expect_head is not None \
+                    or args.expect_entries is not None:
+                out = verify_anchored(
+                    args.ledger, expect_head=args.expect_head,
+                    expect_entries=args.expect_entries)
+                print(json.dumps(out))
+                return 0 if out["valid"] else 1
             ok, n = verify(args.ledger)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             print(json.dumps({"valid": False, "entries": 0,
@@ -340,6 +366,15 @@ def _main(argv=None):
             print(json.dumps({"error": str(exc)}), file=sys.stderr)
             return 2
         print(json.dumps(out, indent=2))
+    elif args.cmd == "simulate":
+        try:
+            out = run_simulation(seed=args.seed, agents=args.agents,
+                                 scenarios=args.scenario)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_held"] else 1
     elif args.cmd == "export":
         try:
             out = write_export(args.out, agents=args.agents,

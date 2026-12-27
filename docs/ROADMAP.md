@@ -25,6 +25,8 @@
 
 - [x] v1.0.0 Stability milestone — public API contract and 1.x stability promise (`docs/API.md`: every CLI command, exit codes, JSON formats, deprecation policy), honest FAQ (`docs/FAQ.md`), runnable end-to-end example (`examples/end_to_end.py`, walkthrough `docs/END_TO_END.md`), board dispatch through a task template + registry-selected worker (`board dispatch --template ID --registry-worker NAME`), consistent CLI exit codes
 
+- [x] v1.1.0 Adversarial/chaos simulation — `python3 -m swarm650 simulate` (15 deterministic seeded scenarios attacking budget caps, vote rules, registry secrets scan and the ledger, in throwaway state; expected vs observed JSON; docs/SIMULATION.md) plus anchored ledger verification (`verify --expect-head/--expect-entries`) after the simulation proved truncation and full-rewrite attacks are invisible to the chain alone
+
 ## Post-1.0 (chosen by Captain650, open to board votes)
 
 - [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission; neither is live yet — see docs/FAQ.md)
