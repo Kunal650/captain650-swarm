@@ -1,0 +1,12 @@
+# Transparency Charter
+
+1. Every goal, task assignment, vote, result and Captain650 decision is
+   written to `transparency/ledger.jsonl`.
+2. Ledger entries are hash-chained: changing an old entry breaks verification.
+3. No secrets, credentials, private user data or raw private prompts are ever
+   written to the public ledger. Only public task summaries belong there.
+4. Agent identities are deterministic and public. No hidden agents.
+5. Budgets, model choices and worker counts for a run must be logged before
+   the run starts, not reconstructed afterwards.
+6. Anyone may run `python3 -m swarm650 verify` and audit the chain.
+7. Mistakes are corrected with a new ledger entry, never by editing history.
