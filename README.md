@@ -33,6 +33,10 @@ PYTHONPATH=src python3 -m swarm650 board list
 PYTHONPATH=src python3 -m swarm650 reputation
 PYTHONPATH=src python3 -m swarm650 benchmark
 PYTHONPATH=src python3 -m swarm650 export --out /tmp/swarm650-export
+PYTHONPATH=src python3 -m swarm650 registry list
+PYTHONPATH=src python3 -m swarm650 registry select --role researcher --budget 100
+PYTHONPATH=src python3 -m swarm650 template list
+PYTHONPATH=src python3 -m swarm650 template run --id research-brief --goal "Your question"
 PYTHONPATH=src python3 -m swarm650 board propose --title "Your goal" --proposer your-name
 PYTHONPATH=src python3 -m swarm650 board vote --id G-xxxxxxxxxx --voter your-name --choice approve
 PYTHONPATH=src python3 -m swarm650 verify --ledger transparency/ledger.jsonl
@@ -66,7 +70,7 @@ minutes), [docs/PERFORMANCE.md](docs/PERFORMANCE.md) (scale proof),
 
 ## Status
 
-v0.8 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+v0.9 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
 dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`),
 model-backed worker adapters with hard budget caps (including a
 local-model example), signed releases with reproducible builds, a
@@ -76,8 +80,10 @@ separately — earned agent reputation replayed from the ledger, a
 five-minute public audit guide ([docs/AUDIT.md](docs/AUDIT.md)),
 community governance ([GOVERNANCE.md](GOVERNANCE.md),
 [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)),
-benchmarks at advertised scale, and deterministic public data exports
-(JSON + CSV). See [CHANGELOG.md](CHANGELOG.md).
+benchmarks at advertised scale, deterministic public data exports
+(JSON + CSV), a public worker plugin registry
+(`registry/workers.json`), and a versioned task template library
+(`templates/tasks.json`). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Workers and budget caps (v0.3)
 
@@ -242,3 +248,58 @@ tallies, ledger summary with head hash and per-event counts — as
 (same state, identical bytes), and the export scans itself for
 secrets-shaped field names and refuses to write if one appears.
 Export outside the repo: generated exports are not shipped files.
+
+## Worker registry and task templates (v0.9)
+
+The worker plugin registry is a public catalogue, not a trust
+decision. [`registry/workers.json`](registry/workers.json) describes
+each adapter — name, kind, capabilities, roles served, cost model,
+endpoint policy, maintainer — and anyone can propose a new entry by
+pull request:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 registry list
+PYTHONPATH=src python3 -m swarm650 registry validate
+PYTHONPATH=src python3 -m swarm650 registry select --role researcher --budget 100
+PYTHONPATH=src python3 -m swarm650 registry select --capability model
+PYTHONPATH=src python3 -m swarm650 work --goal "..." --budget 100 --registry-worker mock
+```
+
+Validation rejects secrets-shaped field names and secret-shaped
+values anywhere in an entry — the registry must never carry a
+credential. Selection is deterministic (no-network workers first,
+then by name) and respects the existing hard rules: a worker whose
+cheapest task exceeds the budget is not selected, a non-loopback
+endpoint is refused without explicit `--allow-remote` opt-in, and
+the orchestrator still checks every task's cost against the budget
+cap before charging anything. Only the two built-in kinds
+(`builtin-dry-run`, `local-model`) can be constructed from the
+registry by this code; any other entry is a description an operator
+reads before building the adapter in their own code. The registry
+loads no code and grants no trust — the shipped entries describe
+exactly the `mock` and `local-model` workers above, honestly.
+
+Task templates are versioned public plans in
+[`templates/tasks.json`](templates/tasks.json) — research brief,
+code review, test plan, doc draft, audit checklist — each a role
+sequence with budget guidance and acceptance criteria:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 template list
+PYTHONPATH=src python3 -m swarm650 template show --id research-brief
+PYTHONPATH=src python3 -m swarm650 template instantiate --id research-brief --goal "Your question"
+PYTHONPATH=src python3 -m swarm650 template run --id research-brief --goal "Your question"
+```
+
+Templates are data, validated like the registry (including the
+secrets scan) and deterministic: the same template and goal always
+instantiate the same plan, identified by the template's SHA-256.
+`instantiate` only prints the plan and records nothing; `run`
+executes it through Captain650 under the hard budget cap (default:
+the template's suggested budget) and writes a
+`template_instantiated` event — template ID, version and hash,
+goal, budget, worker, acceptance criteria — to the ledger before
+the run starts. Acceptance still needs every task completed within
+budget plus the reviewer/auditor vote, workers excluded; the mock
+worker does not evaluate the acceptance criteria, and no template
+bypasses the cap, the vote, or Captain650.

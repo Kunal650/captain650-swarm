@@ -142,3 +142,43 @@ if one appears, then writes deterministic `export.json` plus CSV
 tables (sorted keys/rows, fixed columns). Exporting is read-only
 and byte-identical for identical state; generated exports are not
 shipped files, so they belong outside the repo tree.
+
+## Worker registry and task templates (v0.9)
+`registry/workers.json` is the public worker catalogue and
+`src/swarm650/registry.py` validates and selects from it. An entry
+carries name, kind, capabilities, roles, cost model, endpoint
+policy, maintainer, implementation pointer, and whether an operator
+key is needed — never the key itself: validation rejects
+secrets-shaped field names (the same marker list as the v0.8 export
+scan) and secret-shaped values (API-key patterns, PEM headers,
+bearer tokens, URLs with embedded passwords, secret assignments),
+unknown or missing fields, unknown roles/kinds, inconsistent cost
+ranges, and a loopback-only policy with a remote default endpoint.
+Selection (`registry select`, `work --registry-worker`,
+`template run --registry-worker`) filters by name/role/capability,
+refuses a worker whose cheapest task exceeds the budget, and
+refuses a non-loopback endpoint without explicit operator opt-in
+that the entry's policy permits; survivors order no-network first,
+then by name, so selection is deterministic. Only `builtin-dry-run`
+and `local-model` entries are constructible from registry data —
+other kinds are descriptions an operator implements in their own
+code. The registry is data: it loads no code, grants no trust, and
+cannot weaken the orchestrator's hard budget cap or the
+local-model loopback check, which run again at execution time. The
+selection is recorded in the `worker_run_started` ledger event.
+
+`templates/tasks.json` holds versioned task plans and
+`src/swarm650/templates.py` validates, instantiates and runs them.
+A template is a role sequence with budget guidance (suggested
+covers the mock worker's worst case) and acceptance criteria;
+validation mirrors the registry's (known fields only, valid roles,
+sane budgets, secrets scan). Instantiation is a pure function —
+same template + goal, same plan, identified by the template's
+canonical-JSON SHA-256 — and records nothing. Running a template
+passes its role sequence to the orchestrator as a custom task plan
+and appends a `template_instantiated` event (ID, version, hash,
+goal, budget, worker, criteria) before `worker_run_started`; the
+decision event carries the template ID and version. Budget cap,
+worker exclusion from the vote, and Captain650's final call are
+unchanged; acceptance criteria are public record, and the mock
+worker honestly does not evaluate them.

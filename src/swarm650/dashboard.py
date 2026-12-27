@@ -1,5 +1,6 @@
 """Generate the public Captain650 Swarm dashboard (v0.2; board v0.5,
-reputation v0.6; benchmark/export pointers v0.8).
+reputation v0.6; benchmark/export pointers v0.8; worker registry and
+task templates v0.9).
 
 Zero dependencies: reads the deterministic roster and the hash-chained
 transparency ledger, verifies the chain, and emits one self-contained
@@ -13,7 +14,9 @@ from pathlib import Path
 from .agents import ROLES, generate_roster
 from .board import tally as board_tally
 from .ledger import verify
+from .registry import DEFAULT_REGISTRY, load_registry
 from .reputation import earned_scores
+from .templates import DEFAULT_TEMPLATES, list_templates, load_templates
 
 
 def _ledger_entries(path):
@@ -24,7 +27,9 @@ def _ledger_entries(path):
 
 
 def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl",
-                     board="board/tasks.json"):
+                     board="board/tasks.json",
+                     registry=DEFAULT_REGISTRY,
+                     templates=DEFAULT_TEMPLATES):
     roster = generate_roster(agents)
     entries = _ledger_entries(ledger)
     valid, count = verify(ledger) if Path(ledger).exists() else (False, 0)
@@ -90,6 +95,33 @@ def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl",
         for aid, s in earned) or \
         "<tr><td colspan=4>No earned reputation yet</td></tr>"
 
+    try:
+        registry_workers = sorted(
+            load_registry(registry)["workers"], key=lambda w: w["name"])
+    except (ValueError, OSError):
+        registry_workers = []
+    registry_rows = "".join(
+        "<tr><td class=mono>{}</td><td>{}</td><td>{}</td><td>{}</td>"
+        "<td>{}</td></tr>".format(
+            html.escape(w["name"]), html.escape(w["kind"]),
+            html.escape(", ".join(w["capabilities"])),
+            html.escape(w["endpoint_policy"]["network"]),
+            html.escape(w["maintainer"]))
+        for w in registry_workers) or \
+        "<tr><td colspan=5>No registered workers</td></tr>"
+    try:
+        template_summaries = list_templates(load_templates(templates))
+    except (ValueError, OSError):
+        template_summaries = []
+    template_rows = "".join(
+        "<tr><td class=mono>{}</td><td>{} (v{})</td><td>{}</td>"
+        "<td>{} steps</td><td>{} credits suggested</td></tr>".format(
+            html.escape(t["id"]), html.escape(t["title"]), t["version"],
+            html.escape(" → ".join(t["roles"])), t["steps"],
+            t["suggested_credits"])
+        for t in template_summaries) or \
+        "<tr><td colspan=5>No task templates</td></tr>"
+
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -143,6 +175,20 @@ wall-clock timings, JSON output (methodology and an example run:
 writes this public state — roster summary, board with tallies, ledger
 summary — as deterministic JSON + CSV anyone can diff, scanned for
 secrets-shaped fields before writing.</p></section>
+<section><h2>Worker registry and task templates</h2>
+<p>The public worker registry (<span class="mono">registry/workers.json</span>,
+<span class="mono">python3 -m swarm650 registry list</span>) describes
+worker adapters — capabilities, roles, cost model, endpoint policy,
+maintainer. A listing grants no trust and loads no code; selection
+(<span class="mono">registry select</span>) respects the budget cap
+and loopback policy, and both are enforced again at run time.
+Task templates (<span class="mono">templates/tasks.json</span>,
+<span class="mono">python3 -m swarm650 template list</span>) are
+versioned public plans; running one records a
+<span class="mono">template_instantiated</span> event in the ledger
+below before the run starts.</p>
+<table><tr><th>Worker</th><th>Kind</th><th>Capabilities</th><th>Network</th><th>Maintainer</th></tr>{registry_rows}</table>
+<table><tr><th>Template</th><th>Title</th><th>Role sequence</th><th>Steps</th><th>Budget guidance</th></tr>{template_rows}</table></section>
 <section><h2>Transparency ledger</h2>
 <table><tr><th>#</th><th>Event</th><th>Hash</th></tr>{ledger_rows}</table>
 <p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>
@@ -155,8 +201,11 @@ not 10,000 large models running at once.</p></footer>
 
 def write_dashboard(out="docs/index.html", agents=10000,
                     ledger="transparency/ledger.jsonl",
-                    board="board/tasks.json"):
+                    board="board/tasks.json",
+                    registry=DEFAULT_REGISTRY,
+                    templates=DEFAULT_TEMPLATES):
     p = Path(out)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(render_dashboard(agents, ledger, board))
+    p.write_text(render_dashboard(agents, ledger, board,
+                                  registry, templates))
     return str(p)

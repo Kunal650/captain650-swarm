@@ -43,3 +43,14 @@
     JSON + CSV of roster, board and ledger state, scanned for
     secrets-shaped field names before writing — the export refuses
     rather than leak.
+14. The worker registry (`registry/workers.json`) and task
+    templates (`templates/tasks.json`) are public data, reviewed
+    like everything else. A registry entry describes a worker; it
+    grants no trust, loads no code, and validation rejects
+    secrets-shaped field names and values so it can never carry a
+    credential. Selection respects the budget cap and loopback
+    policy, and both are enforced again at run time. Running a
+    template records a `template_instantiated` event (template ID,
+    version, hash, goal, budget, worker, acceptance criteria)
+    before the run starts; merely instantiating one records
+    nothing and says so.

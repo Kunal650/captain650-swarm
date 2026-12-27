@@ -3,9 +3,10 @@
 You don't have to trust Captain650. With a fresh clone and Python 3.11+
 (no dependencies to install), you can verify the roster, the ledger,
 the release, the budget caps, the board votes, agent reputation,
-benchmarks, and public data exports
+benchmarks, public data exports, the worker registry, and the
+task templates
 yourself in about five minutes. Every expected output below was
-produced by running these exact commands against v0.8.0.
+produced by running these exact commands against v0.9.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -52,11 +53,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v0.8.0 (the count grows with later versions; `valid` is
+Expected at v0.9.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 48}
+{"valid": true, "entries": 49}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -78,7 +79,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 44 shipped files, checks them
+This recomputes the SHA-256 of all 49 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -130,7 +131,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v0.8.0: four seeded goals, each `status: "voting"` with
+Expected at v0.9.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -220,7 +221,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 48`,
+`"board_goals": 4`, `"ledger_entries": 49`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -228,13 +229,54 @@ Expected summary: `"agents": 10000`, `"squads": 100`,
 The export scans itself for secrets-shaped field names and
 refuses to write if one appears.
 
-## 8. The test suite (~30 seconds)
+## 8. Worker registry and task templates (~30 seconds)
+
+```bash
+python3 -m swarm650 registry validate
+python3 -m swarm650 registry select --role researcher --budget 100
+python3 -m swarm650 registry select --capability model --endpoint https://example.com/v1
+echo "exit=$?"
+```
+
+Expected: validation reports `"valid": true` with workers
+`["local-model", "mock"]`. Selecting by role picks `mock` — the
+deterministic no-network worker is preferred, candidates
+`["mock", "local-model"]`. Selecting a model worker for a
+non-loopback endpoint without `--allow-remote` is refused:
+`exit=2` and an error naming the opt-in. A registry listing
+describes a worker; it grants no trust, loads no code, and
+validation rejects secrets-shaped fields and values — try adding
+an `api_key` field to a copy of `registry/workers.json` and
+`registry validate --registry copy.json` fails.
+
+```bash
+python3 -m swarm650 template list
+rm -f /tmp/audit-template-ledger.jsonl
+python3 -m swarm650 template run --id research-brief \
+    --goal "What makes a public AI swarm trustworthy?" \
+    --ledger /tmp/audit-template-ledger.jsonl
+echo "exit=$?"
+python3 -m swarm650 verify --ledger /tmp/audit-template-ledger.jsonl
+```
+
+Expected: five templates (`audit-checklist`, `code-review`,
+`doc-draft`, `research-brief`, `test-plan`). The run is
+`"accepted": true`, 5 of 5 tasks, `"approvals": 78` of
+`"voters": 101`, 52 of the template's suggested 100 credits spent,
+`exit=0`, and the throwaway ledger verifies with 13 entries — the
+first of which is a `template_instantiated` event carrying the
+template ID, version, SHA-256, goal, budget and acceptance
+criteria, recorded before the run started. The five workers are
+not among the voters. `template instantiate` prints the same plan
+and records nothing.
+
+## 9. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 60 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 76 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove
@@ -243,7 +285,9 @@ It proves the public artifacts are internally consistent and
 tamper-evident: deterministic roster, intact hash chain, files
 matching the anchored manifest, budget caps enforced in code, board
 tallies matching ledger events, reputation replayable from history,
-and coordination throughput measured on your own machine.
+coordination throughput measured on your own machine, a worker
+registry that describes without granting trust, and template runs
+recorded in the chain before they start.
 
 It does not prove the 10,000 agents are 10,000 large models (they are
 lightweight registered agents; real model workers are batched and

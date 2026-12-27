@@ -62,7 +62,9 @@ class Captain650:
 
     def run_goal_with_workers(self, goal: str, budget_credits: int = 100,
                               worker=None, constraints=(),
-                              deadline: str = "") -> dict:
+                              deadline: str = "", task_plan=None,
+                              template=None,
+                              worker_selection=None) -> dict:
         """Run a goal through worker adapters under a hard budget cap (v0.3).
 
         The budget and worker are logged before any task runs. Each task
@@ -71,18 +73,56 @@ class Captain650:
         run stops, logs ``budget_exceeded``, and spends nothing further.
         Acceptance still requires a reviewer/auditor vote with the workers
         excluded, plus every task completed within budget.
+
+        ``task_plan`` (v0.9) overrides the default role sequence — this
+        is how task templates run. ``template`` metadata, when given,
+        is recorded as a ``template_instantiated`` ledger event before
+        the run starts; ``worker_selection`` metadata (from the worker
+        registry) is recorded in ``worker_run_started``. Neither can
+        weaken the budget cap or the vote.
         """
+        plan = list(TASK_PLAN) if task_plan is None else list(task_plan)
+        if not plan:
+            raise ValueError("task_plan must not be empty")
+        for role, title in plan:
+            if role not in ROLES:
+                raise ValueError(f"unknown role in task_plan: {role!r}")
+            if not isinstance(title, str) or not title.strip():
+                raise ValueError("task_plan titles must be non-empty")
         worker = worker or MockWorker()
         budget = Budget(budget_credits)
-        self.ledger.append("worker_run_started", {
+        if template is not None:
+            self.ledger.append("template_instantiated", {
+                **template,
+                "goal": goal, "boss": "Captain650",
+                "worker": worker.name,
+                "planned_tasks": len(plan),
+                "budget": budget.to_dict(),
+                "note": "Template instantiation recorded before the "
+                        "run starts; acceptance still needs every "
+                        "task completed within budget plus the "
+                        "reviewer/auditor vote.",
+            })
+        started = {
             "goal": goal, "boss": "Captain650", "worker": worker.name,
             "registered_agents": len(self.roster),
-            "planned_tasks": len(TASK_PLAN),
+            "planned_tasks": len(plan),
+            "task_plan": [{"role": role, "title": title}
+                          for role, title in plan],
             "budget": budget.to_dict(),
             "constraints": list(constraints), "deadline": deadline,
-        })
+        }
+        if template is not None:
+            started["template"] = {
+                "template_id": template.get("template_id"),
+                "template_version": template.get("template_version"),
+                "template_sha256": template.get("template_sha256"),
+            }
+        if worker_selection is not None:
+            started["worker_selection"] = worker_selection
+        self.ledger.append("worker_run_started", started)
         used, results, stopped_reason = set(), [], None
-        for index, (role, title) in enumerate(TASK_PLAN, start=1):
+        for index, (role, title) in enumerate(plan, start=1):
             agent = self._pick(role, used); used.add(agent.id)
             task = TaskPacket(
                 task_id=f"T{index:02d}", goal=goal, title=title, role=role,
@@ -147,14 +187,17 @@ class Captain650:
                 "packet_hash": result.hash, "packet": result.to_dict(),
                 "budget": budget.to_dict(),
             })
-        completed = len(results) == len(TASK_PLAN)
+        completed = len(results) == len(plan)
         decision = self._vote(exclude=used)
         decision.update({
             "accepted": bool(completed and decision["accepted"]),
-            "completed_tasks": len(results), "planned_tasks": len(TASK_PLAN),
+            "completed_tasks": len(results), "planned_tasks": len(plan),
             "worker": worker.name, "budget": budget.to_dict(),
             "stopped_reason": stopped_reason,
         })
+        if template is not None:
+            decision["template_id"] = template.get("template_id")
+            decision["template_version"] = template.get("template_version")
         self.ledger.append("decision", decision)
         return {"goal": goal, "agents": len(self.roster),
                 "worker": worker.name,

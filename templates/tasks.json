@@ -1,0 +1,214 @@
+{
+  "format": "captain650-swarm-task-templates/1",
+  "note": "Versioned public task plans. Templates are data: instantiating one prints a deterministic plan, running one records a template_instantiated event in the transparency ledger before the run starts. No template bypasses the budget cap, the reviewer/auditor vote, or Captain650. Propose new templates by pull request.",
+  "templates": [
+    {
+      "acceptance_criteria": [
+        "Every factual claim cites a source a reader can open",
+        "Uncertainty and conflicting evidence are stated, not smoothed over",
+        "The brief separates what is known from what is guessed"
+      ],
+      "budget_guidance": {
+        "minimum_credits": 40,
+        "note": "Suggested covers the mock worker's worst case (15 credits x 5 tasks = 75) with room to spare. Below the minimum a run may stop early with budget_exceeded; that stop is recorded, not hidden.",
+        "suggested_credits": 100
+      },
+      "constraints": [
+        "Cite primary sources where they exist",
+        "No private data in the brief or the ledger"
+      ],
+      "description": "Survey a question in the open: frame it, gather prior art and evidence, check the data, and write a brief a stranger can verify.",
+      "goal_hint": "Research question to answer, e.g. 'What do we know about X, and how sure are we?'",
+      "id": "research-brief",
+      "roles": [
+        {
+          "role": "planner",
+          "task": "Frame the question and define what evidence would answer it"
+        },
+        {
+          "role": "researcher",
+          "task": "Survey prior art and gather primary sources"
+        },
+        {
+          "role": "data",
+          "task": "Check the numbers and flag weak or missing data"
+        },
+        {
+          "role": "documenter",
+          "task": "Write the brief with sources cited inline"
+        },
+        {
+          "role": "reviewer",
+          "task": "Independent review: are the claims backed by the sources?"
+        }
+      ],
+      "title": "Research brief",
+      "version": 1
+    },
+    {
+      "acceptance_criteria": [
+        "The verdict names concrete files and lines, not vibes",
+        "Security and transparency checks are reported even when clean",
+        "Failing tests block acceptance and are quoted verbatim"
+      ],
+      "budget_guidance": {
+        "minimum_credits": 40,
+        "note": "Suggested covers the mock worker's worst case (15 credits x 5 tasks = 75). Real model workers cost by their own cost model; the hard cap still applies.",
+        "suggested_credits": 100
+      },
+      "constraints": [
+        "Builders of the change cannot approve their own work",
+        "No credentials in review notes or the ledger"
+      ],
+      "description": "Review a change the swarm way: understand it, threat-model it, test it, and record the verdict where anyone can audit it.",
+      "goal_hint": "The change under review, e.g. 'Review the new worker adapter for safety'",
+      "id": "code-review",
+      "roles": [
+        {
+          "role": "researcher",
+          "task": "Read the change and summarize what it actually does"
+        },
+        {
+          "role": "security",
+          "task": "Threat-model the change and check for leaked secrets"
+        },
+        {
+          "role": "tester",
+          "task": "Run the test suite and probe the edge cases"
+        },
+        {
+          "role": "auditor",
+          "task": "Check the change against the transparency charter"
+        },
+        {
+          "role": "reviewer",
+          "task": "Independent verdict: merge, fix first, or reject, with reasons"
+        }
+      ],
+      "title": "Code review",
+      "version": 1
+    },
+    {
+      "acceptance_criteria": [
+        "Every high-risk behaviour has at least one named test",
+        "Tests are deterministic and touch no network",
+        "Untested areas are listed explicitly, not omitted"
+      ],
+      "budget_guidance": {
+        "minimum_credits": 30,
+        "note": "Suggested covers the mock worker's worst case (15 credits x 4 tasks = 60).",
+        "suggested_credits": 80
+      },
+      "constraints": [
+        "No timing-threshold assertions in tests",
+        "Mock all HTTP; tests never call a real model"
+      ],
+      "description": "Design verification for a feature before trusting it: risks first, then tests, then an honest statement of what remains untested.",
+      "goal_hint": "Feature to verify, e.g. 'Test plan for the community task board'",
+      "id": "test-plan",
+      "roles": [
+        {
+          "role": "planner",
+          "task": "List the behaviours that must hold and rank them by risk"
+        },
+        {
+          "role": "tester",
+          "task": "Write tests for the highest-risk behaviours first"
+        },
+        {
+          "role": "security",
+          "task": "Add abuse cases: forged input, replay, budget exhaustion"
+        },
+        {
+          "role": "auditor",
+          "task": "Check the plan against past ledger incidents and decisions"
+        }
+      ],
+      "title": "Test plan",
+      "version": 1
+    },
+    {
+      "acceptance_criteria": [
+        "Every command in the document was actually run",
+        "Expected outputs match reality exactly",
+        "Limits and honest scope are stated where a reader will see them"
+      ],
+      "budget_guidance": {
+        "minimum_credits": 30,
+        "note": "Suggested covers the mock worker's worst case (15 credits x 4 tasks = 60).",
+        "suggested_credits": 80
+      },
+      "constraints": [
+        "No invented URLs, contacts, or numbers",
+        "Link to the audit guide instead of restating trust claims"
+      ],
+      "description": "Draft public documentation that a stranger can follow and verify, with every claim checked against the code.",
+      "goal_hint": "Document to draft, e.g. 'Explain how verified votes work for a new contributor'",
+      "id": "doc-draft",
+      "roles": [
+        {
+          "role": "researcher",
+          "task": "Gather the facts from the code and existing docs"
+        },
+        {
+          "role": "documenter",
+          "task": "Draft the document in plain language with exact commands"
+        },
+        {
+          "role": "tester",
+          "task": "Run every command in the draft and compare the outputs"
+        },
+        {
+          "role": "reviewer",
+          "task": "Independent review for accuracy and honest scope"
+        }
+      ],
+      "title": "Documentation draft",
+      "version": 1
+    },
+    {
+      "acceptance_criteria": [
+        "Chain, manifest and tallies are verified by command, not by eye",
+        "Every failure found is reported with the exact command that shows it",
+        "The audit states what it does not prove"
+      ],
+      "budget_guidance": {
+        "minimum_credits": 40,
+        "note": "Suggested covers the mock worker's worst case (15 credits x 5 tasks = 75).",
+        "suggested_credits": 100
+      },
+      "constraints": [
+        "Read-only: an audit never edits history",
+        "Corrections are new ledger entries, never rewrites"
+      ],
+      "description": "Audit the swarm itself: roster, ledger, release manifest, board and reputation, with findings recorded in the open.",
+      "goal_hint": "Audit scope, e.g. 'Quarterly audit of ledger, board and releases'",
+      "id": "audit-checklist",
+      "roles": [
+        {
+          "role": "auditor",
+          "task": "Verify the ledger hash chain and release manifest"
+        },
+        {
+          "role": "data",
+          "task": "Cross-check board tallies against ledger events"
+        },
+        {
+          "role": "security",
+          "task": "Scan public files for secrets-shaped fields and values"
+        },
+        {
+          "role": "documenter",
+          "task": "Publish findings, including anything that failed"
+        },
+        {
+          "role": "reviewer",
+          "task": "Independent review of the audit itself"
+        }
+      ],
+      "title": "Audit checklist",
+      "version": 1
+    }
+  ],
+  "version": 1
+}

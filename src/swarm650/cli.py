@@ -9,6 +9,81 @@ from .reputation import reputation_report
 from .workers import LocalModelWorker
 from .benchmark import run_benchmark
 from .export import write_export
+from .registry import (DEFAULT_REGISTRY, build_worker, list_workers,
+                       load_registry, select_worker)
+from .templates import (DEFAULT_TEMPLATES, get_template, instantiate,
+                        list_templates, load_templates, run_template,
+                        template_hash)
+
+
+def _add_worker_args(parser):
+    """Worker choice flags shared by `work` and `template run`."""
+    parser.add_argument("--worker", choices=["mock", "local"],
+                        default="mock",
+                        help="mock = deterministic dry-run, no keys; "
+                             "local = OpenAI-compatible model on your "
+                             "own machine")
+    parser.add_argument("--registry-worker", default=None,
+                        metavar="NAME",
+                        help="select this worker from the public "
+                             "registry instead (budget and endpoint "
+                             "policy still enforced)")
+    parser.add_argument("--registry", default=DEFAULT_REGISTRY,
+                        help="worker registry JSON file")
+    parser.add_argument("--model", default="llama3.1",
+                        help="local worker: model name at the endpoint")
+    parser.add_argument("--endpoint", default=None,
+                        help="local worker: operator-configured "
+                             "endpoint (default "
+                             "http://localhost:11434/v1, loopback "
+                             "only unless --allow-remote)")
+    parser.add_argument("--timeout", type=float, default=60,
+                        help="local worker: per-task timeout in seconds")
+    parser.add_argument("--allow-remote", action="store_true",
+                        help="local worker: allow a non-loopback "
+                             "endpoint (task prompts will leave "
+                             "this machine)")
+
+
+def _cli_worker(args, budget_credits, required_roles):
+    """Build the CLI-selected worker; return (worker, selection_meta).
+
+    Raises ValueError (caller exits 2) before anything runs or is
+    logged if the selection violates budget, endpoint policy, or
+    role coverage. A registry listing grants no trust: construction
+    only works for the built-in kinds, and the orchestrator's hard
+    budget cap still applies to every task.
+    """
+    if args.registry_worker:
+        registry = load_registry(args.registry)
+        selection = select_worker(
+            registry, name=args.registry_worker,
+            budget_credits=budget_credits, endpoint=args.endpoint,
+            allow_remote=args.allow_remote)
+        entry = selection["selected"]
+        missing = [r for r in required_roles if r not in entry["roles"]]
+        if missing:
+            raise ValueError(
+                f"registered worker {entry['name']!r} does not serve "
+                f"roles {missing} needed by this run")
+        worker = build_worker(entry, model=args.model,
+                              endpoint=args.endpoint,
+                              timeout=args.timeout,
+                              allow_remote=args.allow_remote)
+        meta = {"source": "registry", "registry": args.registry,
+                "selected": entry["name"], "kind": entry["kind"],
+                "budget_credits": budget_credits,
+                "endpoint": args.endpoint,
+                "allow_remote": args.allow_remote,
+                "note": selection["note"]}
+        return worker, meta
+    if args.worker == "local":
+        return LocalModelWorker(
+            model=args.model,
+            endpoint=args.endpoint or "http://localhost:11434/v1",
+            timeout=args.timeout,
+            allow_remote=args.allow_remote), None
+    return None, None  # orchestrator default: deterministic mock
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="swarm650")
@@ -20,23 +95,13 @@ def main(argv=None):
     db = sub.add_parser("dashboard"); db.add_argument("--agents", type=int, default=10000)
     db.add_argument("--ledger", default="transparency/ledger.jsonl"); db.add_argument("--out", default="docs/index.html")
     db.add_argument("--board", default="board/tasks.json")
+    db.add_argument("--registry", default=DEFAULT_REGISTRY)
+    db.add_argument("--templates", default=DEFAULT_TEMPLATES)
     w = sub.add_parser("work", help="run a goal through worker adapters under a hard budget cap")
     w.add_argument("--agents", type=int, default=10000)
     w.add_argument("--goal", required=True)
     w.add_argument("--budget", type=int, default=100, help="hard cap, in credits")
-    w.add_argument("--worker", choices=["mock", "local"], default="mock",
-                   help="mock = deterministic dry-run, no keys; "
-                        "local = OpenAI-compatible model on your own machine")
-    w.add_argument("--model", default="llama3.1",
-                   help="local worker: model name at the endpoint")
-    w.add_argument("--endpoint", default="http://localhost:11434/v1",
-                   help="local worker: operator-configured endpoint "
-                        "(loopback only unless --allow-remote)")
-    w.add_argument("--timeout", type=float, default=60,
-                   help="local worker: per-task timeout in seconds")
-    w.add_argument("--allow-remote", action="store_true",
-                   help="local worker: allow a non-loopback endpoint "
-                        "(task prompts will leave this machine)")
+    _add_worker_args(w)
     w.add_argument("--constraint", action="append", default=[])
     w.add_argument("--deadline", default="")
     w.add_argument("--ledger", default="transparency/ledger.jsonl")
@@ -94,6 +159,51 @@ def main(argv=None):
                     help="reputation leaders to include")
     ex.add_argument("--ledger", default="transparency/ledger.jsonl")
     ex.add_argument("--board", default="board/tasks.json")
+    rg = sub.add_parser("registry", help="worker plugin registry: "
+                        "public descriptions, never trust (v0.9)")
+    rgsub = rg.add_subparsers(dest="registry_cmd", required=True)
+    rgl = rgsub.add_parser("list")
+    rgl.add_argument("--role", default=None)
+    rgl.add_argument("--capability", default=None)
+    rgv = rgsub.add_parser("validate")
+    rgs = rgsub.add_parser("select", help="select a worker by "
+                           "role/capability under budget + endpoint "
+                           "policy")
+    rgs.add_argument("--name", default=None)
+    rgs.add_argument("--role", default=None)
+    rgs.add_argument("--capability", default=None)
+    rgs.add_argument("--budget", type=int, default=None,
+                     help="hard cap in credits; a worker whose "
+                          "cheapest task exceeds it is not selected")
+    rgs.add_argument("--endpoint", default=None)
+    rgs.add_argument("--allow-remote", action="store_true")
+    for rg_ in (rgl, rgv, rgs):
+        rg_.add_argument("--registry", default=DEFAULT_REGISTRY)
+    tp = sub.add_parser("template", help="task template library: "
+                        "versioned public plans (v0.9)")
+    tpsub = tp.add_subparsers(dest="template_cmd", required=True)
+    tpl = tpsub.add_parser("list")
+    tps = tpsub.add_parser("show"); tps.add_argument("--id", required=True)
+    tpi = tpsub.add_parser("instantiate", help="print the plan for a "
+                           "goal (records nothing; recording happens "
+                           "on run)")
+    tpi.add_argument("--id", required=True)
+    tpi.add_argument("--goal", required=True)
+    tpr = tpsub.add_parser("run", help="run a template through "
+                           "Captain650 under a hard budget cap; the "
+                           "instantiation is ledger-recorded")
+    tpr.add_argument("--id", required=True)
+    tpr.add_argument("--goal", required=True)
+    tpr.add_argument("--budget", type=int, default=None,
+                     help="hard cap in credits (default: the "
+                          "template's suggested budget)")
+    tpr.add_argument("--agents", type=int, default=10000)
+    tpr.add_argument("--ledger", default="transparency/ledger.jsonl")
+    tpr.add_argument("--constraint", action="append", default=[])
+    tpr.add_argument("--deadline", default="")
+    _add_worker_args(tpr)
+    for tp_ in (tpl, tps, tpi, tpr):
+        tp_.add_argument("--templates", default=DEFAULT_TEMPLATES)
     args = p.parse_args(argv)
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
@@ -106,20 +216,22 @@ def main(argv=None):
         print(json.dumps({"agents": len(roster), "squads": len({x.squad for x in roster}),
                           "first": roster[0].to_dict(), "last": roster[-1].to_dict()}, indent=2))
     elif args.cmd == "dashboard":
-        print(json.dumps({"dashboard": write_dashboard(args.out, args.agents, args.ledger, args.board)}))
+        print(json.dumps({"dashboard": write_dashboard(
+            args.out, args.agents, args.ledger, args.board,
+            registry=args.registry, templates=args.templates)}))
     elif args.cmd == "work":
-        worker = None
-        if args.worker == "local":
-            try:
-                worker = LocalModelWorker(
-                    model=args.model, endpoint=args.endpoint,
-                    timeout=args.timeout, allow_remote=args.allow_remote)
-            except ValueError as exc:
-                print(json.dumps({"error": str(exc)}), file=sys.stderr)
-                return 2
+        from .orchestrator import TASK_PLAN
+        try:
+            worker, selection = _cli_worker(
+                args, args.budget,
+                required_roles=[role for role, _ in TASK_PLAN])
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
         result = Captain650(args.agents, args.ledger).run_goal_with_workers(
             args.goal, budget_credits=args.budget, worker=worker,
-            constraints=tuple(args.constraint), deadline=args.deadline)
+            constraints=tuple(args.constraint), deadline=args.deadline,
+            worker_selection=selection)
         print(json.dumps(result, indent=2))
         return 0 if result["accepted"] else 2
     elif args.cmd == "release":
@@ -180,6 +292,78 @@ def main(argv=None):
             out = write_export(args.out, agents=args.agents,
                                ledger_path=args.ledger,
                                board_path=args.board, top=args.top)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2))
+    elif args.cmd == "registry":
+        try:
+            registry = load_registry(args.registry)
+            if args.registry_cmd == "list":
+                workers = list_workers(registry, role=args.role,
+                                       capability=args.capability)
+                out = {"registry": args.registry,
+                       "format": registry["format"],
+                       "version": registry["version"],
+                       "workers": workers, "count": len(workers),
+                       "note": "Descriptions, not trust: the budget "
+                               "cap and loopback policy are enforced "
+                               "at run time."}
+            elif args.registry_cmd == "validate":
+                out = {"valid": True, "registry": args.registry,
+                       "format": registry["format"],
+                       "version": registry["version"],
+                       "workers": sorted(
+                           w["name"] for w in registry["workers"])}
+            else:
+                out = select_worker(
+                    registry, role=args.role,
+                    capability=args.capability,
+                    budget_credits=args.budget,
+                    endpoint=args.endpoint,
+                    allow_remote=args.allow_remote, name=args.name)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2))
+    elif args.cmd == "template":
+        try:
+            library = load_templates(args.templates)
+            if args.template_cmd == "list":
+                out = {"templates_file": args.templates,
+                       "format": library["format"],
+                       "version": library["version"],
+                       "templates": list_templates(library)}
+            elif args.template_cmd == "show":
+                template = get_template(library, args.id)
+                out = {**template,
+                       "template_sha256": template_hash(template)}
+            elif args.template_cmd == "instantiate":
+                out = instantiate(get_template(library, args.id),
+                                  args.goal)
+                out["recorded"] = False
+                out["note"] = ("Instantiation only prints the plan. "
+                               "Run it with `template run` to record "
+                               "a template_instantiated event in the "
+                               "ledger and execute under the budget "
+                               "cap.")
+            else:
+                template = get_template(library, args.id)
+                budget = args.budget if args.budget is not None \
+                    else template["budget_guidance"]["suggested_credits"]
+                worker, selection = _cli_worker(
+                    args, budget,
+                    required_roles=[step["role"]
+                                    for step in template["roles"]])
+                result = run_template(
+                    library, args.id, args.goal,
+                    budget_credits=budget, worker=worker,
+                    worker_selection=selection, agents=args.agents,
+                    ledger_path=args.ledger,
+                    extra_constraints=tuple(args.constraint),
+                    deadline=args.deadline)
+                print(json.dumps(result, indent=2))
+                return 0 if result["accepted"] else 2
         except ValueError as exc:
             print(json.dumps({"error": str(exc)}), file=sys.stderr)
             return 2

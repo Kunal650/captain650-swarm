@@ -1,0 +1,82 @@
+{
+  "format": "captain650-swarm-worker-registry/1",
+  "note": "Public catalogue of worker adapters. An entry describes a worker; it grants no trust, loads no code, and must never contain a credential. Propose new entries by pull request. The hard budget cap and loopback policy are enforced at run time whatever an entry claims.",
+  "version": 1,
+  "workers": [
+    {
+      "capabilities": [
+        "deterministic",
+        "dry-run",
+        "offline"
+      ],
+      "cost_model": {
+        "max_credits_per_task": 15,
+        "min_credits_per_task": 5,
+        "note": "Credits are a local accounting unit, not money. Cost is derived from the task packet hash: 5 to 15 credits per task, identical on every machine.",
+        "type": "deterministic-hash"
+      },
+      "description": "Deterministic dry-run worker built into this repo. No model is called, no network is touched, and the same task packet always produces the same result packet and cost, so demos, tests and audits reproduce anywhere.",
+      "endpoint_policy": {
+        "loopback_only": true,
+        "network": "none",
+        "note": "No endpoint exists. Passing one is an error.",
+        "remote_requires_opt_in": false
+      },
+      "implementation": "src/swarm650/workers.py:MockWorker",
+      "kind": "builtin-dry-run",
+      "maintainer": "Captain650",
+      "name": "mock",
+      "needs_operator_key": false,
+      "roles": [
+        "planner",
+        "researcher",
+        "builder",
+        "reviewer",
+        "tester",
+        "documenter",
+        "auditor",
+        "security",
+        "data",
+        "operator"
+      ]
+    },
+    {
+      "capabilities": [
+        "local",
+        "model",
+        "openai-compatible"
+      ],
+      "cost_model": {
+        "max_credits_per_task": null,
+        "min_credits_per_task": 1,
+        "note": "Credits are a local accounting unit, not money: roughly 1 credit per started 1000 characters of prompt plus reply. The estimate reserves room for the full reply and is checked against the hard budget cap before each task runs; there is no fixed maximum, so the cap is what bounds a run.",
+        "type": "character-based"
+      },
+      "description": "Adapter for an OpenAI-compatible chat endpoint running on the operator's own machine (for example Ollama). Only the task prompt is sent, only to the endpoint the operator configures. Never required; the mock worker is the default.",
+      "endpoint_policy": {
+        "default_endpoint": "http://localhost:11434/v1",
+        "loopback_only": true,
+        "network": "operator-endpoint",
+        "note": "Loopback by default. A non-loopback endpoint is refused unless the operator explicitly opts in, because task prompts would leave the machine.",
+        "remote_requires_opt_in": true
+      },
+      "implementation": "src/swarm650/workers.py:LocalModelWorker",
+      "kind": "local-model",
+      "maintainer": "Captain650",
+      "name": "local-model",
+      "needs_operator_key": false,
+      "roles": [
+        "planner",
+        "researcher",
+        "builder",
+        "reviewer",
+        "tester",
+        "documenter",
+        "auditor",
+        "security",
+        "data",
+        "operator"
+      ]
+    }
+  ]
+}

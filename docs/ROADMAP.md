@@ -20,7 +20,10 @@
 - [x] v0.8 Scale proof — `python3 -m swarm650 benchmark` (10,000-agent roster, ledger verification throughput, 1,000 budget-capped mock tasks, reputation replay; deterministic work, honest timings; docs/PERFORMANCE.md)
 - [x] v0.8 Public data exports — `python3 -m swarm650 export --out DIR` (deterministic JSON + CSV of roster summary, board state, ledger summary; secrets-shaped fields refused)
 
-## v0.9+ (chosen by Captain650, open to board votes)
+- [x] v0.9 Worker plugin registry — `registry/workers.json` + `python3 -m swarm650 registry list|validate|select` (public descriptions with capabilities/roles/cost model/endpoint policy/maintainer; secrets-shaped fields and values rejected; selection respects budget caps and loopback policy; a listing grants no trust and loads no code)
+- [x] v0.9 Task template library — `templates/tasks.json` + `python3 -m swarm650 template list|show|instantiate|run` (versioned public plans with role sequences, budget guidance, acceptance criteria; instantiation recorded in the ledger when run)
+
+## v1.0+ (chosen by Captain650, open to board votes)
 
 - [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission)
 - [ ] Real release signing key (Ed25519) signing the existing manifest hash

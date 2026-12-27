@@ -4,6 +4,45 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v0.9.0 — Worker plugin registry and task template library
+
+- Worker plugin registry (`registry/workers.json`,
+  `src/swarm650/registry.py`, `python3 -m swarm650 registry
+  list|validate|select`): a public catalogue of worker adapters —
+  name, kind, capabilities, roles served, cost model, endpoint
+  policy, maintainer — proposed and reviewed by pull request like
+  everything else. The shipped registry honestly describes the two
+  built-in workers (`mock`, `local-model`). Validation rejects
+  secrets-shaped field names and secret-shaped values, unknown
+  fields/roles/kinds, and inconsistent cost or endpoint policies:
+  the registry must never carry a credential. Selection by
+  role/capability is deterministic (no-network first, then name),
+  refuses a worker whose cheapest task exceeds the budget, and
+  refuses a non-loopback endpoint without explicit operator opt-in
+  the entry's policy permits. A listing grants no trust and loads
+  no code: only the built-in kinds are constructible from registry
+  data, and the hard budget cap and loopback check are enforced
+  again at run time. `work --registry-worker NAME` runs a selected
+  worker and records the selection in the ledger.
+- Task template library (`templates/tasks.json`,
+  `src/swarm650/templates.py`, `python3 -m swarm650 template
+  list|show|instantiate|run`): five versioned public plans
+  (research brief, code review, test plan, doc draft, audit
+  checklist), each a role sequence with budget guidance and
+  acceptance criteria. Templates are validated data (including the
+  secrets scan) and deterministic — same template + goal, same
+  plan, identified by the template's SHA-256. `instantiate` prints
+  the plan and records nothing; `run` executes it through
+  Captain650 under the hard budget cap and writes a
+  `template_instantiated` ledger event before the run starts.
+  Acceptance still needs every task completed within budget plus
+  the reviewer/auditor vote; the mock worker does not evaluate the
+  acceptance criteria, and no template bypasses the cap, the vote,
+  or Captain650.
+- The orchestrator accepts a custom task plan (how templates run)
+  and records template/selection metadata in the ledger; the
+  dashboard gained a worker-registry and task-templates section.
+
 ## v0.8.0 — Scale proof and public data exports
 
 - Benchmark command (`python3 -m swarm650 benchmark`,
