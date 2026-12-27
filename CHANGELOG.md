@@ -4,6 +4,32 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v0.7.0 — Verified votes, board moderation, governance
+
+- GitHub-verified votes (`board import-vote --record pr.json`): a
+  maintainer imports a PR record fetched from GitHub (author login,
+  PR number, goal ID, choice, head SHA); the vote is bound to that
+  GitHub username, with the PR reference stored on the board and in
+  the `board_vote_cast` ledger event. Tallies, the dashboard and
+  `board list` report verified and self-asserted votes separately.
+  One person, one vote across both kinds (case-insensitive); one PR
+  imports at most one vote; mismatched records (wrong repo, claimed
+  voter ≠ PR author, malformed login/SHA) are rejected. Honest
+  scope: the tool trusts the record and makes no network call — the
+  maintainer fetch procedure in GOVERNANCE.md is the verification.
+  Delivers a seeded board goal (shipped while still voting; see the
+  progress note on the goal).
+- Board moderation enforced in code: title 3–120 chars, description
+  ≤ 2000, notes ≤ 1000, duplicate open goals rejected for any
+  proposer, at most 5 open goals per proposer. Limits are recorded
+  in the board file's rules.
+- Community files: GOVERNANCE.md (Captain650 boss role, board
+  lifecycle, verified-vote procedure, moderation), SECURITY.md
+  (private vulnerability reporting), CODE_OF_CONDUCT.md, and
+  `.github/` issue templates + PR template. Templates are shipped
+  files in the release manifest (only the unpublished CI workflow
+  is excluded).
+
 ## v0.6.0 — Audit guide, local-model worker, earned reputation
 
 - Five-minute public audit guide (`docs/AUDIT.md`): exact commands and

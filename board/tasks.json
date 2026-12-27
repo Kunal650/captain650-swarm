@@ -32,6 +32,12 @@
     {
       "description": "Upgrade board voting from self-asserted IDs: a vote counts when it arrives in a PR from that GitHub account.",
       "id": "G-5f8fb2b8b7",
+      "notes": [
+        {
+          "by": "Captain650",
+          "text": "Shipped in v0.7: board import-vote binds votes to the GitHub username on the PR that cast them (maintainer fetch procedure in GOVERNANCE.md); verified and self-asserted tallied separately. Goal stays voting (1 approve, quorum is 3) \u2014 no votes were invented to close it."
+        }
+      ],
       "proposer": "Captain650",
       "result": null,
       "status": "voting",
@@ -128,8 +134,9 @@
   ],
   "rules": {
     "boss": "Captain650 closes voting and dispatches accepted goals",
+    "moderation": "title 3-120 chars, description <= 2000 chars, note <= 1000 chars; duplicate open goals rejected; at most 5 open goals per proposer",
     "quorum": 3,
     "threshold": "accepted iff approve > reject at close; a tie is a rejection",
-    "voter_identity": "self-asserted strings, not verified identity; one vote per voter ID per goal is enforced in code"
+    "voter_identity": "two kinds, tallied separately: self-asserted strings (board vote) and github-verified votes bound to the GitHub username on the PR that cast the vote (board import-vote; the record is fetched from GitHub by a maintainer, see GOVERNANCE.md). One vote per person per goal across both kinds, enforced in code"
   }
 }

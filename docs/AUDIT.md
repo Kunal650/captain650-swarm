@@ -4,7 +4,7 @@ You don't have to trust Captain650. With a fresh clone and Python 3.11+
 (no dependencies to install), you can verify the roster, the ledger,
 the release, the budget caps, the board votes, and agent reputation
 yourself in about five minutes. Every expected output below was
-produced by running these exact commands against v0.6.0.
+produced by running these exact commands against v0.7.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -51,11 +51,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v0.6.0 (the count grows with later versions; `valid` is
+Expected at v0.7.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 45}
+{"valid": true, "entries": 47}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -77,7 +77,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 32 shipped files, checks them
+This recomputes the SHA-256 of all 40 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -129,11 +129,12 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v0.6.0: four seeded goals, each `status: "voting"` with
-tally 1 approve / 0 reject, quorum 3 not met. Two of them —
-`G-a6ffd34bc0` (local-model adapter) and `G-731cad9303` (this audit
-guide) — carry a progress note saying the work shipped in v0.6 while
-the goal stays voting. That is deliberate: shipping under Captain650's
+Expected at v0.7.0: four seeded goals, each `status: "voting"` with
+tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
+down as 0 github-verified / 1 self-asserted. Three of them carry a
+progress note saying the work shipped (local-model adapter and this
+audit guide in v0.6, verified-vote tooling in v0.7) while the goal
+stays voting. That is deliberate: shipping under Captain650's
 mandate does not invent votes or close a goal below quorum.
 
 Cross-check the board file against the ledger — tallies must agree:
@@ -162,16 +163,21 @@ Expected:
 
 ```
 G-51fac1605f voting board 1 0 ledger 1 0 notes 0
-G-5f8fb2b8b7 voting board 1 0 ledger 1 0 notes 0
+G-5f8fb2b8b7 voting board 1 0 ledger 1 0 notes 1
 G-a6ffd34bc0 voting board 1 0 ledger 1 0 notes 1
 G-731cad9303 voting board 1 0 ledger 1 0 notes 1
-board events in ledger: 14
+board events in ledger: 15
 ```
 
-Honest limit: voter IDs are self-asserted strings. The ledger proves
-a vote was recorded and cannot be quietly edited; it does not prove
-who the voter is. Binding IDs to GitHub usernames is itself a seeded
-board goal (`G-5f8fb2b8b7`).
+Honest limit: the seeded votes above are self-asserted. Since v0.7 a
+vote can instead be github-verified — imported by a maintainer from
+the PR that cast it (`board import-vote`, procedure in
+GOVERNANCE.md), stored with PR number and head SHA, and tallied
+separately. The tool trusts the record it is handed; the maintainer
+fetch from GitHub is the verification, and the stored PR reference
+makes a forged import detectable. Try the rejection paths yourself
+on a copy: a record for the wrong repo, a claimed voter who is not
+the PR author, or the same PR imported twice all fail loudly.
 
 ## 6. Earned reputation replays from the ledger (~30 seconds)
 
@@ -193,7 +199,7 @@ which is exactly why the ledger is public and hash-chained.
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 39 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 51 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove

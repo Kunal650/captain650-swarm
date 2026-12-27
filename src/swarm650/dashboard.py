@@ -64,12 +64,15 @@ def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl",
         notes = g.get("notes") or []
         note_html = ("<br><small>Latest note: {}</small>".format(
             html.escape(str(notes[-1].get("text", "")))) if notes else "")
+        t = board_tally(g)
         return ("<tr><td class=mono>{}</td><td>{}{}</td><td>{}</td>"
-                "<td>{} approve / {} reject</td><td>{}</td></tr>").format(
+                "<td>{} approve / {} reject<br><small>{} github-verified"
+                " / {} self-asserted</small></td><td>{}</td></tr>").format(
             html.escape(str(g.get("id", ""))),
             html.escape(str(g.get("title", ""))), note_html,
             html.escape(str(g.get("status", ""))),
-            board_tally(g)["approve"], board_tally(g)["reject"],
+            t["approve"], t["reject"],
+            t["verified"]["total"], t["self_asserted"]["total"],
             html.escape(str(g.get("proposer", ""))))
     board_rows = "".join(_board_row(g) for g in goals) or \
         "<tr><td colspan=5>No goals on the board yet</td></tr>"
@@ -117,9 +120,10 @@ public hash-chained ledger anyone can verify.</p>
 <p>Public goals, public votes. Anyone can propose a goal
 (<span class="mono">python3 -m swarm650 board propose</span>) and vote;
 Captain650 closes voting (quorum 3, strict majority) and dispatches
-accepted goals. Voter IDs are self-asserted in v0.5, not verified
-identity — tallies are a public signal, and every vote is in the
-ledger below.</p>
+accepted goals. Votes come in two kinds, tallied separately:
+github-verified (bound to the GitHub username on the PR that cast the
+vote) and self-asserted (a typed ID, not verified identity). Every
+vote is in the ledger below.</p>
 <table><tr><th>ID</th><th>Goal</th><th>Status</th><th>Votes</th><th>Proposer</th></tr>{board_rows}</table></section>
 <section><h2>Earned reputation</h2>
 <p>Agents start with a deterministic seeded score. Once an agent has

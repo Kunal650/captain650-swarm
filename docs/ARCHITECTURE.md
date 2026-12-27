@@ -97,3 +97,26 @@ status or tally — the honest way to mark shipped work on a goal still
 below quorum. `docs/AUDIT.md` ties it together: a stranger's
 five-minute verification of roster, chain, manifest, budget caps,
 board votes, and reputation, with exact expected outputs.
+
+## Verified votes, moderation, governance (v0.7)
+`Board.import_verified_vote` in `src/swarm650/board.py` imports a
+GitHub PR record (author, PR number, goal, choice, head SHA) fetched
+by a maintainer from GitHub; the vote is stored with
+`identity: "github-verified"` plus the PR reference, and the
+`board_vote_cast` ledger event carries the same fields, so verified
+and self-asserted votes are distinguishable in both the board file
+and the chain. `tally()` reports the two kinds separately (legacy
+votes without an identity field count as self-asserted). The tool
+makes no network call and trusts the record — GOVERNANCE.md's fetch
+procedure is the verification, and the stored PR number + head SHA
+make a forged import detectable. Double voting is checked
+case-insensitively across both kinds, and a PR number can import at
+most one vote board-wide.
+
+Moderation limits (title/description/note lengths, duplicate open
+goals by normalized title, max open goals per proposer) live as
+constants in `board.py` and are written into the board file's rules
+on every save. GOVERNANCE.md, SECURITY.md and CODE_OF_CONDUCT.md
+document the human side; `.github/` templates are ordinary shipped
+files in the release manifest — only `.github/workflows/ci.yml`
+remains excluded, because it is not published yet.

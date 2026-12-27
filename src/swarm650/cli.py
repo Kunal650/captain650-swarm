@@ -60,7 +60,12 @@ def main(argv=None):
                          "(changes no status, casts no vote)")
     bn.add_argument("--id", required=True); bn.add_argument("--by", required=True)
     bn.add_argument("--text", required=True)
-    for bp_ in (bp, bv, bl, bc, bd, bn):
+    bi = bsub.add_parser("import-vote", help="maintainer: import a "
+                         "github-verified vote from a PR record fetched "
+                         "from GitHub (see GOVERNANCE.md)")
+    bi.add_argument("--record", required=True,
+                    help="path to the PR record JSON file, or - for stdin")
+    for bp_ in (bp, bv, bl, bc, bd, bn, bi):
         bp_.add_argument("--board", default="board/tasks.json")
         bp_.add_argument("--ledger", default="transparency/ledger.jsonl")
     rp = sub.add_parser("reputation", help="earned agent reputation, "
@@ -119,6 +124,17 @@ def main(argv=None):
                 out = board.close(args.id)
             elif args.board_cmd == "note":
                 out = board.note(args.id, args.by, args.text)
+            elif args.board_cmd == "import-vote":
+                if args.record == "-":
+                    raw = sys.stdin.read()
+                else:
+                    with open(args.record, encoding="utf-8") as fh:
+                        raw = fh.read()
+                try:
+                    record = json.loads(raw)
+                except ValueError as exc:
+                    raise ValueError(f"PR record is not valid JSON: {exc}")
+                out = board.import_verified_vote(record)
             else:
                 out = board.dispatch(args.id, budget_credits=args.budget,
                                      agents=args.agents)

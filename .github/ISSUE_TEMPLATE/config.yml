@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Kunal650/captain650-swarm/security/advisories/new
+    about: Report vulnerabilities privately — see SECURITY.md. Do not put exploit details in a public issue.
+  - name: Audit the project yourself
+    url: https://github.com/Kunal650/captain650-swarm/blob/main/docs/AUDIT.md
+    about: Five-minute verification of the roster, ledger, release manifest, budget caps, board votes and reputation.

@@ -63,13 +63,16 @@ minutes), [TRANSPARENCY.md](TRANSPARENCY.md) and
 
 ## Status
 
-v0.6 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+v0.7 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
 dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`),
 model-backed worker adapters with hard budget caps (including a
 local-model example), signed releases with reproducible builds, a
 community task board with public goals and public votes
-(`board/tasks.json`), earned agent reputation replayed from the ledger,
-and a five-minute public audit guide ([docs/AUDIT.md](docs/AUDIT.md)).
+(`board/tasks.json`) — self-asserted and GitHub-verified, tallied
+separately — earned agent reputation replayed from the ledger, a
+five-minute public audit guide ([docs/AUDIT.md](docs/AUDIT.md)), and
+community governance ([GOVERNANCE.md](GOVERNANCE.md),
+[SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)).
 See [CHANGELOG.md](CHANGELOG.md).
 
 ## Workers and budget caps (v0.3)
@@ -130,11 +133,11 @@ to the transparency ledger, and the dashboard shows the board with tallies.
 Accepted goals are dispatched by Captain650 through the budget-capped
 worker run, and the result is linked back onto the board entry.
 
-Honest scope: voter IDs are **self-asserted strings** in v0.5. The code
-enforces one vote per voter ID per goal, but cannot prove two IDs are two
-people. Tallies are a public signal, not a verified election. The upgrade
-path — binding voter IDs to GitHub usernames on the PR that casts the vote,
-signed votes later — is itself a seeded goal on the board.
+Honest scope: `board vote` IDs are **self-asserted strings** — the code
+enforces one vote per ID per goal, but cannot prove two IDs are two
+people. Since v0.7 there is also a **GitHub-verified** vote (next
+section); the two kinds are always tallied separately. Tallies are a
+public signal, not a verified election.
 
 ## Local-model worker (v0.6)
 
@@ -179,3 +182,32 @@ these effective scores. There is no hidden reputation database.
 a stranger with a fresh clone: roster determinism, ledger chain,
 release manifest, budget caps, board votes, and earned reputation —
 exact commands, exact expected outputs.
+
+## Verified votes, moderation, governance (v0.7)
+
+A vote cast in a pull request can be bound to the GitHub account that
+opened it. A maintainer fetches the PR record **from GitHub** (author
+login, PR number, head SHA — never from text the voter supplies) and
+imports it:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 board import-vote --record pr-record.json
+# {"author": "octocat", "pr_number": 12, "goal_id": "G-...",
+#  "choice": "approve", "head_sha": "<40 hex>", "repo": "Kunal650/captain650-swarm"}
+```
+
+The vote is stored as `github-verified` with the PR number and head
+SHA on the board and in the ledger, so anyone can re-open the PR and
+check it. Honest scope: the tool trusts the record it is handed and
+makes no network call — the maintainer fetch procedure in
+[GOVERNANCE.md](GOVERNANCE.md) is the verification, and a forged
+import is detectable from the stored PR reference. One person, one
+vote across both kinds (a self-asserted `alice` blocks a verified
+`Alice`), and one PR imports at most one vote.
+
+Board moderation is enforced in code: title 3–120 characters,
+description ≤ 2000, notes ≤ 1000, duplicate open goals rejected, at
+most 5 open goals per proposer. [GOVERNANCE.md](GOVERNANCE.md) states
+who decides what (Captain650 is boss; the board is a public signal,
+never invisible action), [SECURITY.md](SECURITY.md) covers private
+vulnerability reporting, and issue/PR templates live under `.github/`.

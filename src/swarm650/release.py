@@ -28,7 +28,10 @@ Excluded from the file hashes, deliberately:
 - the ledger file (covered separately by its head hash + entry count,
   and it grows by the release event itself),
 - ``.github/workflows/ci.yml`` (not published yet: the GitHub App lacks
-  workflows permission, so a checkout from GitHub would not have it),
+  workflows permission, so a checkout from GitHub would not have it).
+  The ``.github`` issue/PR templates are NOT excluded: they publish
+  fine, so they are hashed like any other shipped file and a GitHub
+  checkout verifies against the same manifest,
 - VCS/cache noise: ``.git/``, ``__pycache__/``, ``*.pyc``, ``.venv/``.
 """
 import ast

@@ -16,11 +16,13 @@
    files still match it exactly.
 9. The community board is public data (`board/tasks.json`): every
    proposal, vote, status change, progress note and dispatch result
-   is also a ledger event. Voter IDs are self-asserted — the ledger
-   proves a vote was recorded, not who the voter really is, and we
-   say so wherever tallies are shown. Shipped work on a goal that has
-   not met quorum is marked with a progress note, never with invented
-   votes or a quiet status change.
+   is also a ledger event. Votes are labelled by kind wherever
+   tallies are shown: self-asserted IDs prove a vote was recorded,
+   not who the voter is; github-verified votes (v0.7) carry the PR
+   number and head SHA in the board and the ledger so anyone can
+   re-check the PR they were imported from. Shipped work on a goal
+   that has not met quorum is marked with a progress note, never
+   with invented votes or a quiet status change.
 10. Agent reputation is public and replayable: seeded scores are
     deterministic, and earned scores are computed from ledger
     outcomes by the formula in `src/swarm650/reputation.py`. Anyone
@@ -28,3 +30,8 @@
 11. A local-model worker sends only the task prompt, only to the
     endpoint the operator configured (loopback by default). Worker
     failures are ledger events (`worker_error`), not silent retries.
+12. Moderation is code, not vibes: board length limits, duplicate
+    rejection and the per-proposer open-goal limit are enforced in
+    `src/swarm650/board.py` and recorded in the board file's rules.
+    Governance, security reporting and conduct rules are public
+    (GOVERNANCE.md, SECURITY.md, CODE_OF_CONDUCT.md).

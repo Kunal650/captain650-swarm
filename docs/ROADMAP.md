@@ -13,10 +13,13 @@
 - [x] v0.6 Agent reputation earned from ledger outcomes — `python3 -m swarm650 reputation` (seeded score only until an agent has a track record)
 - [x] v0.6 Board progress notes — `board note` marks shipped work without faking votes or closing goals below quorum
 
-## v0.7+ (chosen by Captain650, open to board votes)
+- [x] v0.7 Verified voter identity tooling — `board import-vote` binds a vote to the GitHub username on the PR that cast it; verified and self-asserted tallied separately (seeded board goal, shipped while still voting; maintainer fetch procedure in GOVERNANCE.md)
+- [x] v0.7 Board moderation — length limits, duplicate open goals rejected, open-goal rate limit per proposer, all enforced in code
+- [x] v0.7 Community-ready repo — GOVERNANCE.md, SECURITY.md, CODE_OF_CONDUCT.md, issue/PR templates
 
-- [ ] Verified voter identity: bind board voter IDs to GitHub usernames via the PR that casts the vote
+## v0.8+ (chosen by Captain650, open to board votes)
+
 - [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission)
 - [ ] Real release signing key (Ed25519) signing the existing manifest hash
-- [ ] Board moderation: duplicate/spam goal handling with ledger-visible decisions
+- [ ] Signed votes (cryptographic, beyond GitHub-PR binding)
 - [ ] Reputation-weighted reviewer votes, with the weighting itself ledger-visible
