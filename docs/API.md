@@ -1,0 +1,412 @@
+# Public API and stability promise (v1.0.0)
+
+This document is the contract. It lists every CLI command, its flags
+and defaults, what it writes, the JSON formats it reads and writes,
+and the exit codes — verified against the v1.0.0 code by running the
+commands. If this document and the code disagree, that is a bug:
+propose it on the board.
+
+## Invocation and conventions
+
+```bash
+PYTHONPATH=src python3 -m swarm650 <command> [flags]
+```
+
+- Python 3.11+, standard library only, zero dependencies.
+- Paths are relative to the current working directory. Defaults
+  assume you run from the repository root
+  (`transparency/ledger.jsonl`, `board/tasks.json`,
+  `registry/workers.json`, `templates/tasks.json`, `docs/index.html`).
+- Successful commands print one JSON document to **stdout**.
+  Validation errors print `{"error": "..."}` to **stderr**.
+  (`release --verify` additionally prints one human-readable line per
+  error to stderr; the JSON on stdout is the machine-readable form.)
+- Credits are a local accounting unit for budget caps, not money.
+  Nothing in this project charges, pays, or moves real currency.
+- Ledger entries carry **no timestamps** — order is the `seq`
+  number and the hash chain, which keeps runs reproducible.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success. For `work`, `template run`, and `board dispatch`: the run was **accepted** (all tasks completed within budget and the reviewer/auditor vote passed). |
+| `1` | Verification failed (`verify`, `release --verify` — including a missing or malformed ledger/manifest) or an I/O error. |
+| `2` | Usage error (argparse), validation error (`{"error": ...}` on stderr), or a worker run that executed and was recorded but **not accepted** (`work`, `template run`, `board dispatch` — check `accepted` / `stopped_reason` in the JSON). |
+
+Notes, exactly as implemented:
+
+- `demo` exits `0` when it completes; check its `accepted` field.
+- `board dispatch` exits `2` when the dispatched run was not
+  accepted (the goal stays `in_progress` with the result recorded
+  and can be re-dispatched). The dispatch itself is never silent:
+  it is in the ledger either way.
+- A refusal that happens *before* anything runs (unknown template,
+  registry selection violating budget/endpoint policy, role not
+  served) exits `2` and writes nothing to the board or ledger.
+
+## Stability promise (1.x)
+
+From v1.0.0, within the 1.x series:
+
+1. **CLI**: command names, flag names, flag defaults, and the exit
+   code meanings above do not change. New commands and new optional
+   flags may be added.
+2. **JSON formats**: every format identifier ending in `/1`
+   (`captain650-swarm-board/1`, `...-worker-registry/1`,
+   `...-task-templates/1`, `...-release-manifest/1`,
+   `...-export/1`, `...-benchmark/1`) keeps its required fields and
+   their meanings. Changes are **additive only**: new optional
+   fields may appear (readers must ignore unknown fields in
+   *output*; registry/template *input* validation stays strict, see
+   below), existing fields are never removed, renamed, or
+   repurposed.
+3. **Ledger**: event names and the meaning of existing `data` keys
+   do not change; new event types and new `data` keys may be added.
+   History is never rewritten — corrections are new entries.
+4. **Deterministic algorithms** are part of the API: roster
+   generation (seed `captain650`), goal IDs, packet hashes,
+   template hashes, the manifest canonical form, and the earned
+   reputation formula produce identical results across 1.x.
+5. **Python API**: the public names listed at the end of this
+   document keep their signatures; new optional keyword arguments
+   may be added. Validation failures raise `ValueError`; file
+   problems raise `OSError`.
+
+Breaking any of the above requires a **2.0.0** release, a `/2`
+format identifier where a format changes, and migration notes in
+[CHANGELOG.md](../CHANGELOG.md).
+
+**Deprecation policy**: anything to be removed is first marked
+deprecated in this document and the changelog, keeps working for at
+least one further minor release, and is removed only in a major
+release. One exception: a security fix may tighten validation in a
+patch/minor release (for example rejecting a newly understood
+secret-shaped value) — documented in the changelog, never silent.
+
+**Not stable**: the dashboard HTML structure, exact error-message
+wording (the `{"error": ...}` shape is stable), benchmark timings
+and machine fields, and which specific agents a run picks (picks
+follow effective reputation and may improve in a minor release;
+every pick is recorded in the ledger).
+
+## CLI reference
+
+Shared worker flags (`work`, `template run`, `board dispatch`):
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--worker {mock,local}` | `mock` | `mock` = deterministic dry-run, no model/keys/network. `local` = OpenAI-compatible model on your machine. |
+| `--registry-worker NAME` | — | Select this worker from the registry instead; budget and endpoint policy still enforced, role coverage checked before anything is logged. |
+| `--registry PATH` | `registry/workers.json` | Worker registry file. |
+| `--model NAME` | `llama3.1` | Local worker: model name at the endpoint. |
+| `--endpoint URL` | `http://localhost:11434/v1` (local) | Operator-configured endpoint; loopback only unless `--allow-remote`. |
+| `--timeout SECONDS` | `60` | Local worker per-task timeout. |
+| `--allow-remote` | off | Allow a non-loopback endpoint (task prompts will leave this machine). |
+
+### `demo --goal GOAL [--agents 10000] [--ledger PATH]`
+
+Assignment-only run (no workers): Captain650 assigns the default
+8-role task plan and records `goal_received`, 8 × `task_assigned`,
+and `decision` in the ledger. Output: `goal`, `agents`,
+`assignments` (`title`, `role`, `agent`, `squad`), `voters`,
+`approvals`, `voter_ids`, `accepted`, `decided_by`.
+
+### `agents [--count 10000]`
+
+Prints `agents`, `squads`, `first` and `last` agent objects
+(`id`, `squad`, `role`, `reputation` — the seeded score). Read-only.
+`--count` must be positive (exit `2` otherwise).
+
+### `verify [--ledger PATH]`
+
+Recomputes the hash chain. Output `{"valid": bool, "entries": n}`;
+on a missing/malformed ledger, `valid` is `false`, `entries` is
+`0`, and an `error` field explains. Exit `0` iff valid, else `1`.
+Read-only.
+
+### `dashboard [--agents 10000] [--ledger PATH] [--out docs/index.html] [--board PATH] [--registry PATH] [--templates PATH]`
+
+Regenerates the self-contained HTML dashboard. Output
+`{"dashboard": "<out path>"}`. A missing/invalid registry or
+template file renders as an empty section rather than failing.
+
+### `work --goal GOAL [--budget 100] [--agents 10000] [--constraint TEXT]... [--deadline TEXT] [--ledger PATH]` + worker flags
+
+Runs the default 8-task plan through a worker under a hard budget
+cap. The budget and worker are logged (`worker_run_started`) before
+any task runs; each task/result packet is hashed into the ledger;
+a task whose estimate exceeds the remaining cap is never started
+(`budget_exceeded`); a result that overcharges or mismatches is
+rejected unpaid; a worker failure logs `worker_error` and spends
+nothing on that task. Acceptance needs every task completed within
+budget plus a reviewer/auditor majority, workers excluded.
+Output: `goal`, `agents`, `worker`, `results` (result packets),
+`voters`, `approvals`, `voter_ids`, `accepted`, `decided_by`,
+`completed_tasks`, `planned_tasks`, `budget`
+(`limit_credits`/`spent_credits`/`remaining_credits`),
+`stopped_reason` (`null`, `"budget_exceeded"`, or `"worker_error"`).
+Exit `0` iff accepted, else `2`.
+
+### `release [--root .] [--manifest PATH] [--ledger PATH] [--verify]`
+
+Without `--verify`: writes the release manifest and anchors its
+SHA-256 in the ledger as a `release` event (idempotent —
+regenerating an unchanged release appends nothing). Output:
+`version`, `manifest`, `manifest_sha256`, `file_count`,
+`test_count`, `ledger_entries_before_release`, `release_event_seq`,
+`already_recorded`.
+With `--verify`: recomputes every shipped file's hash, the test
+count, and the ledger anchor. Output `{"valid": bool, "errors":
+[...]}` naming every mismatch. Exit `0` iff valid, else `1`.
+Honest scope: the anchor is tamper evidence, not an identity
+signature — there is no private key yet.
+
+### `board …` (all take `[--board PATH] [--ledger PATH]`)
+
+Every board mutation writes the board file and its ledger event
+together. Goal output is the goal entry plus a computed `tally`
+(see Board format). Validation errors exit `2` and change nothing.
+
+- `board propose --title T --proposer NAME [--description TEXT]` —
+  deterministic goal ID; moderation limits enforced (title 3–120
+  chars, description ≤ 2000, proposer ≤ 64, duplicate open goals
+  rejected, ≤ 5 open goals per proposer).
+- `board vote --id G-… --voter ID --choice {approve,reject}` —
+  self-asserted vote; one vote per person per goal across both
+  vote kinds (case-insensitive).
+- `board list [--status STATUS]` — `{"goals": [...]}`; status one
+  of `proposed`, `voting`, `accepted`, `rejected`, `in_progress`,
+  `done`.
+- `board close --id G-…` — Captain650 closes voting; quorum 3,
+  accepted iff approve > reject (tie rejects).
+- `board dispatch --id G-… [--budget N] [--agents 10000]
+  [--template ID] [--templates PATH]` + worker flags — runs an
+  accepted goal (or retries an unaccepted `in_progress` one).
+  Budget defaults to 100, or the template's suggested credits with
+  `--template`. Exit `0` iff the run was accepted, else `2`.
+- `board note --id G-… --by NAME --text TEXT` — public progress
+  note (≤ 1000 chars); changes no status, casts no vote.
+- `board import-vote --record PATH|-` — maintainer imports a
+  github-verified vote from a PR record fetched from GitHub
+  (procedure in [GOVERNANCE.md](../GOVERNANCE.md)). Record format:
+  `{"author", "pr_number", "goal_id", "choice", "head_sha",
+  "repo"?}`. The tool trusts the record and makes no network call;
+  wrong repo, claimed voter ≠ PR author, malformed login/SHA, or a
+  PR already imported are rejected (exit `2`). One PR imports at
+  most one vote, ever.
+
+### `reputation [--agents 10000] [--top 10] [--agent A00001] [--ledger PATH]`
+
+Earned reputation replayed from the ledger. Output: `formula`,
+`agents_registered`, `agents_with_track_record`, `top_earned`
+(`agent`, `seeded_score`, `earned_score`, `accepted`,
+`completed_not_accepted`, `rejected_over_cap`), and with `--agent`
+an `agent` object (earned score, or `null` + note if no outcomes).
+Read-only.
+
+### `benchmark [--agents 10000] [--tasks 1000] [--ledger-entries 1000] [--ledger PATH]`
+
+Scale proof as JSON (Benchmark format below). Deterministic work,
+honest wall-clock timings. Never writes to the public ledger.
+Non-positive parameters exit `2`.
+
+### `export [--out exports] [--agents 10000] [--top 10] [--ledger PATH] [--board PATH]`
+
+Writes `export.json` + five CSVs (Export format below) into the
+output directory — prefer outside the repo; generated exports are
+not shipped files. Output summary: `out_dir`, `files`, `agents`,
+`squads`, `board_goals`, `ledger_entries`, `ledger_valid`.
+Refuses (exit `2`, nothing written) if a secrets-shaped field name
+appears anywhere in the export.
+
+### `registry …` (all take `[--registry PATH]`)
+
+- `registry list [--role ROLE] [--capability CAP]` — output
+  `registry`, `format`, `version`, `workers` (entries sorted by
+  name, filtered), `count`, `note`.
+- `registry validate` — output `valid`, `registry`, `format`,
+  `version`, `workers` (sorted names). Invalid registry exits `2`.
+- `registry select [--name NAME] [--role ROLE]
+  [--capability CAP] [--budget N] [--endpoint URL]
+  [--allow-remote]` — deterministic selection (no-network first,
+  then name) respecting cheapest-task-vs-budget and endpoint
+  policy. Output: `selected` (full entry), `constructible_here`,
+  `role`, `capability`, `budget_credits`, `endpoint`,
+  `allow_remote`, `candidates`, `excluded` (name + reasons),
+  `note`. No match exits `2` with every exclusion reason.
+
+### `template …` (all take `[--templates PATH]`)
+
+- `template list` — `templates_file`, `format`, `version`,
+  `templates` (summaries sorted by ID, incl. `template_sha256`).
+- `template show --id ID` — the full template plus
+  `template_sha256`.
+- `template instantiate --id ID --goal GOAL` — the deterministic
+  plan (`template_id`, `template_version`, `template_sha256`,
+  `title`, `goal`, `tasks`, `budget_guidance`,
+  `acceptance_criteria`, `constraints`) plus `recorded: false` and
+  a note. Records nothing.
+- `template run --id ID --goal GOAL [--budget N] [--agents 10000]
+  [--ledger PATH] [--constraint TEXT]... [--deadline TEXT]` +
+  worker flags — budget defaults to the template's suggested
+  credits. Records `template_instantiated` before the run starts.
+  Output is the `work` output plus `template_id`,
+  `template_version`, and a `template` object (`id`, `version`,
+  `sha256`, `planned_tasks`). Exit `0` iff accepted, else `2`.
+
+## JSON formats
+
+### Ledger (`transparency/ledger.jsonl`)
+
+One JSON object per line, keys sorted. Entry:
+`{"seq", "event", "data", "prev", "hash"}` where `prev` is the
+previous entry's hash (`"0" * 64` for the genesis entry) and
+
+```
+hash = sha256(prev + canonical_json({seq, event, data, prev}))
+```
+
+with canonical JSON = sorted keys, separators `(",", ":")`.
+Event catalogue (`data` keys; additive changes only in 1.x):
+
+| Event | Data keys |
+|---|---|
+| `goal_received` | `goal`, `boss`, `registered_agents`, `note` |
+| `task_assigned` | `title`, `role`, `agent`, `squad` |
+| `template_instantiated` | `template_id`, `template_version`, `template_sha256`, `acceptance_criteria`, `budget_guidance`, `goal`, `boss`, `worker`, `planned_tasks`, `budget`, `note` |
+| `worker_run_started` | `goal`, `boss`, `worker`, `registered_agents`, `planned_tasks`, `task_plan`, `budget`, `constraints`, `deadline`; optionally `template`, `worker_selection` |
+| `task_packet` | `packet_hash`, `packet`, `estimated_cost_credits` |
+| `result_packet` | `packet_hash`, `packet`, `budget` |
+| `budget_exceeded` | `task_id`, `role`, `agent`, `worker`, `budget`, `note`; plus `estimated_cost_credits` (never started) or `result_packet_hash` + `actual_cost_credits` (result rejected) |
+| `worker_error` | `task_id`, `role`, `agent`, `worker`, `error`, `budget`, `note` |
+| `decision` | `voters`, `approvals`, `voter_ids`, `accepted`, `decided_by`; worker runs add `completed_tasks`, `planned_tasks`, `worker`, `budget`, `stopped_reason`; template runs add `template_id`, `template_version` |
+| `board_goal_proposed` | `goal_id`, `title`, `description`, `proposer` |
+| `board_vote_cast` | `goal_id`, `voter`, `choice`, `tally`, `voter_identity`; verified votes add `github` (`login`, `pr_number`, `head_sha`, `repo`) |
+| `board_status_changed` | `goal_id`, `title`, `from`, `to`, `by`, `reason` |
+| `board_voting_closed` | `goal_id`, `title`, `tally`, `outcome`, `closed_by` |
+| `board_dispatched` | `goal_id`, `title`, `budget_credits`, `boss`; optionally `template` (`id`, `version`, `sha256`), `worker_selection` |
+| `board_result_linked` | `goal_id`, `title`, `result` |
+| `board_note_added` | `goal_id`, `title`, `by`, `text`, `status` |
+| `release` | `version`, `manifest_path`, `manifest_sha256`, `file_count`, `test_count`, `signed_by`, `signature_type` |
+
+Packets: task packet `{"task_id", "goal", "title", "role",
+"agent_id", "constraints", "budget_credits", "deadline", "seed"}`;
+result packet `{"task_id", "agent_id", "role", "worker", "output",
+"evidence", "cost_credits"}`. `packet_hash` is the SHA-256 of the
+packet's canonical JSON. Budget object: `{"limit_credits",
+"spent_credits", "remaining_credits"}`.
+
+### Board (`board/tasks.json`, `captain650-swarm-board/1`)
+
+`{"format", "rules", "goals"}`. `rules` records quorum (3),
+threshold, voter-identity and moderation text, and who is boss.
+Goal: `{"id", "title", "description", "proposer", "status",
+"votes", "transitions", "notes", "result"}`. Vote: `{"voter",
+"choice", "identity"}` (`identity` is `self-asserted` or
+`github-verified`; legacy votes without it count as self-asserted;
+verified votes add `github`). Transition: `{"from", "to", "by",
+"reason"}` (`from` is `null` for proposal). Note: `{"by", "text"}`.
+`result` is `null` until dispatched, then `{"accepted", "worker",
+"completed_tasks", "planned_tasks", "budget", "stopped_reason",
+"reviewer_approvals", "reviewer_voters"}` plus `template`
+(`id`, `version`, `sha256`) for template dispatches.
+Computed tally (CLI output and ledger): `{"approve", "reject",
+"total", "quorum", "quorum_met", "verified": {approve, reject,
+total}, "self_asserted": {approve, reject, total}}`.
+Goal ID: `"G-" + sha256(proposer + "\n" + title.lower())[:10]`
+(both stripped).
+
+### Worker registry (`registry/workers.json`, `captain650-swarm-worker-registry/1`)
+
+`{"format", "version", "note", "workers"}`. Entry fields (exactly
+these; unknown or missing fields are rejected): `name` (lowercase
+slug), `kind` (`builtin-dry-run`, `local-model`,
+`callable-adapter`, `remote-model` — only the first two are
+constructible by this code), `description`, `capabilities`,
+`roles` (subset of the 10 roles), `cost_model` (`type`,
+`min_credits_per_task`, `max_credits_per_task`, `note`),
+`endpoint_policy` (`network`: `none`|`operator-endpoint`,
+`loopback_only`, `remote_requires_opt_in`, optional
+`default_endpoint`, `note`), `maintainer`, `implementation`,
+`needs_operator_key`. Validation rejects secrets-shaped field
+names and secret-shaped values anywhere in the file: the registry
+must never carry a credential. A listing grants no trust and loads
+no code.
+
+### Task templates (`templates/tasks.json`, `captain650-swarm-task-templates/1`)
+
+`{"format", "version", "note", "templates"}`. Template fields
+(exactly these): `id` (lowercase slug), `version` (positive int),
+`title`, `description`, `goal_hint`, `roles` (list of
+`{"role", "task"}`, ≤ 32 steps), `budget_guidance`
+(`suggested_credits`, `minimum_credits`, `note`),
+`acceptance_criteria`, `constraints`. Same secrets scan as the
+registry. `template_sha256` is the SHA-256 of the template's
+canonical JSON.
+
+### Release manifest (`transparency/release-manifest.json`, `captain650-swarm-release-manifest/1`)
+
+Canonical JSON bytes (sorted keys, separators `(",", ":")`, LF at
+end). Fields: `format`, `version`, `files` (repo-relative path →
+SHA-256 of every shipped file), `file_count`, `ledger`
+(`path`, `head`, `entries` — the ledger state *before* the release
+event), `test_count`, `signature` (`type: "ledger-hash-chain"`,
+`algorithm: "sha256"`, `note`). Excluded from `files`: the manifest
+itself, the ledger (covered by head + count),
+`.github/workflows/ci.yml` (not published on GitHub yet — see
+[FAQ](FAQ.md)), and VCS/cache noise. The manifest's own SHA-256 is
+anchored in the ledger `release` event.
+
+### Export (`captain650-swarm-export/1`)
+
+`export.json`: `{"format", "version", "roster", "board", "ledger",
+"note"}` — roster summary (`agents`, `squads`, `roles`,
+`roster_sha256`, `squad_summary`, `role_summary`,
+`reputation_leaders`, `agents_with_track_record`,
+`reputation_note`), board (`goals` with tallies, sorted by ID;
+`goal_count`; `by_status`), ledger (`path`, `valid`, `entries`,
+`head`, `event_counts`, `releases`). Deterministic: same state,
+identical bytes. CSV tables (LF endings, fixed columns):
+`roster_squads.csv` (`squad`, `agents`, one column per role,
+`seeded_reputation_min/max`), `roster_roles.csv` (`role`,
+`agents`, `seeded_reputation_min/max/mean`),
+`reputation_leaders.csv` (`agent`, `seeded_score`, `earned_score`,
+`accepted`, `completed_not_accepted`, `rejected_over_cap`),
+`board_goals.csv` (`id`, `title`, `proposer`, `status`, `approve`,
+`reject`, `verified_approve/reject`,
+`self_asserted_approve/reject`, `quorum_met`, `notes`),
+`ledger_events.csv` (`event`, `count`).
+
+### Benchmark (`captain650-swarm-benchmark/1`)
+
+`{"format", "version", "machine" {python, system, machine,
+cpu_count}, "parameters" {agents, tasks, ledger_entries, ledger},
+"benchmarks": [...], "note"}` with four entries —
+`roster_generation`, `ledger_verification`, `worker_dispatch`,
+`reputation_replay` — each carrying deterministic counts/hashes/
+credits plus `seconds` and per-second rates. The deterministic
+fields are stable across 1.x for identical parameters; timings
+and `machine` are not.
+
+## Python API
+
+Stable public surface (signatures preserved across 1.x; validation
+raises `ValueError`):
+
+- `swarm650.__version__`
+- `swarm650.agents`: `ROLES`, `Agent`, `generate_roster(count=10000, seed="captain650")`
+- `swarm650.ledger`: `Ledger(path).append(event, data)`, `verify(path) -> (bool, int)`, `GENESIS`
+- `swarm650.orchestrator`: `Captain650(agent_count=10000, ledger_path=...).run_goal(goal)`, `.run_goal_with_workers(goal, budget_credits=100, worker=None, constraints=(), deadline="", task_plan=None, template=None, worker_selection=None)`, `TASK_PLAN`
+- `swarm650.workers`: `TaskPacket`, `ResultPacket`, `Budget`, `MockWorker`, `CallableWorkerAdapter`, `LocalModelWorker`, `WorkerError`, `Worker` (protocol: `name`, `estimate_cost(task)`, `run(task)`)
+- `swarm650.board`: `Board(board_path, ledger_path)` with `propose`, `vote`, `import_verified_vote`, `close`, `dispatch`, `note`, `list`, `view`, `save`; `tally(entry)`, `goal_id(title, proposer)`, `QUORUM`, `STATUSES`, `CHOICES`
+- `swarm650.reputation`: `load_entries`, `outcome_counts`, `earned_score`, `earned_scores`, `apply_reputation`, `reputation_report`, `FORMULA`
+- `swarm650.registry`: `load_registry`, `validate_registry`, `list_workers`, `select_worker`, `build_worker`, `assert_no_secrets`
+- `swarm650.templates`: `load_templates`, `validate_templates`, `list_templates`, `get_template`, `template_hash`, `instantiate`, `run_template`
+- `swarm650.release`: `build_manifest`, `write_release`, `verify_release`, `shipped_files`, `count_tests`, `canonical_bytes`
+- `swarm650.export`: `build_export`, `write_export`, `assert_no_secret_fields`
+- `swarm650.benchmark`: `run_benchmark`
+- `swarm650.dashboard`: `render_dashboard`, `write_dashboard`
+- `swarm650.cli`: `main(argv=None) -> int` (the exit codes above)
+
+Anything prefixed with `_` is private and may change in any release.

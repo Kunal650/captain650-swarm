@@ -3,10 +3,10 @@
 You don't have to trust Captain650. With a fresh clone and Python 3.11+
 (no dependencies to install), you can verify the roster, the ledger,
 the release, the budget caps, the board votes, agent reputation,
-benchmarks, public data exports, the worker registry, and the
-task templates
+benchmarks, public data exports, the worker registry, the
+task templates, and the end-to-end example
 yourself in about five minutes. Every expected output below was
-produced by running these exact commands against v0.9.0.
+produced by running these exact commands against v1.0.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -53,11 +53,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v0.9.0 (the count grows with later versions; `valid` is
+Expected at v1.0.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 49}
+{"valid": true, "entries": 50}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -79,7 +79,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 49 shipped files, checks them
+This recomputes the SHA-256 of all 54 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -131,7 +131,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v0.9.0: four seeded goals, each `status: "voting"` with
+Expected at v1.0.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -221,7 +221,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 49`,
+`"board_goals": 4`, `"ledger_entries": 50`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -270,13 +270,33 @@ criteria, recorded before the run started. The five workers are
 not among the voters. `template instantiate` prints the same plan
 and records nothing.
 
-## 9. The test suite (~30 seconds)
+## 9. End to end, in a throwaway directory (~30 seconds)
+
+```bash
+PYTHONPATH=src python3 examples/end_to_end.py
+```
+
+Expected: seven numbered steps ending in a JSON summary with
+`"status": "done"`, `"goal_id": "G-b7ffbbf1d0"`,
+`"template": "research-brief"`, `"worker": "mock"`,
+`"completed_tasks": 5` of 5, `"spent_credits": 69` of 100,
+`"reviewer_approvals": 78` of 101,
+`"agents_with_track_record": 5`, `"ledger_valid": true`,
+`"ledger_entries": 24`, and six export files — byte-for-byte the
+output documented in [docs/END_TO_END.md](END_TO_END.md). The
+example proposes, votes, closes, and dispatches (template +
+registry-selected worker, hard cap) against a temporary board and
+ledger that are deleted afterwards: re-run section 2 and the
+public ledger count is unchanged, and the three example votes
+never touched the real board.
+
+## 10. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 76 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 83 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove

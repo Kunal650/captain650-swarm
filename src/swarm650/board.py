@@ -352,14 +352,26 @@ class Board:
         self.save()
         return self.view(entry)
 
-    def dispatch(self, gid: str, budget_credits: int = 100,
-                 agents: int = 10000, worker=None) -> dict:
+    def dispatch(self, gid: str, budget_credits: int = None,
+                 agents: int = 10000, worker=None, template_id=None,
+                 templates_path="templates/tasks.json",
+                 worker_selection=None) -> dict:
         """Captain650 runs an accepted goal through the worker pipeline.
 
         The run is budget-capped exactly like ``swarm650 work``; its
         summary is linked back onto the board entry and the ledger.
         A run the swarm does not accept leaves the goal in_progress
         (with the result recorded) so it can be dispatched again.
+
+        With ``template_id`` (v1.0) the goal runs as that task
+        template instead of the default task plan: the
+        ``template_instantiated`` event is recorded before the run,
+        and the budget defaults to the template's suggested credits
+        (100 without a template). ``worker_selection`` metadata (from
+        the worker registry) is recorded in the dispatch and
+        worker-run events. Neither option weakens the budget cap or
+        the reviewer/auditor vote, and an unknown template is
+        rejected before the board or ledger changes.
         """
         from .orchestrator import Captain650  # avoid a cycle at import
         entry = self._find(gid)
@@ -369,19 +381,46 @@ class Board:
         if entry["status"] != "accepted" and not retry:
             raise ValueError(f"only accepted goals can be dispatched; "
                              f"{gid} is {entry['status']}")
+        library = template = None
+        if template_id is not None:
+            from .templates import get_template, load_templates
+            library = load_templates(templates_path)
+            template = get_template(library, template_id)
+            if budget_credits is None:
+                budget_credits = template["budget_guidance"][
+                    "suggested_credits"]
+        if budget_credits is None:
+            budget_credits = 100
         if entry["status"] == "accepted":
             self._transition(entry, "in_progress", by="Captain650",
                              reason="dispatched to worker run")
-        self.ledger.append("board_dispatched", {
+        dispatched = {
             "goal_id": gid, "title": entry["title"],
             "budget_credits": budget_credits, "boss": "Captain650",
-        })
+        }
+        if template is not None:
+            from .templates import template_hash
+            dispatched["template"] = {
+                "id": template["id"], "version": template["version"],
+                "sha256": template_hash(template)}
+        if worker_selection is not None:
+            dispatched["worker_selection"] = worker_selection
+        self.ledger.append("board_dispatched", dispatched)
         self.save()
         # Same ledger file: the worker run's packets/decisions land in
         # the same public chain, right after the dispatch event.
-        captain = Captain650(agents, self.ledger.path)
-        run = captain.run_goal_with_workers(
-            entry["title"], budget_credits=budget_credits, worker=worker)
+        if template is not None:
+            from .templates import run_template
+            run = run_template(
+                library, template_id, entry["title"],
+                budget_credits=budget_credits, worker=worker,
+                worker_selection=worker_selection, agents=agents,
+                ledger_path=self.ledger.path)
+        else:
+            captain = Captain650(agents, self.ledger.path)
+            run = captain.run_goal_with_workers(
+                entry["title"], budget_credits=budget_credits,
+                worker=worker, worker_selection=worker_selection)
         # Our Ledger object is stale after the run appended; resync.
         self.ledger = Ledger(self.ledger.path)
         entry["result"] = {
@@ -393,6 +432,8 @@ class Board:
             "reviewer_approvals": run["approvals"],
             "reviewer_voters": run["voters"],
         }
+        if template is not None:
+            entry["result"]["template"] = run["template"]
         self.ledger.append("board_result_linked", {
             "goal_id": gid, "title": entry["title"],
             "result": entry["result"],

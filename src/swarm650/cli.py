@@ -86,6 +86,20 @@ def _cli_worker(args, budget_credits, required_roles):
     return None, None  # orchestrator default: deterministic mock
 
 def main(argv=None):
+    """CLI entry point. Exit codes (docs/API.md): 0 success/accepted,
+    1 verification failed or I/O error, 2 usage/validation error or
+    a worker run that was not accepted."""
+    try:
+        return _main(argv)
+    except ValueError as exc:
+        print(json.dumps({"error": str(exc)}), file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(json.dumps({"error": str(exc)}), file=sys.stderr)
+        return 1
+
+
+def _main(argv=None):
     p = argparse.ArgumentParser(prog="swarm650")
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("demo"); d.add_argument("--agents", type=int, default=10000)
@@ -121,8 +135,17 @@ def main(argv=None):
     bc = bsub.add_parser("close", help="Captain650 closes voting (quorum + strict majority)")
     bc.add_argument("--id", required=True)
     bd = bsub.add_parser("dispatch", help="Captain650 runs an accepted goal through the budget-capped worker pipeline")
-    bd.add_argument("--id", required=True); bd.add_argument("--budget", type=int, default=100)
+    bd.add_argument("--id", required=True)
+    bd.add_argument("--budget", type=int, default=None,
+                    help="hard cap in credits (default: 100, or the "
+                         "template's suggested budget with --template)")
     bd.add_argument("--agents", type=int, default=10000)
+    bd.add_argument("--template", default=None, metavar="ID",
+                    help="run the goal as this task template instead "
+                         "of the default task plan")
+    bd.add_argument("--templates", default=DEFAULT_TEMPLATES,
+                    help="task template library JSON file")
+    _add_worker_args(bd)
     bn = bsub.add_parser("note", help="append a public progress note "
                          "(changes no status, casts no vote)")
     bn.add_argument("--id", required=True); bn.add_argument("--by", required=True)
@@ -208,7 +231,12 @@ def main(argv=None):
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
     elif args.cmd == "verify":
-        ok, n = verify(args.ledger)
+        try:
+            ok, n = verify(args.ledger)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(json.dumps({"valid": False, "entries": 0,
+                              "error": str(exc)}))
+            return 1
         print(json.dumps({"valid": ok, "entries": n}))
         return 0 if ok else 1
     elif args.cmd == "agents":
@@ -267,13 +295,38 @@ def main(argv=None):
                 except ValueError as exc:
                     raise ValueError(f"PR record is not valid JSON: {exc}")
                 out = board.import_verified_vote(record)
-            else:
-                out = board.dispatch(args.id, budget_credits=args.budget,
-                                     agents=args.agents)
+            else:  # dispatch
+                budget = args.budget
+                if args.template:
+                    template = get_template(
+                        load_templates(args.templates), args.template)
+                    required_roles = [step["role"]
+                                      for step in template["roles"]]
+                    if budget is None:
+                        budget = template["budget_guidance"][
+                            "suggested_credits"]
+                else:
+                    from .orchestrator import TASK_PLAN
+                    required_roles = [role for role, _ in TASK_PLAN]
+                if budget is None:
+                    budget = 100
+                # Selection is validated before anything is logged.
+                worker, selection = _cli_worker(
+                    args, budget, required_roles=required_roles)
+                out = board.dispatch(
+                    args.id, budget_credits=budget, agents=args.agents,
+                    worker=worker, template_id=args.template,
+                    templates_path=args.templates,
+                    worker_selection=selection)
         except ValueError as exc:
             print(json.dumps({"error": str(exc)}), file=sys.stderr)
             return 2
         print(json.dumps(out, indent=2))
+        if args.board_cmd == "dispatch" \
+                and not out["result"]["accepted"]:
+            # Like `work` and `template run`: the dispatch executed
+            # and is recorded, but the run was not accepted.
+            return 2
     elif args.cmd == "reputation":
         print(json.dumps(reputation_report(
             args.ledger, agents=args.agents, top=args.top,

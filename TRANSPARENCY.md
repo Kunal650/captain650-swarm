@@ -54,3 +54,11 @@
     version, hash, goal, budget, worker, acceptance criteria)
     before the run starts; merely instantiating one records
     nothing and says so.
+15. The public API is a contract (v1.0): docs/API.md lists every
+    CLI command, exit code, and JSON format, with a 1.x stability
+    promise and deprecation policy. What is not live is stated as
+    plainly as what is — docs/FAQ.md records that GitHub Pages is
+    not enabled and CI is not running on GitHub yet. Examples that
+    demonstrate the flow (examples/end_to_end.py) run against
+    throwaway boards and ledgers and say so; example votes are
+    never real votes.

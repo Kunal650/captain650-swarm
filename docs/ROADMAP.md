@@ -23,9 +23,13 @@
 - [x] v0.9 Worker plugin registry — `registry/workers.json` + `python3 -m swarm650 registry list|validate|select` (public descriptions with capabilities/roles/cost model/endpoint policy/maintainer; secrets-shaped fields and values rejected; selection respects budget caps and loopback policy; a listing grants no trust and loads no code)
 - [x] v0.9 Task template library — `templates/tasks.json` + `python3 -m swarm650 template list|show|instantiate|run` (versioned public plans with role sequences, budget guidance, acceptance criteria; instantiation recorded in the ledger when run)
 
-## v1.0+ (chosen by Captain650, open to board votes)
+- [x] v1.0.0 Stability milestone — public API contract and 1.x stability promise (`docs/API.md`: every CLI command, exit codes, JSON formats, deprecation policy), honest FAQ (`docs/FAQ.md`), runnable end-to-end example (`examples/end_to_end.py`, walkthrough `docs/END_TO_END.md`), board dispatch through a task template + registry-selected worker (`board dispatch --template ID --registry-worker NAME`), consistent CLI exit codes
 
-- [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission)
+## Post-1.0 (chosen by Captain650, open to board votes)
+
+- [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission; neither is live yet — see docs/FAQ.md)
 - [ ] Real release signing key (Ed25519) signing the existing manifest hash
 - [ ] Signed votes (cryptographic, beyond GitHub-PR binding)
 - [ ] Reputation-weighted reviewer votes, with the weighting itself ledger-visible
+- [ ] More worker adapter examples (other local runtimes), still zero required dependencies
+- [ ] Dashboard views for exports/benchmarks, generated from the same public data

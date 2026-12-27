@@ -4,6 +4,55 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v1.0.0 — Stability milestone
+
+The journey: v0.1 registered 10,000 deterministic agents under
+Captain650 with a hash-chained public ledger; v0.2 made it visible
+(dashboard); v0.3 let real workers plug in under hard budget caps;
+v0.4 anchored every release in the ledger; v0.5 opened the
+community task board; v0.6 added the audit guide, a local-model
+worker, and earned reputation; v0.7 bound votes to GitHub
+usernames and wrote the governance down; v0.8 proved scale with
+benchmarks and public exports; v0.9 catalogued workers and task
+templates as public data. v1.0.0 freezes that surface and says
+exactly what is and is not live.
+
+- Public API contract (`docs/API.md`): every CLI command, flag,
+  default, output shape, and exit code; every JSON format (ledger
+  events, board, registry, templates, release manifest, export,
+  benchmark, packets); the documented Python API; a 1.x stability
+  promise (additive changes only; breaking changes require
+  2.0.0, a `/2` format identifier, and migration notes) and a
+  deprecation policy. Everything stated was verified by running
+  the commands against this release.
+- Honest FAQ (`docs/FAQ.md`): not 10,000 LLMs, what transparency
+  proves and does not prove, costs (credits are not money),
+  privacy (nothing leaves the machine by default), how votes and
+  contributions work, and plainly: GitHub Pages is not enabled
+  and CI is not running on GitHub yet (the workflow file cannot
+  be pushed with the current app permissions).
+- End-to-end example (`examples/end_to_end.py`, walkthrough
+  `docs/END_TO_END.md`): propose → vote → close → dispatch via
+  template + registry worker under the hard cap → earned
+  reputation → export, in a throwaway directory, deterministic
+  output documented exactly. The real board and ledger are never
+  touched.
+- Board dispatch composes templates and the registry:
+  `board dispatch --template ID --registry-worker NAME` (budget
+  defaults to the template's suggested credits; selection and
+  template are validated before anything is logged; the result
+  linked on the board carries the template identity).
+- Consistent CLI exit codes for the freeze: `verify` on a missing
+  or malformed ledger prints `{"valid": false, ...}` and exits 1
+  (no traceback); validation errors exit 2 with
+  `{"error": ...}` on stderr; I/O errors exit 1; `board dispatch`
+  exits 2 when the dispatched run was not accepted, like `work`
+  and `template run` already did.
+- Consistency pass: README status, roadmap, architecture,
+  transparency charter, audit guide (new end-to-end section,
+  exact outputs re-run), dashboard and release manifest
+  regenerated.
+
 ## v0.9.0 — Worker plugin registry and task template library
 
 - Worker plugin registry (`registry/workers.json`,

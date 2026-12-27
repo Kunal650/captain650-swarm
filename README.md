@@ -41,6 +41,7 @@ PYTHONPATH=src python3 -m swarm650 board propose --title "Your goal" --proposer 
 PYTHONPATH=src python3 -m swarm650 board vote --id G-xxxxxxxxxx --voter your-name --choice approve
 PYTHONPATH=src python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 PYTHONPATH=src python3 -m swarm650 release --verify
+PYTHONPATH=src python3 examples/end_to_end.py
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
@@ -64,14 +65,19 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/AUDIT.md](docs/AUDIT.md) (verify everything yourself in five
-minutes), [docs/PERFORMANCE.md](docs/PERFORMANCE.md) (scale proof),
+minutes), [docs/API.md](docs/API.md) (the public API and stability
+promise), [docs/FAQ.md](docs/FAQ.md) (honest answers, including
+what is *not* live yet), [docs/END_TO_END.md](docs/END_TO_END.md)
+(the whole flow in one runnable example),
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md) (scale proof),
 [TRANSPARENCY.md](TRANSPARENCY.md) and
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-v0.9 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
-dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`),
+v1.0.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`;
+GitHub Pages is not enabled yet, so there is no public dashboard URL),
 model-backed worker adapters with hard budget caps (including a
 local-model example), signed releases with reproducible builds, a
 community task board with public goals and public votes
@@ -82,8 +88,14 @@ community governance ([GOVERNANCE.md](GOVERNANCE.md),
 [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)),
 benchmarks at advertised scale, deterministic public data exports
 (JSON + CSV), a public worker plugin registry
-(`registry/workers.json`), and a versioned task template library
-(`templates/tasks.json`). See [CHANGELOG.md](CHANGELOG.md).
+(`registry/workers.json`), a versioned task template library
+(`templates/tasks.json`), board dispatch through a template and a
+registry-selected worker, a runnable end-to-end example
+(`examples/end_to_end.py`), and a documented public API with a
+1.x stability promise ([docs/API.md](docs/API.md)). CI is not
+running on GitHub yet (the workflow file cannot be pushed with
+the current app permissions — see [docs/FAQ.md](docs/FAQ.md)).
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Workers and budget caps (v0.3)
 
@@ -303,3 +315,33 @@ the run starts. Acceptance still needs every task completed within
 budget plus the reviewer/auditor vote, workers excluded; the mock
 worker does not evaluate the acceptance criteria, and no template
 bypasses the cap, the vote, or Captain650.
+
+## v1.0.0 — stability milestone
+
+v1.0.0 freezes the public surface: every CLI command, flag,
+default, exit code, and JSON format is documented in
+[docs/API.md](docs/API.md) with a 1.x stability promise (additive
+changes only; breaking changes require 2.0.0 and migration notes)
+and a deprecation policy. [docs/FAQ.md](docs/FAQ.md) answers the
+obvious questions honestly — no, these are not 10,000 LLMs; no,
+the dashboard is not on GitHub Pages yet; no, CI is not running on
+GitHub yet — and [docs/END_TO_END.md](docs/END_TO_END.md) walks
+through `examples/end_to_end.py`: propose → vote → close →
+dispatch → reputation → export in a throwaway directory, with
+exact expected output.
+
+Board dispatch now composes the pieces: an accepted goal can run
+as a task template through a registry-selected worker, still
+under the hard budget cap and the reviewer/auditor vote:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 board dispatch --id G-xxxxxxxxxx \
+    --template research-brief --registry-worker mock
+```
+
+Exit codes were made consistent for the freeze: `verify` on a
+missing or malformed ledger reports `{"valid": false, ...}` and
+exits 1 instead of crashing, validation errors exit 2 with
+`{"error": ...}` on stderr, and `board dispatch` exits 2 when the
+dispatched run was not accepted, exactly like `work` and
+`template run`.

@@ -17,3 +17,7 @@
   open goals, max 5 open goals per proposer). Security issues go
   through SECURITY.md, never a public issue with details. See
   GOVERNANCE.md and CODE_OF_CONDUCT.md.
+- The public API is frozen for 1.x: CLI, exit codes, and JSON
+  formats change additively only — see docs/API.md before
+  proposing a change to any of them. New here? docs/FAQ.md and
+  docs/END_TO_END.md are the fastest honest tour.

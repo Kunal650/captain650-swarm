@@ -182,3 +182,25 @@ decision event carries the template ID and version. Budget cap,
 worker exclusion from the vote, and Captain650's final call are
 unchanged; acceptance criteria are public record, and the mock
 worker honestly does not evaluate them.
+
+## Stability milestone (v1.0)
+`docs/API.md` is the public contract: CLI commands/flags/defaults,
+exit codes (0 success/accepted, 1 verification or I/O failure, 2
+usage/validation error or unaccepted run), the `/1` JSON formats,
+the ledger event catalogue, deterministic algorithms, and the
+documented Python API — stable across 1.x, additive changes only,
+with a deprecation policy. `docs/FAQ.md` states the honest limits
+in one place, including that GitHub Pages is not enabled and CI
+is not running on GitHub (`.github/workflows/ci.yml` cannot be
+pushed with the current app permissions and stays excluded from
+the manifest).
+
+Board dispatch composes the v0.9 pieces: `Board.dispatch` accepts
+a template ID and registry worker-selection metadata, validates
+the template before changing board or ledger, defaults the budget
+to the template's suggested credits, and records the template in
+`board_dispatched`, the run, and the linked board result.
+`examples/end_to_end.py` exercises the full loop — propose, vote,
+close, dispatch via template + registry worker, reputation,
+export — against a throwaway board/ledger with deterministic
+output (`docs/END_TO_END.md`).
