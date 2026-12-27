@@ -4,6 +4,57 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v1.2.0 — Earning engine
+
+Additive only, per the 1.x stability promise: one new command
+group, three new formats, no changed meanings. The open-source
+core stays free; what is sold is Captain650's service.
+
+- Offer catalogue (`commerce/offers.json`,
+  `captain650-swarm-offers/1`, `python3 -m swarm650 commerce
+  offers [--validate]`): affordable transparent AI-agent audits
+  and fixed-price swarm work packs for indie hackers and small
+  teams, India-first INR + global USD — Free Transparency Scan
+  ₹0/$0, Agent Audit Starter ₹4,999/$99 (48 hours), Swarm Work
+  Pack ₹9,999/$199, Transparency Audit Pro ₹49,999/$999,
+  Assurance Retainer ₹24,999/mo / $499/mo, GitHub Sponsors
+  (sponsor-chosen, buys no service or influence). Each offer
+  carries deliverables, limits, turnaround, and
+  refund/cancellation terms; validation rejects secrets-shaped
+  and PII-shaped fields/values, negative prices, and missing
+  deliverables.
+- Deterministic quote engine (`commerce quote --offer ID
+  [--currency INR|USD] [--quantity N] [--issued-on DATE]`,
+  `captain650-swarm-quote/1`): the quote snapshots price,
+  deliverables and terms, states a 14-day validity window, and
+  carries a SHA-256 over its canonical JSON that anyone can
+  recompute. Taxes/fees are explicitly not included and no rate
+  is invented. A quote is not a charge: no payment is processed
+  here and no card data is collected.
+- Privacy-safe order book + public revenue ledger
+  (`commerce/revenue-ledger.json`,
+  `captain650-swarm-revenue-ledger/1`, `commerce revenue`,
+  `commerce orders list|record|transition`): ships at **zero**
+  orders and zero revenue — no fake sales, customers, or
+  testimonials. Lifecycle `quoted → paid → delivered`
+  (refunded after paid/delivered, cancelled only from quoted);
+  revenue (gross/refunds/net per currency and offer) is computed
+  from the book, quoted/cancelled never counting. Customers are
+  recorded only as a salted SHA-256 hash; names, emails and
+  other PII are rejected in code. Recording `paid` requires the
+  explicit catalogue amount, quote hash and customer hash, and
+  — same honesty pattern as verified votes — the maintainer
+  verifies the receipt outside the repo first; the tool
+  processes no payments.
+- Docs: `docs/EARNING.md` (model, pricing rationale, maintainer
+  payment-recording procedure, honest risks — no guaranteed
+  income) and `docs/LAUNCH.md` (30-60-90 day no-spam launch
+  plan). Dashboard gained an offers + public-revenue section
+  (revenue at zero, stated as zero). README, roadmap,
+  architecture, transparency charter, API contract, FAQ and
+  audit guide updated (new commerce section, exact outputs
+  re-run). 109 tests.
+
 ## v1.1.0 — Adversarial/chaos simulation
 
 Additive only, per the 1.x stability promise: one new command, two

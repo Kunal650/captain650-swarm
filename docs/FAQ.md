@@ -199,6 +199,26 @@ changes only. Breaking changes require 2.0.0 with migration
 notes. The full contract and deprecation policy are in
 [docs/API.md](API.md).
 
+## How does this make money? What is for sale?
+
+The code is free (MIT, no paid tier of the core). What is sold
+is Captain650's service: transparent AI-agent audits and
+fixed-price swarm work packs for indie hackers and small teams —
+free scan ₹0/$0, Agent Audit Starter ₹4,999/$99, Swarm Work Pack
+₹9,999/$199, Transparency Audit Pro ₹49,999/$999, Assurance
+Retainer ₹24,999/mo / $499/mo, plus GitHub Sponsors (which buy
+no service or influence). The catalogue is public data
+(`commerce/offers.json`); a quote
+(`python3 -m swarm650 commerce quote --offer ID`) is a
+deterministic, hash-verifiable document, not a charge — no
+payment is processed here and no card data is collected.
+Revenue is public in `commerce/revenue-ledger.json` and starts
+at **zero**: zero orders, zero revenue, no fake sales or
+testimonials. Customers appear only as a salted hash. Model,
+pricing rationale, honest risks (including: no guaranteed
+income), and the launch plan: [EARNING.md](EARNING.md) and
+[LAUNCH.md](LAUNCH.md).
+
 ## What license?
 
 MIT. Open source, no hidden core — see [LICENSE](../LICENSE).

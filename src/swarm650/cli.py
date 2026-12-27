@@ -15,6 +15,9 @@ from .registry import (DEFAULT_REGISTRY, build_worker, list_workers,
 from .templates import (DEFAULT_TEMPLATES, get_template, instantiate,
                         list_templates, load_templates, run_template,
                         template_hash)
+from .commerce import (CURRENCIES, DEFAULT_OFFERS, DEFAULT_REVENUE,
+                       ORDER_STATUSES, OrderBook, get_offer,
+                       list_offers, load_offers, make_quote)
 
 
 def _add_worker_args(parser):
@@ -119,6 +122,8 @@ def _main(argv=None):
     db.add_argument("--board", default="board/tasks.json")
     db.add_argument("--registry", default=DEFAULT_REGISTRY)
     db.add_argument("--templates", default=DEFAULT_TEMPLATES)
+    db.add_argument("--offers", default=DEFAULT_OFFERS)
+    db.add_argument("--revenue", default=DEFAULT_REVENUE)
     w = sub.add_parser("work", help="run a goal through worker adapters under a hard budget cap")
     w.add_argument("--agents", type=int, default=10000)
     w.add_argument("--goal", required=True)
@@ -246,6 +251,66 @@ def _main(argv=None):
     _add_worker_args(tpr)
     for tp_ in (tpl, tps, tpi, tpr):
         tp_.add_argument("--templates", default=DEFAULT_TEMPLATES)
+    cm = sub.add_parser("commerce", help="earning engine: public "
+                        "offers, deterministic quotes, privacy-safe "
+                        "order book, public revenue ledger (v1.2)")
+    cmsub = cm.add_subparsers(dest="commerce_cmd", required=True)
+    cmo = cmsub.add_parser("offers", help="list or validate the "
+                           "public offer catalogue")
+    cmo.add_argument("--validate", action="store_true",
+                     help="validate only; print the offer ids")
+    cmq = cmsub.add_parser("quote", help="deterministic quote for "
+                           "an offer (not a charge; no payment is "
+                           "processed here)")
+    cmq.add_argument("--offer", required=True, metavar="ID")
+    cmq.add_argument("--currency", choices=CURRENCIES, default="INR")
+    cmq.add_argument("--quantity", type=int, default=1)
+    cmq.add_argument("--issued-on", default=None, metavar="YYYY-MM-DD",
+                     help="quote issue date (default: today); the "
+                          "quote is valid for 14 days")
+    cmr = cmsub.add_parser("revenue", help="public revenue summary "
+                           "computed from the order book")
+    cmord = cmsub.add_parser("orders", help="privacy-safe order book "
+                             "(customers only as a salted hash)")
+    cmordsub = cmord.add_subparsers(dest="orders_cmd", required=True)
+    cmol = cmordsub.add_parser("list")
+    cmol.add_argument("--status", choices=ORDER_STATUSES, default=None)
+    cmorec = cmordsub.add_parser(
+        "record", help="maintainer: record an order (record paid "
+        "only after verifying the receipt outside this repo; see "
+        "docs/EARNING.md)")
+    cmorec.add_argument("--offer", required=True, metavar="ID")
+    cmorec.add_argument("--currency", choices=CURRENCIES,
+                        default="INR")
+    cmorec.add_argument("--amount", type=int, required=True,
+                        help="whole rupees/dollars; must equal the "
+                             "catalogue total for the quantity")
+    cmorec.add_argument("--quantity", type=int, default=1)
+    cmorec.add_argument("--customer-hash", required=True,
+                        metavar="SHA256",
+                        help="salted SHA-256 of the customer "
+                             "identity; never a name or email")
+    cmorec.add_argument("--quote-sha256", required=True,
+                        metavar="SHA256")
+    cmorec.add_argument("--status", choices=["quoted", "paid"],
+                        default="quoted")
+    cmorec.add_argument("--recorded-on", default=None,
+                        metavar="YYYY-MM-DD")
+    cmot = cmordsub.add_parser("transition", help="move an order "
+                               "along quoted -> paid -> delivered "
+                               "(refunded/cancelled per the rules)")
+    cmot.add_argument("--id", required=True, metavar="ORD-...")
+    cmot.add_argument("--to", choices=ORDER_STATUSES, required=True,
+                      dest="to_status")
+    cmot.add_argument("--note", default=None,
+                      help="public note (no personal data)")
+    cmot.add_argument("--recorded-on", default=None,
+                      metavar="YYYY-MM-DD")
+    for cm_ in (cmo, cmq):
+        cm_.add_argument("--offers", default=DEFAULT_OFFERS)
+    for cm_ in (cmr, cmol, cmorec, cmot):
+        cm_.add_argument("--offers", default=DEFAULT_OFFERS)
+        cm_.add_argument("--revenue", default=DEFAULT_REVENUE)
     args = p.parse_args(argv)
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
@@ -272,7 +337,8 @@ def _main(argv=None):
     elif args.cmd == "dashboard":
         print(json.dumps({"dashboard": write_dashboard(
             args.out, args.agents, args.ledger, args.board,
-            registry=args.registry, templates=args.templates)}))
+            registry=args.registry, templates=args.templates,
+            offers=args.offers, revenue=args.revenue)}))
     elif args.cmd == "work":
         from .orchestrator import TASK_PLAN
         try:
@@ -452,6 +518,56 @@ def _main(argv=None):
                     deadline=args.deadline)
                 print(json.dumps(result, indent=2))
                 return 0 if result["accepted"] else 2
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2))
+    elif args.cmd == "commerce":
+        try:
+            if args.commerce_cmd == "offers":
+                catalogue = load_offers(args.offers)
+                if args.validate:
+                    out = {"valid": True, "offers_file": args.offers,
+                           "format": catalogue["format"],
+                           "version": catalogue["version"],
+                           "offers": sorted(
+                               o["id"] for o in catalogue["offers"])}
+                else:
+                    offers = list_offers(catalogue)
+                    out = {"offers_file": args.offers,
+                           "format": catalogue["format"],
+                           "version": catalogue["version"],
+                           "offers": offers, "count": len(offers),
+                           "note": "The open-source core is free; "
+                                   "these prices are for Captain650's "
+                                   "service. A quote is not a charge "
+                                   "and no payment is processed here "
+                                   "(docs/EARNING.md)."}
+            elif args.commerce_cmd == "quote":
+                out = make_quote(load_offers(args.offers), args.offer,
+                                 currency=args.currency,
+                                 quantity=args.quantity,
+                                 issued_on=args.issued_on)
+            elif args.commerce_cmd == "revenue":
+                out = OrderBook(args.revenue, args.offers).summary()
+            else:  # orders
+                book = OrderBook(args.revenue, args.offers)
+                if args.orders_cmd == "list":
+                    orders = book.list(args.status)
+                    out = {"orders": orders, "count": len(orders),
+                           "note": "Customers appear only as a "
+                                   "salted hash; no names or "
+                                   "contact details are recorded."}
+                elif args.orders_cmd == "record":
+                    out = book.record(
+                        args.offer, args.currency, args.amount,
+                        args.customer_hash, args.quote_sha256,
+                        quantity=args.quantity, status=args.status,
+                        recorded_on=args.recorded_on)
+                else:  # transition
+                    out = book.transition(
+                        args.id, args.to_status, note=args.note,
+                        recorded_on=args.recorded_on)
         except ValueError as exc:
             print(json.dumps({"error": str(exc)}), file=sys.stderr)
             return 2

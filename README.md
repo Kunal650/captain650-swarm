@@ -34,6 +34,9 @@ PYTHONPATH=src python3 -m swarm650 reputation
 PYTHONPATH=src python3 -m swarm650 benchmark
 PYTHONPATH=src python3 -m swarm650 simulate
 PYTHONPATH=src python3 -m swarm650 export --out /tmp/swarm650-export
+PYTHONPATH=src python3 -m swarm650 commerce offers
+PYTHONPATH=src python3 -m swarm650 commerce quote --offer agent-audit-starter --currency INR
+PYTHONPATH=src python3 -m swarm650 commerce revenue
 PYTHONPATH=src python3 -m swarm650 registry list
 PYTHONPATH=src python3 -m swarm650 registry select --role researcher --budget 100
 PYTHONPATH=src python3 -m swarm650 template list
@@ -72,13 +75,15 @@ what is *not* live yet), [docs/END_TO_END.md](docs/END_TO_END.md)
 (the whole flow in one runnable example),
 [docs/PERFORMANCE.md](docs/PERFORMANCE.md) (scale proof),
 [docs/SIMULATION.md](docs/SIMULATION.md) (attack the safety claims
-yourself),
+yourself), [docs/EARNING.md](docs/EARNING.md) (how this earns:
+free core, paid audits/work packs, public revenue from zero),
+[docs/LAUNCH.md](docs/LAUNCH.md) (30-60-90 day launch plan),
 [TRANSPARENCY.md](TRANSPARENCY.md) and
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-v1.1.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+v1.2.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
 dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`;
 GitHub Pages is not enabled yet, so there is no public dashboard URL),
 model-backed worker adapters with hard budget caps (including a
@@ -98,7 +103,14 @@ registry-selected worker, a runnable end-to-end example
 1.x stability promise ([docs/API.md](docs/API.md)), and an
 adversarial simulation suite (`python3 -m swarm650 simulate`,
 [docs/SIMULATION.md](docs/SIMULATION.md)) that attacks the budget
-caps, vote rules, registry and ledger in throwaway state. CI is not
+caps, vote rules, registry and ledger in throwaway state, and an
+earning engine (`python3 -m swarm650 commerce …`,
+[docs/EARNING.md](docs/EARNING.md)): a validated public offer
+catalogue (free scan, fixed-price audits and swarm work packs,
+India-first INR + global USD), deterministic hash-verifiable
+quotes, a privacy-safe order book (customers only as a salted
+hash), and a public revenue ledger starting at zero — no fake
+sales. CI is not
 running on GitHub yet (the workflow file cannot be pushed with
 the current app permissions — see [docs/FAQ.md](docs/FAQ.md)).
 See [CHANGELOG.md](CHANGELOG.md).
@@ -373,3 +385,42 @@ leaves a chain that verifies — those are caught only against an
 anchored head hash / entry count, which is what the new
 `verify --expect-head/--expect-entries` flags compare against.
 Methodology and an actual run: [docs/SIMULATION.md](docs/SIMULATION.md).
+
+## Earning engine (v1.2)
+
+The open-source core is free; what is sold is Captain650's
+service — affordable transparent AI-agent audits and fixed-price
+swarm work packs for indie hackers and small teams, India-first
+INR with a global USD price:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 commerce offers
+PYTHONPATH=src python3 -m swarm650 commerce quote --offer agent-audit-starter --currency INR
+PYTHONPATH=src python3 -m swarm650 commerce revenue
+PYTHONPATH=src python3 -m swarm650 commerce orders list
+```
+
+Free Transparency Scan ₹0/$0 · Agent Audit Starter ₹4,999/$99
+(48 hours) · Swarm Work Pack ₹9,999/$199 · Transparency Audit
+Pro ₹49,999/$999 · Assurance Retainer ₹24,999/mo / $499/mo ·
+GitHub Sponsors (sponsor-chosen; buys no service or influence).
+The catalogue ([`commerce/offers.json`](commerce/offers.json)) is
+validated public data — deliverables, limits, turnaround and
+refund/cancellation terms in the file, secrets- and PII-shaped
+fields rejected. A quote is a deterministic document whose
+SHA-256 anyone can recompute; it is **not a charge** — no payment
+is processed here, no card data is collected, and taxes/fees are
+explicitly not included in the quoted total.
+
+Revenue is public and starts at zero:
+[`commerce/revenue-ledger.json`](commerce/revenue-ledger.json)
+ships with zero orders and zero revenue — no fake sales,
+customers, or testimonials. Orders move
+`quoted → paid → delivered` (refunded/cancelled per the rules),
+customers appear only as a salted hash (names/emails are rejected
+by the tooling), a paid order must match the public catalogue
+amount and a recomputable quote hash, and the maintainer records
+payment only after verifying the receipt outside the repo — the
+same honesty pattern as verified votes. Model, pricing rationale
+and honest risks: [docs/EARNING.md](docs/EARNING.md); the
+30-60-90 day no-spam launch plan: [docs/LAUNCH.md](docs/LAUNCH.md).

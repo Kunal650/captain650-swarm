@@ -221,3 +221,28 @@ to `verify` alone — so v1.1 adds anchored verification
 (`ledger.verify_anchored`, CLI `verify --expect-head/--expect-entries`)
 comparing head hash and entry count against a published anchor.
 Methodology and an actual run: docs/SIMULATION.md.
+
+## Earning engine (v1.2)
+`commerce/offers.json` is the validated public offer catalogue
+and `src/swarm650/commerce.py` is the bookkeeping: catalogue
+validation (exact fields, non-negative whole-rupee/dollar prices
+in INR and USD, deliverables/limits/terms required, the registry
+secrets scan plus a PII scan), a deterministic quote engine
+(canonical-JSON quote + SHA-256, 14-day validity, taxes/fees
+explicitly excluded, sponsor-chosen offers unquotable), and the
+order book over `commerce/revenue-ledger.json`. The revenue
+ledger ships empty — zero orders, zero revenue, labelled as
+such. Orders carry offer, currency, amount, quantity, quote hash
+and a salted customer hash, never identity: PII-shaped fields
+and email-shaped values are rejected before writing, the amount
+must equal the public catalogue total, and the lifecycle
+(`quoted → paid → delivered`, `refunded` after payment/delivery,
+`cancelled` only from quoted) is enforced with a dated history.
+Revenue (gross/refunds/net per currency and offer) is a pure
+function of the book. The module processes no payments and makes
+no network call; recording `paid` is a maintainer act after
+verifying the receipt outside the repo, documented in
+docs/EARNING.md alongside pricing rationale and honest risks,
+with the 30-60-90 day plan in docs/LAUNCH.md. The dashboard
+renders offers and the computed revenue (zero, stated as zero)
+from the same files.

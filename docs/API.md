@@ -1,10 +1,10 @@
-# Public API and stability promise (v1.0.0; v1.1.0 additions marked)
+# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0 additions marked)
 
 This document is the contract. It lists every CLI command, its flags
 and defaults, what it writes, the JSON formats it reads and writes,
 and the exit codes — verified against the v1.0.0 code by running the
 commands, with v1.1.0 additions (`simulate`, anchored `verify`)
-verified the same way. If this document and the code disagree, that is a bug:
+and v1.2.0 additions (`commerce`) verified the same way. If this document and the code disagree, that is a bug:
 propose it on the board.
 
 ## Invocation and conventions
@@ -17,13 +17,18 @@ PYTHONPATH=src python3 -m swarm650 <command> [flags]
 - Paths are relative to the current working directory. Defaults
   assume you run from the repository root
   (`transparency/ledger.jsonl`, `board/tasks.json`,
-  `registry/workers.json`, `templates/tasks.json`, `docs/index.html`).
+  `registry/workers.json`, `templates/tasks.json`,
+  `commerce/offers.json`, `commerce/revenue-ledger.json`,
+  `docs/index.html`).
 - Successful commands print one JSON document to **stdout**.
   Validation errors print `{"error": "..."}` to **stderr**.
   (`release --verify` additionally prints one human-readable line per
   error to stderr; the JSON on stdout is the machine-readable form.)
 - Credits are a local accounting unit for budget caps, not money.
-  Nothing in this project charges, pays, or moves real currency.
+  Commerce prices (v1.2) are real-world service prices in INR/USD,
+  but nothing in this project charges, pays, or moves real
+  currency: a quote is not a charge and no payment is processed
+  here (see `commerce` below and EARNING.md).
 - Ledger entries carry **no timestamps** — order is the `seq`
   number and the hash chain, which keeps runs reproducible.
 
@@ -57,7 +62,8 @@ From v1.0.0, within the 1.x series:
    (`captain650-swarm-board/1`, `...-worker-registry/1`,
    `...-task-templates/1`, `...-release-manifest/1`,
    `...-export/1`, `...-benchmark/1`,
-   `...-simulation/1`) keeps its required fields and
+   `...-simulation/1`, `...-offers/1`, `...-quote/1`,
+   `...-revenue-ledger/1`) keeps its required fields and
    their meanings. Changes are **additive only**: new optional
    fields may appear (readers must ignore unknown fields in
    *output*; registry/template *input* validation stays strict, see
@@ -134,11 +140,12 @@ anchor. This anchored comparison is what detects ledger
 truncation and full-history rewriting, which the chain alone
 cannot see (see [SIMULATION.md](SIMULATION.md)).
 
-### `dashboard [--agents 10000] [--ledger PATH] [--out docs/index.html] [--board PATH] [--registry PATH] [--templates PATH]`
+### `dashboard [--agents 10000] [--ledger PATH] [--out docs/index.html] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH]`
 
 Regenerates the self-contained HTML dashboard. Output
-`{"dashboard": "<out path>"}`. A missing/invalid registry or
-template file renders as an empty section rather than failing.
+`{"dashboard": "<out path>"}`. A missing/invalid registry,
+template, offers, or revenue file renders as an empty section
+rather than failing. (`--offers`/`--revenue` added in v1.2.)
 
 ### `work --goal GOAL [--budget 100] [--agents 10000] [--constraint TEXT]... [--deadline TEXT] [--ledger PATH]` + worker flags
 
@@ -274,6 +281,50 @@ appears anywhere in the export.
   Output is the `work` output plus `template_id`,
   `template_version`, and a `template` object (`id`, `version`,
   `sha256`, `planned_tasks`). Exit `0` iff accepted, else `2`.
+
+### `commerce …` (v1.2)
+
+The earning engine (model and honest risks:
+[EARNING.md](EARNING.md)). All take `[--offers PATH]`; `revenue`
+and `orders …` also take `[--revenue PATH]`. Validation errors
+exit `2` and change nothing. No commerce command processes a
+payment, collects card data, or makes a network call.
+
+- `commerce offers [--validate]` — output `offers_file`,
+  `format`, `version`, `offers` (summaries sorted by ID: `id`,
+  `name`, `kind`, `billing`, `prices`, `turnaround`,
+  `deliverables` count), `count`, `note`. With `--validate`:
+  `valid`, `offers_file`, `format`, `version`, `offers` (sorted
+  IDs). An invalid catalogue exits `2`.
+- `commerce quote --offer ID [--currency {INR,USD}] [--quantity 1]
+  [--issued-on YYYY-MM-DD]` — a deterministic quote (Quote
+  format below), valid 14 days from issue (default issue date:
+  today). Not a charge; taxes/fees explicitly not included.
+  Sponsor-chosen offers (null price), unknown offers/currencies,
+  and quantities outside 1–100 exit `2`.
+- `commerce revenue` — revenue summary computed from the order
+  book: `format`, `orders`, `by_status`, `revenue` (per currency
+  `gross`/`refunds`/`net`), `by_offer`, `note`. Quoted and
+  cancelled orders never count as revenue. Read-only.
+- `commerce orders list [--status STATUS]` — `{"orders": [...],
+  "count", "note"}`, sorted by order ID; status one of `quoted`,
+  `paid`, `delivered`, `refunded`, `cancelled`.
+- `commerce orders record --offer ID --amount N
+  --customer-hash SHA256 --quote-sha256 SHA256
+  [--currency {INR,USD}] [--quantity 1] [--status {quoted,paid}]
+  [--recorded-on YYYY-MM-DD]` — maintainer records an order.
+  The amount must equal the catalogue total for the quantity;
+  the customer is a salted SHA-256 hash and nothing else (names/
+  emails are rejected); duplicates (same customer hash + offer +
+  quote hash) are refused. Recording `paid` asserts the
+  maintainer verified the receipt outside this repo — the tool
+  cannot verify real payment (procedure in EARNING.md).
+- `commerce orders transition --id ORD-… --to STATUS
+  [--note TEXT] [--recorded-on YYYY-MM-DD]` — lifecycle
+  `quoted → paid → delivered`, `refunded` after
+  `paid`/`delivered`, `cancelled` only from `quoted`; illegal
+  transitions exit `2` and change nothing. Notes are public and
+  PII/secrets-scanned.
 
 ## JSON formats
 
@@ -426,6 +477,45 @@ with `anchored_valid: false` — truncation and rewriting are
 invisible to the chain alone, by design of hash chains, and the
 output says so.
 
+### Offer catalogue (`commerce/offers.json`, `captain650-swarm-offers/1`, v1.2)
+
+`{"format", "version", "note", "offers"}`. Offer fields (exactly
+these; unknown or missing fields are rejected): `id` (lowercase
+slug), `name`, `kind` (`scan`, `audit`, `work-pack`, `retainer`,
+`sponsorship`), `description`, `prices` (exactly `INR` and `USD`,
+non-negative integers in whole rupees/dollars; `null` only for a
+sponsorship offer), `billing` (`free`, `one-time`, `monthly`,
+`sponsor-chosen`; free requires zero prices), `turnaround`,
+`deliverables`, `limits`, `refund_terms`, `cancellation_terms`.
+Validation rejects secrets-shaped and PII-shaped field names and
+secret/email-shaped values anywhere in the file.
+
+### Quote (`captain650-swarm-quote/1`, v1.2)
+
+Output of `commerce quote`: `{"format", "offer_id", "offer_name",
+"kind", "billing", "currency", "unit_price", "quantity", "total",
+"issued_on", "valid_until", "turnaround", "deliverables",
+"limits", "refund_terms", "cancellation_terms", "taxes_and_fees",
+"payment", "note", "quote_sha256"}`. `quote_sha256` is the
+SHA-256 of the quote's canonical JSON with the hash field
+excluded; `valid_until` is 14 days after `issued_on`. A quote is
+not a charge and records nothing.
+
+### Revenue ledger (`commerce/revenue-ledger.json`, `captain650-swarm-revenue-ledger/1`, v1.2)
+
+`{"format", "version", "note", "orders"}` — shipped empty (zero
+orders, zero revenue). Order fields (exactly these): `order_id`
+(`"ORD-" + sha256(customer_hash + "\n" + offer_id + "\n" +
+quote_sha256)[:10]`), `offer_id`, `currency` (`INR`|`USD`),
+`amount`, `quantity`, `quote_sha256`, `customer_hash` (both
+SHA-256 hex; the customer is never named), `status`, `history`
+(list of `{"status", "on", "note"?}`, starting `quoted` or
+`paid`, legal transitions only, last step equals `status`).
+Validation rejects unknown fields, PII-shaped fields, and
+email/secret-shaped values. Revenue summary: gross counts
+`paid`/`delivered`/`refunded` amounts, refunds count `refunded`
+amounts, net is gross minus refunds, per currency and per offer.
+
 ## Python API
 
 Stable public surface (signatures preserved across 1.x; validation
@@ -444,6 +534,7 @@ raises `ValueError`):
 - `swarm650.export`: `build_export`, `write_export`, `assert_no_secret_fields`
 - `swarm650.benchmark`: `run_benchmark`
 - `swarm650.simulate` (v1.1): `run_simulation(seed="captain650", agents=10000, scenarios=None)`, `SCENARIO_NAMES`, `SIMULATION_FORMAT`
+- `swarm650.commerce` (v1.2): `load_offers`, `validate_offers`, `list_offers`, `get_offer`, `make_quote`, `verify_quote`, `quote_hash`, `load_revenue`, `validate_revenue`, `revenue_summary`, `OrderBook(revenue_path, offers_path)` with `record`, `transition`, `list`, `summary`, `save`; `assert_no_pii`, `CURRENCIES`, `ORDER_STATUSES`, `TRANSITIONS`
 - `swarm650.dashboard`: `render_dashboard`, `write_dashboard`
 - `swarm650.cli`: `main(argv=None) -> int` (the exit codes above)
 

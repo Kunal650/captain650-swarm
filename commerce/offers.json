@@ -1,0 +1,151 @@
+{
+  "format": "captain650-swarm-offers/1",
+  "note": "Public offer catalogue (v1.2). The open-source core is free (MIT); what is sold is Captain650's service. Prices are whole rupees/dollars, India-first INR with a global USD price. A quote (python3 -m swarm650 commerce quote) is not a charge: no payment is processed by this project and no card data is collected. Taxes/fees are not included in quoted totals. Revenue is public and starts at zero: commerce/revenue-ledger.json. Model and honest risks: docs/EARNING.md.",
+  "offers": [
+    {
+      "billing": "free",
+      "cancellation_terms": "Cancel any time before the report is sent; nothing is owed.",
+      "deliverables": [
+        "One-page scan report: what is recorded, what is invisible, what to fix first",
+        "A prioritised checklist mapped to the Captain650 Swarm audit guide",
+        "Honest verdict on whether a paid audit would add anything"
+      ],
+      "description": "A first look at your AI agent setup: Captain650 runs the public audit checks against what you share (repo, agent config, or a description of your pipeline) and reports the obvious transparency gaps. Free because trust has to start somewhere; no card, no obligation.",
+      "id": "free-scan",
+      "kind": "scan",
+      "limits": [
+        "One scan per team; based only on material you choose to share",
+        "No code changes, no access to private systems or credentials",
+        "Best-effort turnaround; paid work is scheduled first"
+      ],
+      "name": "Free Transparency Scan",
+      "prices": {
+        "INR": 0,
+        "USD": 0
+      },
+      "refund_terms": "Free: nothing to refund.",
+      "turnaround": "best effort, usually within 5 working days"
+    },
+    {
+      "billing": "one-time",
+      "cancellation_terms": "Cancel any time before work starts for a full refund; after delivery the refund terms above apply.",
+      "deliverables": [
+        "Audit report: decision trail, budget exposure, and failure modes of one agent workflow",
+        "Ledger-readiness assessment against the Captain650 Swarm transparency charter",
+        "Concrete fix list ordered by effort, with example ledger events for your stack",
+        "One follow-up call or written Q&A round"
+      ],
+      "description": "A fixed-price, 48-hour transparency audit of one AI agent workflow for indie hackers and small teams: what your agents actually did, what it cost, what nobody can prove afterwards — and the smallest changes that make it auditable.",
+      "id": "agent-audit-starter",
+      "kind": "audit",
+      "limits": [
+        "One workflow / one repo; material shared by you (no credential access)",
+        "Findings are advisory; implementation is yours or a Swarm Work Pack",
+        "Not a security certification and not legal/compliance advice"
+      ],
+      "name": "Agent Audit Starter",
+      "prices": {
+        "INR": 4999,
+        "USD": 99
+      },
+      "refund_terms": "Full refund if cancelled before work starts. If the delivered report does not cover the agreed workflow, it is redone once or refunded in full.",
+      "turnaround": "48 hours from receiving your material"
+    },
+    {
+      "billing": "one-time",
+      "cancellation_terms": "Cancel any time before work starts for a full refund; mid-run cancellation refunds the unspent portion.",
+      "deliverables": [
+        "The agreed deliverable (research brief, code review, test plan, doc draft, or audit checklist)",
+        "The complete task ledger for the run: assignments, packets hashed, budget spent, reviewer vote",
+        "A short handover note: what was done, what was not, and what to do next"
+      ],
+      "description": "A fixed-price pack of swarm work: Captain650 decomposes one goal, assigns specialist agents and budget-capped workers, and delivers the result with its full public-style ledger trail — assignments, votes, costs — so you can audit how the answer was produced.",
+      "id": "swarm-work-pack",
+      "kind": "work-pack",
+      "limits": [
+        "One goal, scoped in writing before work starts; scope changes need a new quote",
+        "Model/worker budget cap agreed in the quote; overruns stop and are reported, never billed silently",
+        "No access to your private systems or credentials; you share inputs, we return outputs"
+      ],
+      "name": "Swarm Work Pack",
+      "prices": {
+        "INR": 9999,
+        "USD": 199
+      },
+      "refund_terms": "Full refund if cancelled before work starts. If the run fails its reviewer vote and cannot be fixed within the pack, the pack is refunded in full.",
+      "turnaround": "5 working days from an agreed goal statement"
+    },
+    {
+      "billing": "one-time",
+      "cancellation_terms": "Cancel any time; before work starts a full refund, mid-audit only completed milestones are billed.",
+      "deliverables": [
+        "Full audit report across workflows: decision trails, budget caps, failure handling, release integrity",
+        "Adversarial review: how your agent records could be gamed, and the countermeasures",
+        "Remediation roadmap ordered by risk and effort, with reference implementations from this repo",
+        "Two follow-up sessions with your team"
+      ],
+      "description": "The deep version: a full transparency and budget-control audit across your agent system — decision trails, cost caps, identity and voting, release integrity — with a remediation roadmap your team can execute.",
+      "id": "transparency-audit-pro",
+      "kind": "audit",
+      "limits": [
+        "Up to three workflows / repos; material shared by you (no credential access)",
+        "Advisory only; not a security certification and not legal/compliance advice",
+        "Implementation support beyond the follow-ups is a separate quote"
+      ],
+      "name": "Transparency Audit Pro",
+      "prices": {
+        "INR": 49999,
+        "USD": 999
+      },
+      "refund_terms": "Full refund if cancelled before work starts. Milestone-based partial refund if cancelled mid-audit: you pay only for completed milestones.",
+      "turnaround": "10 working days from receiving your material"
+    },
+    {
+      "billing": "monthly",
+      "cancellation_terms": "Cancel any time; the retainer stops at the end of the paid month, no lock-in.",
+      "deliverables": [
+        "Monthly transparency report: decisions recorded, budget exposure, anomalies",
+        "Release-manifest and ledger-anchor verification for your shipped agent changes",
+        "Priority queue for audit questions (2 working day response)"
+      ],
+      "description": "Monthly assurance for teams shipping agents continuously: a standing Captain650 review of your agent ledger, budgets and releases, with a monthly transparency report you can show customers or investors.",
+      "id": "assurance-retainer",
+      "kind": "retainer",
+      "limits": [
+        "One product / agent system per retainer",
+        "Advisory and verification only; no on-call incident response",
+        "Unused months do not roll over"
+      ],
+      "name": "Assurance Retainer",
+      "prices": {
+        "INR": 24999,
+        "USD": 499
+      },
+      "refund_terms": "The current month is refunded pro-rata if cancelled before the monthly report is delivered; delivered months are not refundable.",
+      "turnaround": "monthly report within 5 working days of month end"
+    },
+    {
+      "billing": "sponsor-chosen",
+      "cancellation_terms": "Cancel any time on GitHub Sponsors.",
+      "deliverables": [
+        "Public thanks in the repo (only if the sponsor wants to be named)",
+        "The knowledge that the free core stays free"
+      ],
+      "description": "Support the open-source core directly. Sponsorship buys no service and no influence over the roadmap — the board and Captain650 decide in public, as always. Sponsor tiers are configured on GitHub Sponsors; the amount is chosen by the sponsor, so this offer has no fixed price and cannot be quoted.",
+      "id": "github-sponsors",
+      "kind": "sponsorship",
+      "limits": [
+        "No service, support, or roadmap influence is included",
+        "Sponsorship income is reported in the public revenue summary when received"
+      ],
+      "name": "GitHub Sponsors",
+      "prices": {
+        "INR": null,
+        "USD": null
+      },
+      "refund_terms": "Handled by GitHub Sponsors under its own terms.",
+      "turnaround": "n/a"
+    }
+  ],
+  "version": 1
+}

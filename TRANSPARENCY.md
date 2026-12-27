@@ -74,3 +74,19 @@
     an anchored head hash / entry count
     (`verify --expect-head/--expect-entries`, the release
     manifest). Docs: docs/SIMULATION.md.
+17. Money is public too (v1.2): the offer catalogue
+    (`commerce/offers.json`) and the revenue ledger
+    (`commerce/revenue-ledger.json`) are public data, and the
+    revenue ledger starts at zero — zero orders, zero revenue,
+    no fake sales, customers, or testimonials. Revenue is
+    claimed only when an order is recorded; quoted and cancelled
+    orders never count, refunds subtract in the open. Customers
+    appear only as a salted SHA-256 hash: names, emails and other
+    personal data are rejected by the tooling, as are secrets.
+    A quote (`commerce quote`) is a deterministic,
+    hash-verifiable document, not a charge — no payment is
+    processed here, no card data is collected, and taxes/fees
+    are stated as not included rather than invented. A `paid`
+    order is recorded by the maintainer only after verifying the
+    receipt outside the repo (docs/EARNING.md), at the public
+    catalogue amount, against a recomputable quote hash.

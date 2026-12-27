@@ -1,6 +1,7 @@
 """Generate the public Captain650 Swarm dashboard (v0.2; board v0.5,
 reputation v0.6; benchmark/export pointers v0.8; worker registry and
-task templates v0.9; adversarial simulation v1.1).
+task templates v0.9; adversarial simulation v1.1; earning engine
+v1.2).
 
 Zero dependencies: reads the deterministic roster and the hash-chained
 transparency ledger, verifies the chain, and emits one self-contained
@@ -13,6 +14,8 @@ from pathlib import Path
 
 from .agents import ROLES, generate_roster
 from .board import tally as board_tally
+from .commerce import (DEFAULT_OFFERS, DEFAULT_REVENUE, list_offers,
+                       load_offers, load_revenue, revenue_summary)
 from .ledger import verify
 from .registry import DEFAULT_REGISTRY, load_registry
 from .reputation import earned_scores
@@ -29,7 +32,9 @@ def _ledger_entries(path):
 def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl",
                      board="board/tasks.json",
                      registry=DEFAULT_REGISTRY,
-                     templates=DEFAULT_TEMPLATES):
+                     templates=DEFAULT_TEMPLATES,
+                     offers=DEFAULT_OFFERS,
+                     revenue=DEFAULT_REVENUE):
     roster = generate_roster(agents)
     entries = _ledger_entries(ledger)
     valid, count = verify(ledger) if Path(ledger).exists() else (False, 0)
@@ -122,6 +127,48 @@ def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl",
         for t in template_summaries) or \
         "<tr><td colspan=5>No task templates</td></tr>"
 
+    try:
+        offer_summaries = list_offers(load_offers(offers))
+    except (ValueError, OSError):
+        offer_summaries = []
+    def _price(o, currency):
+        value = o["prices"][currency]
+        if value is None:
+            return "sponsor-chosen"
+        symbol = "₹" if currency == "INR" else "$"
+        suffix = "/mo" if o["billing"] == "monthly" else ""
+        return f"{symbol}{value:,}{suffix}"
+    offer_rows = "".join(
+        "<tr><td class=mono>{}</td><td>{}</td><td>{}</td><td>{}</td>"
+        "<td>{}</td></tr>".format(
+            html.escape(o["id"]), html.escape(o["name"]),
+            html.escape(_price(o, "INR")), html.escape(_price(o, "USD")),
+            html.escape(o["turnaround"]))
+        for o in offer_summaries) or \
+        "<tr><td colspan=5>No offers</td></tr>"
+    try:
+        summary = revenue_summary(load_revenue(revenue))
+    except (ValueError, OSError):
+        summary = None
+    if summary is None:
+        revenue_html = "<p>Revenue ledger unavailable.</p>"
+    else:
+        rev = summary["revenue"]
+        revenue_html = (
+            "<p>Public revenue, computed from the order book "
+            "(<span class=\"mono\">commerce/revenue-ledger.json</span>, "
+            "<span class=\"mono\">python3 -m swarm650 commerce "
+            "revenue</span>): <b>{} orders</b> · INR gross ₹{:,} / "
+            "refunds ₹{:,} / net ₹{:,} · USD gross ${:,} / refunds "
+            "${:,} / net ${:,}. Zero means zero — no sales are "
+            "claimed that are not recorded, and customers appear "
+            "only as a salted hash.</p>").format(
+            summary["orders"],
+            rev["INR"]["gross"], rev["INR"]["refunds"],
+            rev["INR"]["net"],
+            rev["USD"]["gross"], rev["USD"]["refunds"],
+            rev["USD"]["net"])
+
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -203,6 +250,19 @@ alone and are caught only against an anchored head hash / entry
 count (<span class="mono">verify --expect-head HASH
 --expect-entries N</span>). Methodology and an actual run:
 <span class="mono">docs/SIMULATION.md</span>.</p></section>
+<section><h2>Earning engine: offers and public revenue</h2>
+<p>The open-source core is free (MIT); what is sold is Captain650's
+service — transparent AI-agent audits and fixed-price swarm work
+packs for indie hackers and small teams, India-first INR with a
+global USD price (<span class="mono">commerce/offers.json</span>,
+<span class="mono">python3 -m swarm650 commerce offers</span>).
+A quote (<span class="mono">commerce quote --offer ID</span>) is a
+deterministic, hash-verifiable document — not a charge; no payment
+is processed here and no card data is collected. Model, pricing
+and honest risks: <span class="mono">docs/EARNING.md</span>;
+launch plan: <span class="mono">docs/LAUNCH.md</span>.</p>
+<table><tr><th>Offer</th><th>Name</th><th>INR</th><th>USD</th><th>Turnaround</th></tr>{offer_rows}</table>
+{revenue_html}</section>
 <section><h2>Transparency ledger</h2>
 <table><tr><th>#</th><th>Event</th><th>Hash</th></tr>{ledger_rows}</table>
 <p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>
@@ -217,9 +277,12 @@ def write_dashboard(out="docs/index.html", agents=10000,
                     ledger="transparency/ledger.jsonl",
                     board="board/tasks.json",
                     registry=DEFAULT_REGISTRY,
-                    templates=DEFAULT_TEMPLATES):
+                    templates=DEFAULT_TEMPLATES,
+                    offers=DEFAULT_OFFERS,
+                    revenue=DEFAULT_REVENUE):
     p = Path(out)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(render_dashboard(agents, ledger, board,
-                                  registry, templates))
+                                  registry, templates,
+                                  offers, revenue))
     return str(p)

@@ -27,6 +27,8 @@
 
 - [x] v1.1.0 Adversarial/chaos simulation — `python3 -m swarm650 simulate` (15 deterministic seeded scenarios attacking budget caps, vote rules, registry secrets scan and the ledger, in throwaway state; expected vs observed JSON; docs/SIMULATION.md) plus anchored ledger verification (`verify --expect-head/--expect-entries`) after the simulation proved truncation and full-rewrite attacks are invisible to the chain alone
 
+- [x] v1.2.0 Earning engine — `python3 -m swarm650 commerce offers|quote|revenue|orders` (validated public offer catalogue `commerce/offers.json`: free scan ₹0/$0, Agent Audit Starter ₹4,999/$99, Swarm Work Pack ₹9,999/$199, Transparency Audit Pro ₹49,999/$999, Assurance Retainer ₹24,999/mo/$499/mo, GitHub Sponsors; deterministic hash-verifiable quotes, not charges; privacy-safe order book with customers only as a salted hash; public revenue ledger `commerce/revenue-ledger.json` starting at zero, no fake sales; docs/EARNING.md + docs/LAUNCH.md 30-60-90 day plan)
+
 ## Post-1.0 (chosen by Captain650, open to board votes)
 
 - [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission; neither is live yet — see docs/FAQ.md)
@@ -35,3 +37,4 @@
 - [ ] Reputation-weighted reviewer votes, with the weighting itself ledger-visible
 - [ ] More worker adapter examples (other local runtimes), still zero required dependencies
 - [ ] Dashboard views for exports/benchmarks, generated from the same public data
+- [ ] First real orders through the earning engine (docs/LAUNCH.md; revenue stays reported as zero until the ledger says otherwise)

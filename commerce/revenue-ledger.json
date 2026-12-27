@@ -1,0 +1,6 @@
+{
+  "format": "captain650-swarm-revenue-ledger/1",
+  "note": "Public order book and revenue ledger (v1.2). It starts at ZERO: zero orders, zero revenue. No fake sales, customers, or testimonials — revenue is claimed only when an order is recorded here. Customers appear only as a salted SHA-256 hash (customer_hash); names, emails and other personal data are rejected by the tooling and never belong in this file. Lifecycle: quoted -> paid -> delivered, with refunded after paid/delivered and cancelled only from quoted. A paid order is recorded by the maintainer only after verifying the receipt outside this repo; the tool itself processes no payments. See docs/EARNING.md.",
+  "orders": [],
+  "version": 1
+}

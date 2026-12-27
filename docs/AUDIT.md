@@ -4,10 +4,11 @@ You don't have to trust Captain650. With a fresh clone and Python 3.11+
 (no dependencies to install), you can verify the roster, the ledger,
 the release, the budget caps, the board votes, agent reputation,
 benchmarks, public data exports, the worker registry, the
-task templates, the end-to-end example, and the adversarial
-simulation yourself in about five minutes. Every expected output
+task templates, the end-to-end example, the adversarial
+simulation, and the earning engine (offers, quotes, public
+revenue) yourself in about five minutes. Every expected output
 below was produced by running these exact commands against
-v1.1.0.
+v1.2.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -54,11 +55,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v1.1.0 (the count grows with later versions; `valid` is
+Expected at v1.2.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 51}
+{"valid": true, "entries": 52}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -80,7 +81,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 57 shipped files, checks them
+This recomputes the SHA-256 of all 63 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -132,7 +133,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v1.1.0: four seeded goals, each `status: "voting"` with
+Expected at v1.2.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -222,7 +223,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 51`,
+`"board_goals": 4`, `"ledger_entries": 52`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -324,24 +325,53 @@ cannot also rewrite):
 ```bash
 HEAD=$(tail -1 transparency/ledger.jsonl | python3 -c \
   'import json,sys; print(json.load(sys.stdin)["hash"])')
-python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 51
+python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 52
 echo "exit=$?"
-python3 -m swarm650 verify --expect-entries 50
+python3 -m swarm650 verify --expect-entries 51
 echo "exit=$?"
 ```
 
-Expected: first `"valid": true`, `"entries": 51`, `"errors": []`,
+Expected: first `"valid": true`, `"entries": 52`, `"errors": []`,
 `exit=0`; second `"valid": false` with an error naming the count
 mismatch, `exit=1`. Methodology and the full actual run:
 [docs/SIMULATION.md](SIMULATION.md).
 
-## 11. The test suite (~30 seconds)
+## 11. Earning engine: offers, quotes, revenue at zero (~30 seconds)
+
+```bash
+python3 -m swarm650 commerce offers --validate
+python3 -m swarm650 commerce quote --offer agent-audit-starter \
+    --currency INR --issued-on 2026-12-27
+python3 -m swarm650 commerce revenue
+python3 -m swarm650 commerce quote --offer github-sponsors
+echo "exit=$?"
+```
+
+Expected: validation reports `"valid": true` with offers
+`["agent-audit-starter", "assurance-retainer", "free-scan",
+"github-sponsors", "swarm-work-pack", "transparency-audit-pro"]`.
+The quote totals `4999` INR, is `"valid_until": "2027-01-10"`,
+and carries `"quote_sha256":
+"6342ed301edac350ee8a9643862b6df594b11d9c7f07cf300b4abedbaf7f3774"`
+— recompute it from the quote's canonical JSON (hash field
+excluded) and it matches; change the total and it does not. The
+quote states taxes/fees are not included and that it is not a
+charge. Revenue reports `"orders": 0` with INR and USD
+gross/refunds/net all `0` — the public revenue ledger starts at
+zero, no fake sales. Quoting the sponsor-chosen offer is refused
+with `exit=2`. Try the privacy rules on a copy: recording an
+order with a name or email instead of a salted customer hash, or
+an amount that is not the catalogue total, fails loudly and
+writes nothing. Model and honest risks:
+[docs/EARNING.md](EARNING.md).
+
+## 12. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 97 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 109 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove
@@ -352,9 +382,10 @@ matching the anchored manifest, budget caps enforced in code, board
 tallies matching ledger events, reputation replayable from history,
 coordination throughput measured on your own machine, a worker
 registry that describes without granting trust, template runs
-recorded in the chain before they start, and fifteen adversarial
+recorded in the chain before they start, fifteen adversarial
 scenarios that attack those properties and report expected vs
-observed.
+observed, and an earning engine whose quotes recompute and whose
+public revenue ledger honestly starts at zero.
 
 It does not prove the 10,000 agents are 10,000 large models (they are
 lightweight registered agents; real model workers are batched and
