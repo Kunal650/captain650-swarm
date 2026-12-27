@@ -28,6 +28,7 @@ Most multi-agent demos are black boxes. Captain650 Swarm is the opposite:
 
 ```bash
 PYTHONPATH=src python3 -m swarm650 demo --agents 10000 --goal "Design a public AI research lab"
+PYTHONPATH=src python3 -m swarm650 work --goal "Design a public AI research lab" --budget 100
 PYTHONPATH=src python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
@@ -55,6 +56,27 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 
 ## Status
 
-v0.2 — deterministic roster, orchestrator, ledger, CLI, tests, and a public
-web dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`).
-Next: model-backed worker adapters and signed releases.
+v0.3 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`),
+and model-backed worker adapters with hard budget caps.
+
+## Workers and budget caps (v0.3)
+
+`python3 -m swarm650 work --goal "..." --budget 100` runs a goal through
+worker adapters. Each worker receives a task packet (goal, role, constraints,
+budget, deadline) and returns a result packet (output, evidence, cost); both
+packets are hashed into the transparency ledger. The budget and worker are
+logged before the run starts, every task's estimated cost is checked against
+the remaining cap *before* it runs, and a run that would exceed its budget
+stops and logs a `budget_exceeded` event instead of spending. Acceptance
+still needs a reviewer/auditor vote, with the workers excluded — builders
+cannot approve their own work.
+
+The built-in `mock` worker is a deterministic dry-run: no model, no API keys,
+no network, so demos and tests run anywhere. Real providers plug in as
+adapters (`CallableWorkerAdapter` in `src/swarm650/workers.py`, see
+`examples/worker_demo.py`); they are never required, and a worker only ever
+receives its task packet — credentials stay inside the operator's adapter
+and never enter a packet or the ledger.
+
+Next: signed releases and reproducible builds.

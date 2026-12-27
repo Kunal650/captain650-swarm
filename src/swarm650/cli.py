@@ -13,6 +13,15 @@ def main(argv=None):
     a = sub.add_parser("agents"); a.add_argument("--count", type=int, default=10000)
     db = sub.add_parser("dashboard"); db.add_argument("--agents", type=int, default=10000)
     db.add_argument("--ledger", default="transparency/ledger.jsonl"); db.add_argument("--out", default="docs/index.html")
+    w = sub.add_parser("work", help="run a goal through worker adapters under a hard budget cap")
+    w.add_argument("--agents", type=int, default=10000)
+    w.add_argument("--goal", required=True)
+    w.add_argument("--budget", type=int, default=100, help="hard cap, in credits")
+    w.add_argument("--worker", choices=["mock"], default="mock",
+                   help="mock = deterministic dry-run, no keys (real providers plug in as adapters)")
+    w.add_argument("--constraint", action="append", default=[])
+    w.add_argument("--deadline", default="")
+    w.add_argument("--ledger", default="transparency/ledger.jsonl")
     args = p.parse_args(argv)
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
@@ -26,4 +35,10 @@ def main(argv=None):
                           "first": roster[0].to_dict(), "last": roster[-1].to_dict()}, indent=2))
     elif args.cmd == "dashboard":
         print(json.dumps({"dashboard": write_dashboard(args.out, args.agents, args.ledger)}))
+    elif args.cmd == "work":
+        result = Captain650(args.agents, args.ledger).run_goal_with_workers(
+            args.goal, budget_credits=args.budget,
+            constraints=tuple(args.constraint), deadline=args.deadline)
+        print(json.dumps(result, indent=2))
+        return 0 if result["accepted"] else 2
     return 0

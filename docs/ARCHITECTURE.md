@@ -12,7 +12,21 @@ documenter, auditor, security, data, operator.
 - The ledger is the source of truth, not chat history.
 - Determinism where possible, explicit seeds where randomness is used.
 
-## Worker interface (roadmap)
-A real worker receives a task packet (goal, constraints, budget, deadline),
-returns a result packet (output, evidence, cost), and both packets are hashed
-into the ledger. Workers never get credentials beyond their task scope.
+## Worker interface (v0.3)
+A worker receives a task packet (goal, role, constraints, budget, deadline)
+and returns a result packet (output, evidence, cost); both packets are
+hashed into the ledger (`task_packet` / `result_packet` events). The budget
+and worker name are logged in `worker_run_started` before any task runs.
+
+Budget caps are hard and enforced in code, in integer credits: a task whose
+estimated cost exceeds the remaining budget is never started, and a result
+whose actual cost exceeds the cap is rejected and not charged. Either way
+the run stops and logs `budget_exceeded` instead of spending.
+
+Adapters: `MockWorker` is a deterministic dry-run worker (no model, no keys,
+no network). Real providers plug in via `CallableWorkerAdapter` and are
+never required. A worker only ever receives its task packet — credentials
+live inside the operator-constructed adapter, never in a packet or the
+ledger, and never beyond the task's scope. Acceptance requires every task
+completed within budget plus a reviewer/auditor vote with the workers
+excluded.
