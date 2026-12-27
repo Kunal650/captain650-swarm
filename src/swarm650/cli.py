@@ -125,6 +125,7 @@ def _main(argv=None):
     db.add_argument("--templates", default=DEFAULT_TEMPLATES)
     db.add_argument("--offers", default=DEFAULT_OFFERS)
     db.add_argument("--revenue", default=DEFAULT_REVENUE)
+    db.add_argument("--sample-audit", default="docs/sample-audit.json")
     w = sub.add_parser("work", help="run a goal through worker adapters under a hard budget cap")
     w.add_argument("--agents", type=int, default=10000)
     w.add_argument("--goal", required=True)
@@ -356,7 +357,8 @@ def _main(argv=None):
         print(json.dumps({"dashboard": write_dashboard(
             args.out, args.agents, args.ledger, args.board,
             registry=args.registry, templates=args.templates,
-            offers=args.offers, revenue=args.revenue)}))
+            offers=args.offers, revenue=args.revenue,
+            sample_audit=args.sample_audit)}))
     elif args.cmd == "work":
         from .orchestrator import TASK_PLAN
         try:

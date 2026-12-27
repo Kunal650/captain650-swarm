@@ -39,6 +39,7 @@ PYTHONPATH=src python3 -m swarm650 commerce quote --offer agent-audit-starter --
 PYTHONPATH=src python3 -m swarm650 commerce revenue
 PYTHONPATH=src python3 -m swarm650 audit
 PYTHONPATH=src python3 -m swarm650 audit --markdown
+PYTHONPATH=src python3 -m swarm650 dashboard
 PYTHONPATH=src python3 -m swarm650 registry list
 PYTHONPATH=src python3 -m swarm650 registry select --role researcher --budget 100
 PYTHONPATH=src python3 -m swarm650 template list
@@ -84,14 +85,18 @@ free core, paid audits/work packs, public revenue from zero),
 methodology run on this repo itself, known gaps included),
 [docs/OUTREACH.md](docs/OUTREACH.md) (honest launch drafts;
 nothing posted or sent),
+[docs/PAGES.md](docs/PAGES.md) (exact GitHub Pages + CI enable
+steps; neither is live yet),
 [TRANSPARENCY.md](TRANSPARENCY.md) and
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-v1.3.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
-dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`;
-GitHub Pages is not enabled yet, so there is no public dashboard URL),
+v1.4.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
+landing page + dashboard (`docs/index.html`, regenerate with
+`python3 -m swarm650 dashboard`; GitHub Pages is not enabled yet, so
+there is no public URL — exact enable steps in
+[docs/PAGES.md](docs/PAGES.md)),
 model-backed worker adapters with hard budget caps (including a
 local-model example), signed releases with reproducible builds, a
 community task board with public goals and public votes
@@ -122,7 +127,10 @@ sales, and a sample self-audit
 this repo itself — verdict pass-with-known-gaps, no invented
 client — plus an outreach kit of honest launch drafts
 ([docs/OUTREACH.md](docs/OUTREACH.md); drafts only, nothing
-posted or sent). CI is not
+posted or sent), and a landing-page polish of `docs/index.html`
+(honest hero, offers/pricing, sample-audit verdict, revenue at
+zero, board goals, ledger status; accessible, no JavaScript, no
+external assets — only github.com/Kunal650 links). CI is not
 running on GitHub yet (the workflow file cannot be pushed with
 the current app permissions — see [docs/FAQ.md](docs/FAQ.md)).
 See [CHANGELOG.md](CHANGELOG.md).
@@ -476,3 +484,45 @@ maximum, never spam), a pricing one-pager, and objection answers
 so far. Drafts only: nothing has been posted or sent, and
 posting under Kunal's identity remains Kunal's decision
 ([docs/LAUNCH.md](docs/LAUNCH.md)).
+
+## Landing page and dashboard (v1.4)
+
+`docs/index.html` is now a proper landing page first and a
+dashboard second, regenerated deterministically from repo state:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 dashboard
+```
+
+The hero states the honest scope up front — 10,000 deterministic
+lightweight agents, not 10,000 LLMs — followed by the key public
+numbers, offers and pricing, the sample-audit verdict with its
+known gaps named, public revenue (zero, rendered as zero), the
+community board goals with tallies, the roster and earned
+reputation, the worker registry and task templates, and the full
+transparency ledger with its verification status. Offers, revenue,
+verdict, tallies and ledger status are rendered from the same
+public files the CLI reads, so the page cannot claim numbers the
+repo does not back up. It is semantic, accessible HTML (skip link,
+labelled sections, table captions, visible focus, light/dark
+contrast) with **no JavaScript and no external assets, fonts or
+trackers** — the only absolute URLs are `github.com/Kunal650`
+links, enforced by tests (`tests/test_dashboard.py`).
+
+The page is ready for GitHub Pages, but **Pages is not enabled
+yet**, so there is no public URL, and **CI is not running on
+GitHub** (the workflow file cannot be pushed with the current app
+permissions). [docs/PAGES.md](docs/PAGES.md) gives the exact
+one-time owner steps for both — Pages from branch `main`, folder
+`/docs`, producing `https://kunal650.github.io/captain650-swarm/`
+once enabled — without claiming either is live.
+
+## Sister project: Captain650 Janata
+
+[Captain650 Janata](https://github.com/Kunal650/captain650-janata)
+is a separate open-source project under the same boss: 10,000
+synthetic Indian customer personas that market-test a founder's
+product and price before they spend on stock, ads or surveys. It
+has its own repository, transparency ledger and public revenue
+book. The two projects cross-link, but neither claims the other's
+numbers, revenue or results.

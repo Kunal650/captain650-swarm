@@ -1,11 +1,11 @@
-# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0 additions marked)
+# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0 additions marked)
 
 This document is the contract. It lists every CLI command, its flags
 and defaults, what it writes, the JSON formats it reads and writes,
 and the exit codes — verified against the v1.0.0 code by running the
 commands, with v1.1.0 additions (`simulate`, anchored `verify`)
-v1.2.0 additions (`commerce`), and v1.3.0 additions (`audit`)
-verified the same way. If this document and the code disagree, that is a bug:
+v1.2.0 additions (`commerce`), v1.3.0 additions (`audit`), and
+v1.4.0 additions (`dashboard --sample-audit`) verified the same way. If this document and the code disagree, that is a bug:
 propose it on the board.
 
 ## Invocation and conventions
@@ -141,12 +141,22 @@ anchor. This anchored comparison is what detects ledger
 truncation and full-history rewriting, which the chain alone
 cannot see (see [SIMULATION.md](SIMULATION.md)).
 
-### `dashboard [--agents 10000] [--ledger PATH] [--out docs/index.html] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH]`
+### `dashboard [--agents 10000] [--ledger PATH] [--out docs/index.html] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH] [--sample-audit PATH]`
 
-Regenerates the self-contained HTML dashboard. Output
-`{"dashboard": "<out path>"}`. A missing/invalid registry,
-template, offers, or revenue file renders as an empty section
-rather than failing. (`--offers`/`--revenue` added in v1.2.)
+Regenerates the self-contained HTML landing page + dashboard
+(`docs/index.html`, Pages-ready; GitHub Pages is not enabled yet —
+see [PAGES.md](PAGES.md)). Output `{"dashboard": "<out path>"}`.
+The page is deterministic from repo state (no timestamps), needs
+no JavaScript, and loads no external assets: the only absolute
+URLs are `github.com/Kunal650` links. Offers/pricing, public
+revenue, the sample-audit verdict with its known gaps, board
+goals and ledger status are rendered from the same public files
+the CLI reads. A missing/invalid registry, template, offers,
+revenue, or sample-audit file renders as an empty/unavailable
+section rather than failing. (`--offers`/`--revenue` added in
+v1.2; `--sample-audit`, default `docs/sample-audit.json`, added
+in v1.4.) The dashboard HTML structure itself is not stable
+(see above).
 
 ### `work --goal GOAL [--budget 100] [--agents 10000] [--constraint TEXT]... [--deadline TEXT] [--ledger PATH]` + worker flags
 

@@ -4,6 +4,52 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v1.4.0 — Landing page and dashboard polish
+
+Additive only, per the 1.x stability promise: one new optional
+flag (`dashboard --sample-audit`), no changed meanings. The
+public face of the project, ready for GitHub Pages — which is
+not enabled yet, and the docs say so.
+
+- Landing page + dashboard (`src/swarm650/dashboard.py`,
+  `docs/index.html`, `python3 -m swarm650 dashboard`): the
+  generated page is now a landing page first — honest hero
+  (10,000 deterministic lightweight agents, not 10,000 LLMs),
+  key public numbers, offers/pricing, the sample-audit verdict
+  with its known gaps named, public revenue (zero rendered as
+  zero), community board goals with tallies, roster and earned
+  reputation, worker registry and task templates, and the full
+  transparency ledger with verification status. Everything is
+  rendered from the same public files the CLI reads, so the
+  page cannot claim numbers the repo does not back up.
+  Semantic, accessible HTML (skip link, labelled sections,
+  table captions, visible focus, light/dark contrast), no
+  JavaScript, and no external assets, fonts or trackers — the
+  only absolute URLs are github.com/Kunal650 links, enforced
+  by `tests/test_dashboard.py`. Regeneration from the same
+  repo state is byte-identical; a missing/invalid sample-audit
+  file renders as an explicit unavailable note.
+- Sister-project cross-link: Captain650 Janata
+  (github.com/Kunal650/captain650-janata) is linked from the
+  README, landing page and FAQ as what it is — a separate
+  repo with its own ledger and revenue book; no shared
+  numbers or revenue claims.
+- Publishing steps (`docs/PAGES.md`): exact GitHub Pages
+  enable steps (Settings → Pages → deploy from branch
+  `main`, folder `/docs`, producing
+  `https://kunal650.github.io/captain650-swarm/` once
+  enabled) and both CI routes (grant the App workflows
+  permission, or add `.github/workflows/ci.yml` manually —
+  the exact file content is included). Stated plainly
+  throughout: Pages is not enabled, no URL is live, and CI
+  is not running on GitHub yet.
+- Sample audit regenerated against the v1.4.0 tree (verdict
+  still pass-with-known-gaps; the same four gaps, including
+  no Pages URL and CI not running). README, roadmap,
+  architecture, transparency charter, API contract, FAQ and
+  audit guide updated (new landing-page section, exact
+  outputs re-run). 129 tests.
+
 ## v1.3.0 — Sample audit and outreach kit
 
 Additive only, per the 1.x stability promise: one new command,

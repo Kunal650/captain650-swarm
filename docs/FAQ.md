@@ -139,11 +139,17 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md),
 
 Not yet — stated plainly so nobody has to guess:
 
-- The dashboard exists as a generated file (`docs/index.html`,
-  regenerate with `python3 -m swarm650 dashboard`) and is
-  Pages-ready, but **GitHub Pages is not enabled** for this
-  repository, so there is no public dashboard URL. "Publish the
-  dashboard on GitHub Pages" is a seeded board goal, still voting.
+- The landing page / dashboard exists as a generated file
+  (`docs/index.html`, regenerate with
+  `python3 -m swarm650 dashboard`) and is Pages-ready — one
+  self-contained HTML file, no JavaScript, no external assets —
+  but **GitHub Pages is not enabled** for this repository, so
+  there is no public URL yet. "Publish the dashboard on GitHub
+  Pages" is a seeded board goal, still voting. The exact owner
+  steps (Settings → Pages → deploy from branch `main`, folder
+  `/docs`, producing
+  `https://kunal650.github.io/captain650-swarm/` once enabled)
+  are in [PAGES.md](PAGES.md).
 - A CI workflow file (`.github/workflows/ci.yml`) exists in the
   maintainer's workspace but **is not on GitHub**: the GitHub App
   used to push this project lacks the workflows permission, so
@@ -153,8 +159,9 @@ Not yet — stated plainly so nobody has to guess:
   Until that changes, the test suite is run locally:
   `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
 
-Both are on the [roadmap](ROADMAP.md) as post-1.0 items; neither
-is claimed as done anywhere in this repo.
+Both are on the [roadmap](ROADMAP.md) as post-1.0 items, with
+the exact enable steps in [PAGES.md](PAGES.md); neither is
+claimed as done anywhere in this repo.
 
 ## How is reputation computed? Can I check it?
 
@@ -234,6 +241,19 @@ order book. Launch drafts live in [OUTREACH.md](OUTREACH.md) —
 drafts only, nothing posted or sent, no fake metrics and no
 guaranteed income. When revenue changes, the ledger changes
 first.
+
+## Is this related to Captain650 Janata?
+
+Yes, as a sister project — and only that.
+[Captain650 Janata](https://github.com/Kunal650/captain650-janata)
+is a separate open-source project under the same boss: 10,000
+synthetic Indian customer personas (deterministic, like the
+agents here) that market-test a founder's product and price
+before they spend on stock, ads or surveys. It has its own
+repository, transparency ledger, board and public revenue book.
+The two projects cross-link for discoverability; neither claims
+the other's numbers, revenue or results, and buying from one
+buys nothing in the other.
 
 ## What license?
 

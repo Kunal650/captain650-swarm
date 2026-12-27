@@ -267,3 +267,24 @@ on this repo — a labelled self-audit sample for the earning
 engine, no invented client — and `docs/OUTREACH.md` holds the
 matching launch drafts (drafts only; nothing posted or sent).
 The dashboard renders a pointer section from the same claims.
+
+## Landing page and dashboard (v1.4)
+
+`src/swarm650/dashboard.py` renders `docs/index.html` as a landing
+page first and a dashboard second: an honest hero (10,000
+deterministic lightweight agents, not LLMs), key public numbers,
+offers/pricing and public revenue from `commerce/`, the published
+sample-audit verdict with its known gaps from
+`docs/sample-audit.json` (new additive `--sample-audit` flag), board
+goals with tallies, roster/reputation/registry/template detail, and
+the full ledger table with its verification status. It is one
+self-contained file: semantic, accessible HTML (skip link, labelled
+sections, table captions, visible focus, light/dark contrast), no
+JavaScript, and no external assets, fonts or trackers — the only
+absolute URLs are `github.com/Kunal650` links (this repo, its docs,
+and the separate sister project Captain650 Janata), which tests
+enforce. Regeneration from the same repo state is byte-identical.
+The page is Pages-ready but GitHub Pages is not enabled yet, and CI
+is not running on GitHub; `docs/PAGES.md` documents the exact
+owner steps for both and the URL Pages will produce, without
+claiming either is live.

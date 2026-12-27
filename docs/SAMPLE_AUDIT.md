@@ -11,9 +11,9 @@
 > twin: [docs/sample-audit.json](sample-audit.json).
 
 - Subject: Captain650 Swarm (10,000 agents audited)
-- Report format: `captain650-swarm-audit-report/1` · version 1.3.0
+- Report format: `captain650-swarm-audit-report/1` · version 1.4.0
 - Verdict: **pass-with-known-gaps** — 10 pass, 0 fail, 4 known gaps of 14 findings
-- Report SHA-256: `1ca22210dce6044f34173ec7fb1c3fefbdac49f6e7ab0dc77db9c5160b505493` (canonical JSON, hash field excluded; recompute it yourself)
+- Report SHA-256: `1e83712e22f85de7e1a2821a0daf842d35620969a94704ee02f3892a76aefe90` (canonical JSON, hash field excluded; recompute it yourself)
 
 ## Methodology
 
@@ -60,14 +60,14 @@ stated in the open, never hidden inside a pass.
 
 - Status: **pass** · severity info
 - Evidence: `python3 -m swarm650 verify --ledger transparency/ledger.jsonl`
-- Observed: `{"entries": 53, "valid": true}`
+- Observed: `{"entries": 54, "valid": true}`
 - Recommendation: None if valid. If invalid, treat every recorded decision as unproven until the break is explained; corrections are new entries, never edits.
 
 ### 3. Shipped files match the ledger-anchored release manifest
 
 - Status: **pass** · severity info
 - Evidence: `python3 -m swarm650 release --verify`
-- Observed: `{"errors": [], "file_count": 68, "manifest_version": "1.3.0", "test_count": 118, "valid": true}`
+- Observed: `{"errors": [], "file_count": 70, "manifest_version": "1.4.0", "test_count": 129, "valid": true}`
 - Recommendation: None if valid. If invalid, the named files changed after the release anchor; regenerate the release or revert the change, in the open.
 
 ### 4. Budget caps are hard and builders cannot approve their own work
@@ -116,7 +116,7 @@ stated in the open, never hidden inside a pass.
 
 - Status: **pass** · severity info
 - Evidence: `python3 -m swarm650 export --out /tmp/swarm650-export`
-- Observed: `{"board_goals": 4, "files": ["board_goals.csv", "export.json", "ledger_events.csv", "reputation_leaders.csv", "roster_roles.csv", "roster_squads.csv"], "ledger_entries": 53, "ledger_valid": true}`
+- Observed: `{"board_goals": 4, "files": ["board_goals.csv", "export.json", "ledger_events.csv", "reputation_leaders.csv", "roster_roles.csv", "roster_squads.csv"], "ledger_entries": 54, "ledger_valid": true}`
 - Recommendation: None if valid. Export twice and diff: identical bytes or it is not deterministic.
 
 ### 11. CI is not running on GitHub

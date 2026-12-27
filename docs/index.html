@@ -1,29 +1,131 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Captain650 Swarm — Public Dashboard</title>
+<meta name="description" content="Captain650 Swarm: open-source, fully transparent orchestration for 10,000 deterministic lightweight agents — not 10,000 LLMs — with a public hash-chained ledger, hard budget caps, and public revenue starting at zero.">
+<title>Captain650 Swarm — 10,000 deterministic agents, coordinated in the open</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:880px;padding:0 1rem;line-height:1.5}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem}
-.card{border:1px solid #ddd;border-radius:12px;padding:1rem}
-.card b{font-size:1.8rem;display:block}
-table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eee;padding:.4rem;text-align:left}
-.mono{font-family:ui-monospace,monospace}pre{background:#f6f6f6;padding:1rem;border-radius:8px;overflow:auto}
+:root{--bg:#ffffff;--fg:#17202a;--muted:#3d4a57;--card:#f4f7fa;--border:#8a99a8;--link:#0b4fa2;--code:#eef2f6}
+@media (prefers-color-scheme:dark){:root{--bg:#10161d;--fg:#eef3f8;--muted:#c3d0dd;--card:#18222d;--border:#5b6b7a;--link:#8fc1ff;--code:#1c2836}}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 auto;max-width:920px;padding:0 1rem 3rem;line-height:1.55;background:var(--bg);color:var(--fg)}
+a{color:var(--link);text-underline-offset:.15em}
+a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--bg);padding:.5rem 1rem}
+.skip:focus{left:0}
+header{padding:2.5rem 0 1rem}
+.eyebrow{color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:.85rem}
+h1{font-size:2.4rem;line-height:1.15;margin:.3rem 0}
+.lede{font-size:1.15rem;max-width:44rem}
+nav ul{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;list-style:none;padding:0;margin:1rem 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin:1.5rem 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.card b{font-size:1.55rem;display:block;line-height:1.25}
+.card span{color:var(--muted)}
+section{margin:2.2rem 0}
+table{border-collapse:collapse;width:100%}
+caption{text-align:left;font-weight:600;padding:.4rem 0}
+td,th{border-bottom:1px solid var(--border);padding:.45rem .5rem;text-align:left;vertical-align:top}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow:auto}
+footer{border-top:1px solid var(--border);margin-top:3rem;padding-top:1rem;color:var(--muted)}
 </style></head><body>
-<h1>🛰️ Captain650 Swarm</h1>
-<p>Open-source, fully transparent orchestration for 10,000 AI agents.
-Captain650 is the boss; every goal, assignment and decision is recorded in a
-public hash-chained ledger anyone can verify.</p>
-<div class="cards">
-<div class="card"><b>10,000</b>registered agents</div>
-<div class="card"><b>100</b>squads × 100</div>
-<div class="card"><b>10</b>specialist roles</div>
-<div class="card"><b>52</b>ledger entries<br>✅ chain valid</div>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+<p class="eyebrow">Open source · MIT · v1.4.0</p>
+<h1>Captain650 Swarm</h1>
+<p class="lede"><strong>10,000 deterministic lightweight agents — not
+10,000 LLMs</strong> — coordinated in the open by Captain650, the boss.
+Every goal, assignment, vote, budget and decision goes into a public
+hash-chained ledger anyone can verify in five minutes. The core is
+free; what is sold is Captain650's audit and work-pack service, with
+public revenue starting at an honest zero.</p>
+<nav aria-label="Page sections"><ul>
+<li><a href="#offers">Offers &amp; pricing</a></li>
+<li><a href="#sample-audit">Sample audit</a></li>
+<li><a href="#board">Community board</a></li>
+<li><a href="#ledger">Transparency ledger</a></li>
+<li><a href="#docs">Docs</a></li>
+<li><a href="https://github.com/Kunal650/captain650-swarm">GitHub repo</a></li>
+</ul></nav>
+</header>
+<main id="main">
+<div class="cards" role="list" aria-label="Key public numbers">
+<div class="card" role="listitem"><b>10,000</b><span>registered agents</span></div>
+<div class="card" role="listitem"><b>100 squads × 100</b><span>10 specialist roles</span></div>
+<div class="card" role="listitem"><b>53 entries</b><span>ledger · chain valid</span></div>
+<div class="card" role="listitem"><b>pass-with-known-gaps</b><span>sample self-audit verdict</span></div>
+<div class="card" role="listitem"><b>0 orders · net ₹0 / $0</b><span>public revenue so far</span></div>
 </div>
-<section><h2>Agents by role</h2><table><tr><td>planner</td><td>1,000</td></tr><tr><td>researcher</td><td>1,000</td></tr><tr><td>builder</td><td>1,000</td></tr><tr><td>reviewer</td><td>1,000</td></tr><tr><td>tester</td><td>1,000</td></tr><tr><td>documenter</td><td>1,000</td></tr><tr><td>auditor</td><td>1,000</td></tr><tr><td>security</td><td>1,000</td></tr><tr><td>data</td><td>1,000</td></tr><tr><td>operator</td><td>1,000</td></tr></table></section>
-<section><h2>Task assignments</h2>
-<table><tr><th>Agent</th><th>Role</th><th>Squad</th><th>Task</th></tr><tr><td>A00251</td><td>planner</td><td>2</td><td>Break the goal into measurable milestones</td></tr><tr><td>A00622</td><td>researcher</td><td>6</td><td>Survey prior art and evidence</td></tr><tr><td>A00693</td><td>builder</td><td>6</td><td>Build the smallest working version</td></tr><tr><td>A00725</td><td>tester</td><td>7</td><td>Write and run verification tests</td></tr><tr><td>A00178</td><td>security</td><td>1</td><td>Threat-model the design and check for secrets</td></tr><tr><td>A00097</td><td>auditor</td><td>0</td><td>Audit the ledger and decisions</td></tr><tr><td>A00046</td><td>documenter</td><td>0</td><td>Document everything for the public</td></tr><tr><td>A00884</td><td>reviewer</td><td>8</td><td>Independent review and vote</td></tr></table></section>
-<section><h2>Latest decision</h2><pre>{
+
+<section aria-labelledby="how-h">
+<h2 id="how-h">How it works</h2>
+<p>Captain650 receives a goal, decomposes it, and assigns specialist
+agents from the deterministic roster (100 squads × 100 agents, 10
+roles). Real model-backed work plugs in through worker adapters in
+batches under <strong>hard budget caps</strong>: a task whose estimate
+exceeds the remaining cap is never started, an overcharging result is
+rejected unpaid, and builders cannot approve their own work —
+acceptance needs a reviewer/auditor vote with the workers excluded.
+Agent reputation is earned from ledger outcomes and replayable by
+anyone. Fifteen adversarial simulation scenarios attack these claims
+in throwaway state (<span class="mono">python3 -m swarm650
+simulate</span>).</p>
+<p>Honest scope, up front: the agents are lightweight registered
+identities with a squad, a role and a reputation score — reproducible
+from a seed. Nobody claims 10,000 large models are running at once.
+The built-in <span class="mono">mock</span> worker is a deterministic
+dry-run (no model, no keys, no network); a loopback-only local-model
+adapter and your own adapters plug into the same packet/ledger
+interface. Zero dependencies: Python 3.11+ standard library only.</p>
+</section>
+
+<section aria-labelledby="offers-h" id="offers">
+<h2 id="offers-h">Offers &amp; pricing</h2>
+<p>The open-source core is free (MIT); what is sold is Captain650's
+service — transparent AI-agent audits and fixed-price swarm work
+packs for indie hackers and small teams, India-first INR with a
+global USD price (<span class="mono">commerce/offers.json</span>,
+<span class="mono">python3 -m swarm650 commerce offers</span>).
+A quote (<span class="mono">commerce quote --offer ID</span>) is a
+deterministic, hash-verifiable document — not a charge; no payment
+is processed here, no card data is collected, and taxes/fees are
+explicitly not included. Model, pricing rationale and honest risks:
+<a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/EARNING.md">docs/EARNING.md</a>;
+launch plan: <a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/LAUNCH.md">docs/LAUNCH.md</a>.</p>
+<table><caption>Public offer catalogue (deliverables, limits and refund terms in commerce/offers.json)</caption>
+<thead><tr><th scope="col">Offer</th><th scope="col">INR</th><th scope="col">USD</th><th scope="col">Turnaround</th></tr></thead>
+<tbody><tr><th scope="row">Agent Audit Starter</th><td>₹4,999</td><td>$99</td><td>48 hours from receiving your material</td></tr><tr><th scope="row">Assurance Retainer</th><td>₹24,999/mo</td><td>$499/mo</td><td>monthly report within 5 working days of month end</td></tr><tr><th scope="row">Free Transparency Scan</th><td>₹0</td><td>$0</td><td>best effort, usually within 5 working days</td></tr><tr><th scope="row">GitHub Sponsors</th><td>sponsor-chosen</td><td>sponsor-chosen</td><td>n/a</td></tr><tr><th scope="row">Swarm Work Pack</th><td>₹9,999</td><td>$199</td><td>5 working days from an agreed goal statement</td></tr><tr><th scope="row">Transparency Audit Pro</th><td>₹49,999</td><td>$999</td><td>10 working days from receiving your material</td></tr></tbody></table>
+<p>Public revenue, computed from the order book (<span class="mono">commerce/revenue-ledger.json</span>, <span class="mono">python3 -m swarm650 commerce revenue</span>): <b>0 orders</b> · INR gross ₹0 / refunds ₹0 / net ₹0 · USD gross $0 / refunds $0 / net $0. Zero means zero — no sales are claimed that are not recorded, and customers appear only as a salted hash.</p>
+</section>
+
+<section aria-labelledby="sample-audit-h" id="sample-audit">
+<h2 id="sample-audit-h">Sample audit: proof, with the gaps named</h2>
+<p>Captain650 ran the Free Transparency Scan / Agent Audit Starter methodology on this repo itself and published the result — no client involved or invented. Verdict: <b>pass-with-known-gaps</b> (14 findings: 10 pass, 0 fail, 4 known gaps; sample generated at v1.4.0). The known gaps are named, never hidden inside a pass:</p><ul><li>CI is not running on GitHub</li><li>Dashboard has no public GitHub Pages URL</li><li>Release anchor is tamper evidence, not an identity signature</li><li>Seeded board votes are self-asserted, not verified identity</li></ul><p>Full report: <a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/SAMPLE_AUDIT.md">docs/SAMPLE_AUDIT.md</a> with its machine-readable twin <a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/sample-audit.json">docs/sample-audit.json</a> (report SHA-256 <span class="mono">1e83712e22f85de7…</span>). Regenerate it any time with <span class="mono">python3 -m swarm650 audit</span> or <span class="mono">audit --markdown</span> — deterministic, hash-verifiable, no network call, and it never writes to the public board or ledger. Launch drafts that follow the same rules — no fake metrics, no guaranteed income, revenue stated as zero so far, permission-based outreach only — live in <a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/OUTREACH.md">docs/OUTREACH.md</a>; they are drafts, and nothing has been posted or sent.</p>
+</section>
+
+<section aria-labelledby="board-h" id="board">
+<h2 id="board-h">Community task board</h2>
+<p>Public goals, public votes. Anyone can propose a goal
+(<span class="mono">python3 -m swarm650 board propose</span>) and vote;
+Captain650 closes voting (quorum 3, strict majority) and dispatches
+accepted goals. Votes come in two kinds, tallied separately:
+github-verified (bound to the GitHub username on the PR that cast the
+vote) and self-asserted (a typed ID, not verified identity). Every
+vote is in the ledger below.</p>
+<table><caption>Board goals and tallies, rendered from board/tasks.json</caption>
+<thead><tr><th scope="col">ID</th><th scope="col">Goal</th><th scope="col">Status</th><th scope="col">Votes</th><th scope="col">Proposer</th></tr></thead>
+<tbody><tr><td class="mono">G-51fac1605f</td><td>Publish the dashboard on GitHub Pages</td><td>voting</td><td>1 approve / 0 reject<br><small>0 github-verified / 1 self-asserted</small></td><td>Captain650</td></tr><tr><td class="mono">G-5f8fb2b8b7</td><td>Bind voter IDs to verified GitHub usernames<br><small>Latest note: Shipped in v0.7: board import-vote binds votes to the GitHub username on the PR that cast them (maintainer fetch procedure in GOVERNANCE.md); verified and self-asserted tallied separately. Goal stays voting (1 approve, quorum is 3) — no votes were invented to close it.</small></td><td>voting</td><td>1 approve / 0 reject<br><small>0 github-verified / 1 self-asserted</small></td><td>Captain650</td></tr><tr><td class="mono">G-a6ffd34bc0</td><td>Add a local-model worker adapter example<br><small>Latest note: Shipped in v0.6: LocalModelWorker (--worker local, loopback-only by default) plus examples/local_model_demo.py. Goal stays voting (1 approve, quorum is 3) — no votes were invented to close it.</small></td><td>voting</td><td>1 approve / 0 reject<br><small>0 github-verified / 1 self-asserted</small></td><td>Captain650</td></tr><tr><td class="mono">G-731cad9303</td><td>Write a five-minute public audit guide<br><small>Latest note: Shipped in v0.6: docs/AUDIT.md. Goal stays voting (1 approve, quorum is 3) — no votes were invented to close it; Captain650 shipped it under the autonomous mandate and marked progress here instead.</small></td><td>voting</td><td>1 approve / 0 reject<br><small>0 github-verified / 1 self-asserted</small></td><td>Captain650</td></tr></tbody></table>
+</section>
+
+<section aria-labelledby="roster-h">
+<h2 id="roster-h">The roster</h2>
+<table><caption>Agents by role (deterministic roster, reproducible from the seed)</caption>
+<tbody><tr><th scope="row">planner</th><td>1,000</td></tr><tr><th scope="row">researcher</th><td>1,000</td></tr><tr><th scope="row">builder</th><td>1,000</td></tr><tr><th scope="row">reviewer</th><td>1,000</td></tr><tr><th scope="row">tester</th><td>1,000</td></tr><tr><th scope="row">documenter</th><td>1,000</td></tr><tr><th scope="row">auditor</th><td>1,000</td></tr><tr><th scope="row">security</th><td>1,000</td></tr><tr><th scope="row">data</th><td>1,000</td></tr><tr><th scope="row">operator</th><td>1,000</td></tr></tbody></table>
+<h3>Task assignments recorded in the ledger</h3>
+<table><caption>Task assignments</caption>
+<thead><tr><th scope="col">Agent</th><th scope="col">Role</th><th scope="col">Squad</th><th scope="col">Task</th></tr></thead>
+<tbody><tr><td>A00251</td><td>planner</td><td>2</td><td>Break the goal into measurable milestones</td></tr><tr><td>A00622</td><td>researcher</td><td>6</td><td>Survey prior art and evidence</td></tr><tr><td>A00693</td><td>builder</td><td>6</td><td>Build the smallest working version</td></tr><tr><td>A00725</td><td>tester</td><td>7</td><td>Write and run verification tests</td></tr><tr><td>A00178</td><td>security</td><td>1</td><td>Threat-model the design and check for secrets</td></tr><tr><td>A00097</td><td>auditor</td><td>0</td><td>Audit the ledger and decisions</td></tr><tr><td>A00046</td><td>documenter</td><td>0</td><td>Document everything for the public</td></tr><tr><td>A00884</td><td>reviewer</td><td>8</td><td>Independent review and vote</td></tr></tbody></table>
+<section aria-labelledby="decision-h"><h3 id="decision-h">Latest decision</h3><pre>{
   &quot;accepted&quot;: true,
   &quot;approvals&quot;: 78,
   &quot;budget&quot;: {
@@ -141,48 +243,47 @@ public hash-chained ledger anyone can verify.</p>
   &quot;voters&quot;: 101,
   &quot;worker&quot;: &quot;mock&quot;
 }</pre></section>
-<section><h2>Community task board</h2>
-<p>Public goals, public votes. Anyone can propose a goal
-(<span class="mono">python3 -m swarm650 board propose</span>) and vote;
-Captain650 closes voting (quorum 3, strict majority) and dispatches
-accepted goals. Votes come in two kinds, tallied separately:
-github-verified (bound to the GitHub username on the PR that cast the
-vote) and self-asserted (a typed ID, not verified identity). Every
-vote is in the ledger below.</p>
-<table><tr><th>ID</th><th>Goal</th><th>Status</th><th>Votes</th><th>Proposer</th></tr><tr><td class=mono>G-51fac1605f</td><td>Publish the dashboard on GitHub Pages</td><td>voting</td><td>1 approve / 0 reject<br><small>0 github-verified / 1 self-asserted</small></td><td>Captain650</td></tr><tr><td class=mono>G-5f8fb2b8b7</td><td>Bind voter IDs to verified GitHub usernames<br><small>Latest note: Shipped in v0.7: board import-vote binds votes to the GitHub username on the PR that cast them (maintainer fetch procedure in GOVERNANCE.md); verified and self-asserted tallied separately. Goal stays voting (1 approve, quorum is 3) — no votes were invented to close it.</small></td><td>voting</td><td>1 approve / 0 reject<br><small>0 github-verified / 1 self-asserted</small></td><td>Captain650</td></tr><tr><td class=mono>G-a6ffd34bc0</td><td>Add a local-model worker adapter example<br><small>Latest note: Shipped in v0.6: LocalModelWorker (--worker local, loopback-only by default) plus examples/local_model_demo.py. Goal stays voting (1 approve, quorum is 3) — no votes were invented to close it.</small></td><td>voting</td><td>1 approve / 0 reject<br><small>0 github-verified / 1 self-asserted</small></td><td>Captain650</td></tr><tr><td class=mono>G-731cad9303</td><td>Write a five-minute public audit guide<br><small>Latest note: Shipped in v0.6: docs/AUDIT.md. Goal stays voting (1 approve, quorum is 3) — no votes were invented to close it; Captain650 shipped it under the autonomous mandate and marked progress here instead.</small></td><td>voting</td><td>1 approve / 0 reject<br><small>0 github-verified / 1 self-asserted</small></td><td>Captain650</td></tr></table></section>
-<section><h2>Earned reputation</h2>
+<h3>Earned reputation (top 10)</h3>
 <p>Agents start with a deterministic seeded score. Once an agent has
-worker outcomes in the ledger, its score is earned from those outcomes
-only — replayable by anyone from the public ledger
-(<span class="mono">python3 -m swarm650 reputation</span>). Formula and
-full table: <span class="mono">src/swarm650/reputation.py</span>.</p>
-<table><tr><th>Agent</th><th>Seeded</th><th>Earned</th><th>Outcomes</th></tr><tr><td class=mono>A00046</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class=mono>A00097</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class=mono>A00178</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class=mono>A00251</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class=mono>A00622</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class=mono>A00693</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class=mono>A00725</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class=mono>A00884</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr></table></section>
-<section><h2>Benchmarks and public data exports</h2>
+worker outcomes in the ledger, its score is earned from those
+outcomes only — replayable by anyone from the public ledger
+(<span class="mono">python3 -m swarm650 reputation</span>).</p>
+<table><caption>Earned reputation leaders</caption>
+<thead><tr><th scope="col">Agent</th><th scope="col">Seeded</th><th scope="col">Earned</th><th scope="col">Outcomes</th></tr></thead>
+<tbody><tr><td class="mono">A00046</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class="mono">A00097</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class="mono">A00178</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class="mono">A00251</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class="mono">A00622</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class="mono">A00693</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class="mono">A00725</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr><tr><td class="mono">A00884</td><td>100</td><td>92</td><td>1 accepted / 0 not accepted / 0 rejected over cap</td></tr></tbody></table>
+</section>
+
+<section aria-labelledby="machinery-h">
+<h2 id="machinery-h">Machinery you can run yourself</h2>
+<h3>Benchmarks and public data exports</h3>
 <p>Scale proof, not adjectives: <span class="mono">python3 -m swarm650
 benchmark</span> measures roster generation for all 10,000 agents,
 ledger verification throughput, 1,000 mock tasks dispatched under a
 hard budget cap, and reputation replay — deterministic work, honest
 wall-clock timings, JSON output (methodology and an example run:
-<span class="mono">docs/PERFORMANCE.md</span>). And
-<span class="mono">python3 -m swarm650 export --out /tmp/swarm650-export</span>
-writes this public state — roster summary, board with tallies, ledger
-summary — as deterministic JSON + CSV anyone can diff, scanned for
-secrets-shaped fields before writing.</p></section>
-<section><h2>Worker registry and task templates</h2>
+<a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/PERFORMANCE.md">docs/PERFORMANCE.md</a>).
+And <span class="mono">python3 -m swarm650 export --out
+/tmp/swarm650-export</span> writes this public state — roster summary,
+board with tallies, ledger summary — as deterministic JSON + CSV
+anyone can diff, scanned for secrets-shaped fields before writing.</p>
+<h3>Worker registry and task templates</h3>
 <p>The public worker registry (<span class="mono">registry/workers.json</span>,
 <span class="mono">python3 -m swarm650 registry list</span>) describes
 worker adapters — capabilities, roles, cost model, endpoint policy,
 maintainer. A listing grants no trust and loads no code; selection
-(<span class="mono">registry select</span>) respects the budget cap
-and loopback policy, and both are enforced again at run time.
-Task templates (<span class="mono">templates/tasks.json</span>,
+respects the budget cap and loopback policy, enforced again at run
+time. Task templates (<span class="mono">templates/tasks.json</span>,
 <span class="mono">python3 -m swarm650 template list</span>) are
 versioned public plans; running one records a
 <span class="mono">template_instantiated</span> event in the ledger
-below before the run starts.</p>
-<table><tr><th>Worker</th><th>Kind</th><th>Capabilities</th><th>Network</th><th>Maintainer</th></tr><tr><td class=mono>local-model</td><td>local-model</td><td>local, model, openai-compatible</td><td>operator-endpoint</td><td>Captain650</td></tr><tr><td class=mono>mock</td><td>builtin-dry-run</td><td>deterministic, dry-run, offline</td><td>none</td><td>Captain650</td></tr></table>
-<table><tr><th>Template</th><th>Title</th><th>Role sequence</th><th>Steps</th><th>Budget guidance</th></tr><tr><td class=mono>audit-checklist</td><td>Audit checklist (v1)</td><td>auditor → data → security → documenter → reviewer</td><td>5 steps</td><td>100 credits suggested</td></tr><tr><td class=mono>code-review</td><td>Code review (v1)</td><td>researcher → security → tester → auditor → reviewer</td><td>5 steps</td><td>100 credits suggested</td></tr><tr><td class=mono>doc-draft</td><td>Documentation draft (v1)</td><td>researcher → documenter → tester → reviewer</td><td>4 steps</td><td>80 credits suggested</td></tr><tr><td class=mono>research-brief</td><td>Research brief (v1)</td><td>planner → researcher → data → documenter → reviewer</td><td>5 steps</td><td>100 credits suggested</td></tr><tr><td class=mono>test-plan</td><td>Test plan (v1)</td><td>planner → tester → security → auditor</td><td>4 steps</td><td>80 credits suggested</td></tr></table></section>
-<section><h2>Adversarial simulation</h2>
+before the run starts.</p>
+<table><caption>Registered workers</caption>
+<thead><tr><th scope="col">Worker</th><th scope="col">Kind</th><th scope="col">Capabilities</th><th scope="col">Network</th><th scope="col">Maintainer</th></tr></thead>
+<tbody><tr><td class="mono">local-model</td><td>local-model</td><td>local, model, openai-compatible</td><td>operator-endpoint</td><td>Captain650</td></tr><tr><td class="mono">mock</td><td>builtin-dry-run</td><td>deterministic, dry-run, offline</td><td>none</td><td>Captain650</td></tr></tbody></table>
+<table><caption>Task templates</caption>
+<thead><tr><th scope="col">Template</th><th scope="col">Title</th><th scope="col">Role sequence</th><th scope="col">Steps</th><th scope="col">Budget guidance</th></tr></thead>
+<tbody><tr><td class="mono">audit-checklist</td><td>Audit checklist (v1)</td><td>auditor → data → security → documenter → reviewer</td><td>5 steps</td><td>100 credits suggested</td></tr><tr><td class="mono">code-review</td><td>Code review (v1)</td><td>researcher → security → tester → auditor → reviewer</td><td>5 steps</td><td>100 credits suggested</td></tr><tr><td class="mono">doc-draft</td><td>Documentation draft (v1)</td><td>researcher → documenter → tester → reviewer</td><td>4 steps</td><td>80 credits suggested</td></tr><tr><td class="mono">research-brief</td><td>Research brief (v1)</td><td>planner → researcher → data → documenter → reviewer</td><td>5 steps</td><td>100 credits suggested</td></tr><tr><td class="mono">test-plan</td><td>Test plan (v1)</td><td>planner → tester → security → auditor</td><td>4 steps</td><td>80 credits suggested</td></tr></tbody></table>
+<h3>Adversarial simulation</h3>
 <p>Safety claims, attacked on purpose: <span class="mono">python3 -m
 swarm650 simulate</span> runs 15 deterministic scenarios against
 throwaway state — overcharging and crashing workers, budget
@@ -195,41 +296,49 @@ and a full rewrite with fresh hashes are invisible to the chain
 alone and are caught only against an anchored head hash / entry
 count (<span class="mono">verify --expect-head HASH
 --expect-entries N</span>). Methodology and an actual run:
-<span class="mono">docs/SIMULATION.md</span>.</p></section>
-<section><h2>Earning engine: offers and public revenue</h2>
-<p>The open-source core is free (MIT); what is sold is Captain650's
-service — transparent AI-agent audits and fixed-price swarm work
-packs for indie hackers and small teams, India-first INR with a
-global USD price (<span class="mono">commerce/offers.json</span>,
-<span class="mono">python3 -m swarm650 commerce offers</span>).
-A quote (<span class="mono">commerce quote --offer ID</span>) is a
-deterministic, hash-verifiable document — not a charge; no payment
-is processed here and no card data is collected. Model, pricing
-and honest risks: <span class="mono">docs/EARNING.md</span>;
-launch plan: <span class="mono">docs/LAUNCH.md</span>.</p>
-<table><tr><th>Offer</th><th>Name</th><th>INR</th><th>USD</th><th>Turnaround</th></tr><tr><td class=mono>agent-audit-starter</td><td>Agent Audit Starter</td><td>₹4,999</td><td>$99</td><td>48 hours from receiving your material</td></tr><tr><td class=mono>assurance-retainer</td><td>Assurance Retainer</td><td>₹24,999/mo</td><td>$499/mo</td><td>monthly report within 5 working days of month end</td></tr><tr><td class=mono>free-scan</td><td>Free Transparency Scan</td><td>₹0</td><td>$0</td><td>best effort, usually within 5 working days</td></tr><tr><td class=mono>github-sponsors</td><td>GitHub Sponsors</td><td>sponsor-chosen</td><td>sponsor-chosen</td><td>n/a</td></tr><tr><td class=mono>swarm-work-pack</td><td>Swarm Work Pack</td><td>₹9,999</td><td>$199</td><td>5 working days from an agreed goal statement</td></tr><tr><td class=mono>transparency-audit-pro</td><td>Transparency Audit Pro</td><td>₹49,999</td><td>$999</td><td>10 working days from receiving your material</td></tr></table>
-<p>Public revenue, computed from the order book (<span class="mono">commerce/revenue-ledger.json</span>, <span class="mono">python3 -m swarm650 commerce revenue</span>): <b>0 orders</b> · INR gross ₹0 / refunds ₹0 / net ₹0 · USD gross $0 / refunds $0 / net $0. Zero means zero — no sales are claimed that are not recorded, and customers appear only as a salted hash.</p></section>
-<section><h2>Sample audit and outreach kit</h2>
-<p>Sellable proof, honestly labelled: Captain650 ran the Free
-Transparency Scan / Agent Audit Starter methodology on this repo
-itself and published the result —
-<span class="mono">docs/SAMPLE_AUDIT.md</span> with its
-machine-readable twin <span class="mono">docs/sample-audit.json</span>,
-regenerable any time with <span class="mono">python3 -m swarm650
-audit</span> (JSON) or <span class="mono">audit --markdown</span>.
-No client is involved or invented, and the known gaps are named in
-the report: CI is not running on GitHub yet, this dashboard has no
-GitHub Pages URL yet, the release anchor is tamper evidence rather
-than an identity signature, and the seeded board votes are
-self-asserted. Launch drafts that follow the same rules — no fake
-metrics, no guaranteed income, revenue stated as zero so far,
-permission-based outreach only — live in
-<span class="mono">docs/OUTREACH.md</span>; they are drafts, and
-nothing has been posted or sent.</p></section>
-<section><h2>Transparency ledger</h2>
-<table><tr><th>#</th><th>Event</th><th>Hash</th></tr><tr><td>0</td><td>goal_received</td><td class=mono>c39ca69eda112211…</td></tr><tr><td>1</td><td>task_assigned</td><td class=mono>76503eb6f3779ff8…</td></tr><tr><td>2</td><td>task_assigned</td><td class=mono>9715f88d04701dec…</td></tr><tr><td>3</td><td>task_assigned</td><td class=mono>1a34a9704649c2a3…</td></tr><tr><td>4</td><td>task_assigned</td><td class=mono>d26f34ba6905a042…</td></tr><tr><td>5</td><td>task_assigned</td><td class=mono>839ea8a629af3dd6…</td></tr><tr><td>6</td><td>task_assigned</td><td class=mono>d71ffbf9e8c7bf15…</td></tr><tr><td>7</td><td>task_assigned</td><td class=mono>d7e8f66ee15963d5…</td></tr><tr><td>8</td><td>task_assigned</td><td class=mono>2ccda4b9e70956fb…</td></tr><tr><td>9</td><td>decision</td><td class=mono>266b21d543793c3e…</td></tr><tr><td>10</td><td>worker_run_started</td><td class=mono>04060da1423ddc6f…</td></tr><tr><td>11</td><td>task_packet</td><td class=mono>a579a4a4415bcebb…</td></tr><tr><td>12</td><td>result_packet</td><td class=mono>b43b4b23f7569e80…</td></tr><tr><td>13</td><td>task_packet</td><td class=mono>8bae76dde720c8d6…</td></tr><tr><td>14</td><td>result_packet</td><td class=mono>7b392e59b1affa01…</td></tr><tr><td>15</td><td>task_packet</td><td class=mono>c4c845c515fe670a…</td></tr><tr><td>16</td><td>result_packet</td><td class=mono>79e17e83f94c5fa9…</td></tr><tr><td>17</td><td>task_packet</td><td class=mono>bcf295a28395dc0f…</td></tr><tr><td>18</td><td>result_packet</td><td class=mono>e47e65bc233168e2…</td></tr><tr><td>19</td><td>task_packet</td><td class=mono>f71673a92250277e…</td></tr><tr><td>20</td><td>result_packet</td><td class=mono>d9f928d90f849219…</td></tr><tr><td>21</td><td>task_packet</td><td class=mono>9218cacdbb6adb9c…</td></tr><tr><td>22</td><td>result_packet</td><td class=mono>34059494c9baabd5…</td></tr><tr><td>23</td><td>task_packet</td><td class=mono>0abbce24145f9ab7…</td></tr><tr><td>24</td><td>result_packet</td><td class=mono>677acc7b1c9e6dbc…</td></tr><tr><td>25</td><td>task_packet</td><td class=mono>42740c204d1fdf64…</td></tr><tr><td>26</td><td>result_packet</td><td class=mono>5c51312e577eef7f…</td></tr><tr><td>27</td><td>decision</td><td class=mono>606c1b415628c177…</td></tr><tr><td>28</td><td>release</td><td class=mono>b0ee7bf52c30f6ac…</td></tr><tr><td>29</td><td>board_goal_proposed</td><td class=mono>5137172e191a1026…</td></tr><tr><td>30</td><td>board_vote_cast</td><td class=mono>e8a474156e8ddb5e…</td></tr><tr><td>31</td><td>board_status_changed</td><td class=mono>7e05591929b8cdbc…</td></tr><tr><td>32</td><td>board_goal_proposed</td><td class=mono>829f89586954f1ea…</td></tr><tr><td>33</td><td>board_vote_cast</td><td class=mono>4ca81eef9b9795c5…</td></tr><tr><td>34</td><td>board_status_changed</td><td class=mono>8c8b262ba9399f64…</td></tr><tr><td>35</td><td>board_goal_proposed</td><td class=mono>98a09ed7d47dc8bd…</td></tr><tr><td>36</td><td>board_vote_cast</td><td class=mono>276e569ac146cb01…</td></tr><tr><td>37</td><td>board_status_changed</td><td class=mono>1623caec69f6ad06…</td></tr><tr><td>38</td><td>board_goal_proposed</td><td class=mono>759878686e8c2201…</td></tr><tr><td>39</td><td>board_vote_cast</td><td class=mono>582193bb67988d9a…</td></tr><tr><td>40</td><td>board_status_changed</td><td class=mono>e356ce5873ccd394…</td></tr><tr><td>41</td><td>release</td><td class=mono>da4d165399a24427…</td></tr><tr><td>42</td><td>board_note_added</td><td class=mono>f8ee2d906f6b2ad7…</td></tr><tr><td>43</td><td>board_note_added</td><td class=mono>c322ecb4d185b62d…</td></tr><tr><td>44</td><td>release</td><td class=mono>4849e3952f41992b…</td></tr><tr><td>45</td><td>board_note_added</td><td class=mono>156063f1dd4a2871…</td></tr><tr><td>46</td><td>release</td><td class=mono>8e7ef4066ec2339a…</td></tr><tr><td>47</td><td>release</td><td class=mono>63ff6330930d1d4b…</td></tr><tr><td>48</td><td>release</td><td class=mono>1f70fd6f16cef2a7…</td></tr><tr><td>49</td><td>release</td><td class=mono>6116d6bcb0f1ee04…</td></tr><tr><td>50</td><td>release</td><td class=mono>c1f4c310c2f392ee…</td></tr><tr><td>51</td><td>release</td><td class=mono>688fb4028c17e17d…</td></tr></table>
-<p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>
-<footer><p>MIT licensed · <a href="https://github.com/Kunal650/captain650-swarm">github.com/Kunal650/captain650-swarm</a>
-· Honest scope: 10,000 lightweight registered agents, coordinated in the open —
-not 10,000 large models running at once.</p></footer>
+<a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/SIMULATION.md">docs/SIMULATION.md</a>.</p>
+</section>
+
+<section aria-labelledby="ledger-h" id="ledger">
+<h2 id="ledger-h">Transparency ledger</h2>
+<p>Status: <strong>53 entries, chain valid</strong> · head <span class="mono">b6a07bf30b1ed22b…</span>.
+Every entry hashes its predecessor, so editing any past goal, vote
+or decision breaks verification. Release manifests are anchored in
+the same chain.</p>
+<table><caption>Ledger entries (sequence, event, hash prefix)</caption>
+<thead><tr><th scope="col">#</th><th scope="col">Event</th><th scope="col">Hash</th></tr></thead>
+<tbody><tr><td>0</td><td>goal_received</td><td class="mono">c39ca69eda112211…</td></tr><tr><td>1</td><td>task_assigned</td><td class="mono">76503eb6f3779ff8…</td></tr><tr><td>2</td><td>task_assigned</td><td class="mono">9715f88d04701dec…</td></tr><tr><td>3</td><td>task_assigned</td><td class="mono">1a34a9704649c2a3…</td></tr><tr><td>4</td><td>task_assigned</td><td class="mono">d26f34ba6905a042…</td></tr><tr><td>5</td><td>task_assigned</td><td class="mono">839ea8a629af3dd6…</td></tr><tr><td>6</td><td>task_assigned</td><td class="mono">d71ffbf9e8c7bf15…</td></tr><tr><td>7</td><td>task_assigned</td><td class="mono">d7e8f66ee15963d5…</td></tr><tr><td>8</td><td>task_assigned</td><td class="mono">2ccda4b9e70956fb…</td></tr><tr><td>9</td><td>decision</td><td class="mono">266b21d543793c3e…</td></tr><tr><td>10</td><td>worker_run_started</td><td class="mono">04060da1423ddc6f…</td></tr><tr><td>11</td><td>task_packet</td><td class="mono">a579a4a4415bcebb…</td></tr><tr><td>12</td><td>result_packet</td><td class="mono">b43b4b23f7569e80…</td></tr><tr><td>13</td><td>task_packet</td><td class="mono">8bae76dde720c8d6…</td></tr><tr><td>14</td><td>result_packet</td><td class="mono">7b392e59b1affa01…</td></tr><tr><td>15</td><td>task_packet</td><td class="mono">c4c845c515fe670a…</td></tr><tr><td>16</td><td>result_packet</td><td class="mono">79e17e83f94c5fa9…</td></tr><tr><td>17</td><td>task_packet</td><td class="mono">bcf295a28395dc0f…</td></tr><tr><td>18</td><td>result_packet</td><td class="mono">e47e65bc233168e2…</td></tr><tr><td>19</td><td>task_packet</td><td class="mono">f71673a92250277e…</td></tr><tr><td>20</td><td>result_packet</td><td class="mono">d9f928d90f849219…</td></tr><tr><td>21</td><td>task_packet</td><td class="mono">9218cacdbb6adb9c…</td></tr><tr><td>22</td><td>result_packet</td><td class="mono">34059494c9baabd5…</td></tr><tr><td>23</td><td>task_packet</td><td class="mono">0abbce24145f9ab7…</td></tr><tr><td>24</td><td>result_packet</td><td class="mono">677acc7b1c9e6dbc…</td></tr><tr><td>25</td><td>task_packet</td><td class="mono">42740c204d1fdf64…</td></tr><tr><td>26</td><td>result_packet</td><td class="mono">5c51312e577eef7f…</td></tr><tr><td>27</td><td>decision</td><td class="mono">606c1b415628c177…</td></tr><tr><td>28</td><td>release</td><td class="mono">b0ee7bf52c30f6ac…</td></tr><tr><td>29</td><td>board_goal_proposed</td><td class="mono">5137172e191a1026…</td></tr><tr><td>30</td><td>board_vote_cast</td><td class="mono">e8a474156e8ddb5e…</td></tr><tr><td>31</td><td>board_status_changed</td><td class="mono">7e05591929b8cdbc…</td></tr><tr><td>32</td><td>board_goal_proposed</td><td class="mono">829f89586954f1ea…</td></tr><tr><td>33</td><td>board_vote_cast</td><td class="mono">4ca81eef9b9795c5…</td></tr><tr><td>34</td><td>board_status_changed</td><td class="mono">8c8b262ba9399f64…</td></tr><tr><td>35</td><td>board_goal_proposed</td><td class="mono">98a09ed7d47dc8bd…</td></tr><tr><td>36</td><td>board_vote_cast</td><td class="mono">276e569ac146cb01…</td></tr><tr><td>37</td><td>board_status_changed</td><td class="mono">1623caec69f6ad06…</td></tr><tr><td>38</td><td>board_goal_proposed</td><td class="mono">759878686e8c2201…</td></tr><tr><td>39</td><td>board_vote_cast</td><td class="mono">582193bb67988d9a…</td></tr><tr><td>40</td><td>board_status_changed</td><td class="mono">e356ce5873ccd394…</td></tr><tr><td>41</td><td>release</td><td class="mono">da4d165399a24427…</td></tr><tr><td>42</td><td>board_note_added</td><td class="mono">f8ee2d906f6b2ad7…</td></tr><tr><td>43</td><td>board_note_added</td><td class="mono">c322ecb4d185b62d…</td></tr><tr><td>44</td><td>release</td><td class="mono">4849e3952f41992b…</td></tr><tr><td>45</td><td>board_note_added</td><td class="mono">156063f1dd4a2871…</td></tr><tr><td>46</td><td>release</td><td class="mono">8e7ef4066ec2339a…</td></tr><tr><td>47</td><td>release</td><td class="mono">63ff6330930d1d4b…</td></tr><tr><td>48</td><td>release</td><td class="mono">1f70fd6f16cef2a7…</td></tr><tr><td>49</td><td>release</td><td class="mono">6116d6bcb0f1ee04…</td></tr><tr><td>50</td><td>release</td><td class="mono">c1f4c310c2f392ee…</td></tr><tr><td>51</td><td>release</td><td class="mono">688fb4028c17e17d…</td></tr><tr><td>52</td><td>release</td><td class="mono">b6a07bf30b1ed22b…</td></tr></tbody></table>
+<p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m
+swarm650 verify</span> — or follow the five-minute audit guide,
+<a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/AUDIT.md">docs/AUDIT.md</a>,
+with exact commands and expected outputs.</p>
+</section>
+
+<section aria-labelledby="docs-h" id="docs">
+<h2 id="docs-h">Docs</h2>
+<ul>
+<li><a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/AUDIT.md">Five-minute public audit guide</a> — verify everything yourself</li>
+<li><a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/SAMPLE_AUDIT.md">Sample self-audit report</a> — the audit methodology run on this repo</li>
+<li><a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/EARNING.md">Earning model</a> and <a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/LAUNCH.md">30-60-90 launch plan</a></li>
+<li><a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/API.md">Public API &amp; 1.x stability promise</a></li>
+<li><a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/FAQ.md">FAQ</a> — honest answers, including what is not live yet</li>
+<li><a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/ARCHITECTURE.md">Architecture</a>, <a href="https://github.com/Kunal650/captain650-swarm/blob/main/TRANSPARENCY.md">transparency charter</a>, <a href="https://github.com/Kunal650/captain650-swarm/blob/main/GOVERNANCE.md">governance</a></li>
+<li><a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/PAGES.md">Publishing this page</a> — GitHub Pages / CI enable steps (not enabled yet)</li>
+<li><a href="https://github.com/Kunal650/captain650-swarm/blob/main/CHANGELOG.md">Changelog</a> and <a href="https://github.com/Kunal650/captain650-swarm/blob/main/docs/ROADMAP.md">roadmap</a></li>
+</ul>
+<p>Sister project: <a href="https://github.com/Kunal650/captain650-janata">Captain650 Janata</a> — a
+separate open-source project (10,000 synthetic Indian customer
+personas that market-test a product and price). It has its own repo,
+ledger and revenue book; nothing here claims its numbers, and it
+claims none of these.</p>
+</section>
+</main>
+<footer>
+<p>MIT licensed · <a href="https://github.com/Kunal650/captain650-swarm">github.com/Kunal650/captain650-swarm</a>
+· Generated deterministically from repo state by
+<span class="mono">python3 -m swarm650 dashboard</span> — no
+JavaScript, no trackers, no external assets. Honest scope: 10,000
+lightweight registered agents, coordinated in the open — not 10,000
+large models running at once.</p>
+</footer>
 </body></html>

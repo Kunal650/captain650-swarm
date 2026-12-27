@@ -6,9 +6,9 @@ the release, the budget caps, the board votes, agent reputation,
 benchmarks, public data exports, the worker registry, the
 task templates, the end-to-end example, the adversarial
 simulation, the earning engine (offers, quotes, public
-revenue), and the sample self-audit report yourself in about
-five minutes. Every expected output below was produced by
-running these exact commands against v1.3.0.
+revenue), the sample self-audit report, and the landing page
+yourself in about five minutes. Every expected output below
+was produced by running these exact commands against v1.4.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -55,11 +55,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v1.3.0 (the count grows with later versions; `valid` is
+Expected at v1.4.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 53}
+{"valid": true, "entries": 54}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -81,7 +81,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 68 shipped files, checks them
+This recomputes the SHA-256 of all 70 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -133,7 +133,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v1.3.0: four seeded goals, each `status: "voting"` with
+Expected at v1.4.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -223,7 +223,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 53`,
+`"board_goals": 4`, `"ledger_entries": 54`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -325,13 +325,13 @@ cannot also rewrite):
 ```bash
 HEAD=$(tail -1 transparency/ledger.jsonl | python3 -c \
   'import json,sys; print(json.load(sys.stdin)["hash"])')
-python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 53
+python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 54
 echo "exit=$?"
-python3 -m swarm650 verify --expect-entries 52
+python3 -m swarm650 verify --expect-entries 53
 echo "exit=$?"
 ```
 
-Expected: first `"valid": true`, `"entries": 53`, `"errors": []`,
+Expected: first `"valid": true`, `"entries": 54`, `"errors": []`,
 `exit=0`; second `"valid": false` with an error naming the count
 mismatch, `exit=1`. Methodology and the full actual run:
 [docs/SIMULATION.md](SIMULATION.md).
@@ -395,13 +395,52 @@ re-running `audit` shows that entry. Launch drafts that follow the same honesty 
 in [docs/OUTREACH.md](OUTREACH.md) (drafts only, nothing
 posted or sent).
 
-## 13. The test suite (~30 seconds)
+## 13. The landing page claims only what the repo backs up (~30 seconds)
+
+```bash
+python3 -m swarm650 dashboard --out /tmp/swarm650-index.html
+python3 - <<'EOF'
+import re
+page = open('/tmp/swarm650-index.html').read()
+urls = re.findall(r"https?://[^\s\"'<>]+", page)
+print('external urls:', len(urls),
+      'all github.com/Kunal650:',
+      all(u.startswith('https://github.com/Kunal650/') for u in urls))
+for needle in ("10,000 deterministic lightweight agents",
+               "pass-with-known-gaps",
+               "0 orders", "net ₹0", "net $0",
+               "G-51fac1605f", "54 entries", "chain valid",
+               "captain650-janata"):
+    print(repr(needle), needle in page)
+print('script tags:', page.lower().count('<script'))
+EOF
+```
+
+Expected: every URL is a `github.com/Kunal650` link (this repo,
+its docs, and the sister project Captain650 Janata), every
+needle prints `True`, and `script tags: 0` — the landing page
+(`docs/index.html`) needs no JavaScript and loads no external
+assets, fonts or trackers. The hero states the honest scope
+(deterministic lightweight agents, not LLMs); offers/pricing,
+the sample-audit verdict with its known gaps, revenue at zero,
+board goals and ledger status are rendered from the same public
+files the CLI reads, so the page cannot claim numbers the repo
+does not back up. Regenerate twice and diff: identical bytes.
+Honest circularity, as with the sample audit: the shipped
+`docs/index.html` snapshot was generated before the v1.4.0
+release event was anchored, so it shows 53 ledger entries; a
+fresh regeneration shows 54. And the page is Pages-ready but
+**GitHub Pages is not enabled yet** — there is no public URL,
+and CI is not running on GitHub; the exact owner steps for
+both are in [PAGES.md](PAGES.md).
+
+## 14. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 118 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 129 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove
@@ -415,9 +454,11 @@ registry that describes without granting trust, template runs
 recorded in the chain before they start, fifteen adversarial
 scenarios that attack those properties and report expected vs
 observed, an earning engine whose quotes recompute and whose
-public revenue ledger honestly starts at zero, and a sample
+public revenue ledger honestly starts at zero, a sample
 self-audit report (section 12) whose findings, known gaps, and
-report hash you just recomputed yourself.
+report hash you just recomputed yourself, and a landing page
+(section 13) whose every number comes from those same public
+files, with no JavaScript and no external assets.
 
 It does not prove the 10,000 agents are 10,000 large models (they are
 lightweight registered agents; real model workers are batched and

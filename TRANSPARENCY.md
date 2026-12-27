@@ -103,3 +103,18 @@
     metrics, no guaranteed income, permission-based contact
     only, and nothing is posted or sent without the repo
     owner's decision.
+19. The landing page claims only what the repo backs up
+    (v1.4): `docs/index.html` is generated deterministically
+    from the same public files the CLI reads — offers/pricing,
+    public revenue (zero rendered as zero), the sample-audit
+    verdict with its known gaps, board tallies, ledger status —
+    and its hero states plainly that the 10,000 agents are
+    deterministic lightweight agents, not LLMs. The page needs
+    no JavaScript and loads no external assets, fonts or
+    trackers; the only absolute URLs are github.com/Kunal650
+    links, enforced by tests. GitHub Pages is not enabled yet
+    and CI is not running on GitHub; docs/PAGES.md gives the
+    exact owner steps for both, and neither is claimed as live
+    until it is. The sister project, Captain650 Janata, is
+    cross-linked as what it is: a separate repo with its own
+    ledger and revenue book — no shared numbers.
