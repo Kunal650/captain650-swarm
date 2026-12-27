@@ -10,3 +10,7 @@
    the run starts, not reconstructed afterwards.
 6. Anyone may run `python3 -m swarm650 verify` and audit the chain.
 7. Mistakes are corrected with a new ledger entry, never by editing history.
+8. Every release is anchored in the ledger: the release manifest's
+   SHA-256 is recorded in a `release` event, and anyone may run
+   `python3 -m swarm650 release --verify` to check that the shipped
+   files still match it exactly.

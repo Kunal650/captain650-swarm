@@ -30,6 +30,7 @@ Most multi-agent demos are black boxes. Captain650 Swarm is the opposite:
 PYTHONPATH=src python3 -m swarm650 demo --agents 10000 --goal "Design a public AI research lab"
 PYTHONPATH=src python3 -m swarm650 work --goal "Design a public AI research lab" --budget 100
 PYTHONPATH=src python3 -m swarm650 verify --ledger transparency/ledger.jsonl
+PYTHONPATH=src python3 -m swarm650 release --verify
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
@@ -56,9 +57,10 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 
 ## Status
 
-v0.3 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+v0.4 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
 dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`),
-and model-backed worker adapters with hard budget caps.
+model-backed worker adapters with hard budget caps, and signed releases with
+reproducible builds. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Workers and budget caps (v0.3)
 
@@ -79,4 +81,19 @@ adapters (`CallableWorkerAdapter` in `src/swarm650/workers.py`, see
 receives its task packet — credentials stay inside the operator's adapter
 and never enter a packet or the ledger.
 
-Next: signed releases and reproducible builds.
+## Signed releases and reproducible builds (v0.4)
+
+`python3 -m swarm650 release` writes `transparency/release-manifest.json`:
+canonical JSON listing the SHA-256 of every shipped file, the version, the
+ledger head hash and entry count, and the test count — recomputable
+byte-for-byte by anyone, and identical if generated twice. The manifest's
+own SHA-256 is anchored in the hash-chained transparency ledger as a
+`release` event. `python3 -m swarm650 release --verify` fails loudly if any
+shipped file changed, went missing, or was added after the release.
+
+Honest scope: this "signature" is tamper evidence, not a cryptographic
+identity claim — there is no private key yet. A real signing key would sign
+that same manifest hash later, without changing the format; the details and
+the plug-in point are documented in `src/swarm650/release.py`.
+
+Next: community task board — public goals, public votes.

@@ -1,8 +1,9 @@
-import argparse, json
+import argparse, json, sys
 from .agents import generate_roster
 from .ledger import verify
 from .orchestrator import Captain650
 from .dashboard import write_dashboard
+from .release import verify_release, write_release
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="swarm650")
@@ -22,6 +23,12 @@ def main(argv=None):
     w.add_argument("--constraint", action="append", default=[])
     w.add_argument("--deadline", default="")
     w.add_argument("--ledger", default="transparency/ledger.jsonl")
+    r = sub.add_parser("release", help="generate the release manifest and anchor it in the ledger, or --verify it")
+    r.add_argument("--root", default=".")
+    r.add_argument("--manifest", default="transparency/release-manifest.json")
+    r.add_argument("--ledger", default="transparency/ledger.jsonl")
+    r.add_argument("--verify", action="store_true",
+                   help="verify shipped files against the manifest and ledger anchor")
     args = p.parse_args(argv)
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
@@ -41,4 +48,13 @@ def main(argv=None):
             constraints=tuple(args.constraint), deadline=args.deadline)
         print(json.dumps(result, indent=2))
         return 0 if result["accepted"] else 2
+    elif args.cmd == "release":
+        if args.verify:
+            ok, errors = verify_release(args.root, args.manifest, args.ledger)
+            print(json.dumps({"valid": ok, "errors": errors}, indent=2))
+            for e in errors:
+                print(f"release verification failed: {e}", file=sys.stderr)
+            return 0 if ok else 1
+        print(json.dumps(write_release(args.root, manifest_rel=args.manifest,
+                                       ledger_rel=args.ledger), indent=2))
     return 0

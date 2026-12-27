@@ -30,3 +30,18 @@ live inside the operator-constructed adapter, never in a packet or the
 ledger, and never beyond the task's scope. Acceptance requires every task
 completed within budget plus a reviewer/auditor vote with the workers
 excluded.
+
+## Releases (v0.4)
+`src/swarm650/release.py` builds a canonical-JSON manifest
+(`transparency/release-manifest.json`): SHA-256 of every shipped file
+(sorted paths), version, ledger head hash + entry count, test count.
+The manifest excludes itself (its hash lives in the ledger), the ledger
+file (covered by its head hash), and `.github/workflows/ci.yml` (not
+published yet — workflows permission). The manifest hash is appended to
+the ledger as a `release` event; regeneration is idempotent, so builds
+are reproducible byte-for-byte. `release --verify` recomputes everything
+and fails loudly on any mismatch.
+
+This is a hash-chain anchor, not an identity signature: no private key
+exists yet, and none is claimed. A future signing key signs the same
+manifest hash and is verified alongside the ledger anchor.
