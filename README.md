@@ -55,5 +55,6 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 
 ## Status
 
-v0.1 — deterministic roster, orchestrator, ledger, CLI, tests, CI.
-Next: model-backed worker adapters, a public web dashboard, and signed releases.
+v0.2 — deterministic roster, orchestrator, ledger, CLI, tests, and a public
+web dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`).
+Next: model-backed worker adapters and signed releases.

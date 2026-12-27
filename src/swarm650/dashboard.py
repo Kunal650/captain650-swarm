@@ -1,0 +1,96 @@
+"""Generate the public Captain650 Swarm dashboard (v0.2).
+
+Zero dependencies: reads the deterministic roster and the hash-chained
+transparency ledger, verifies the chain, and emits one self-contained
+HTML file anyone can open or host (e.g. GitHub Pages from docs/).
+"""
+import html
+import json
+from collections import Counter
+from pathlib import Path
+
+from .agents import ROLES, generate_roster
+from .ledger import verify
+
+
+def _ledger_entries(path):
+    p = Path(path)
+    if not p.exists():
+        return []
+    return [json.loads(line) for line in p.read_text().splitlines() if line.strip()]
+
+
+def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl"):
+    roster = generate_roster(agents)
+    entries = _ledger_entries(ledger)
+    valid, count = verify(ledger) if Path(ledger).exists() else (False, 0)
+    roles = Counter(a.role for a in roster)
+    squads = len({a.squad for a in roster})
+    assignments = [e for e in entries if e.get("event") == "task_assigned"]
+    decision = next((e for e in reversed(entries)
+                     if e.get("event") in ("decision", "goal_decided")), None)
+
+    role_rows = "".join(
+        f"<tr><td>{html.escape(r)}</td><td>{roles.get(r, 0):,}</td></tr>"
+        for r in ROLES)
+    assign_rows = "".join(
+        "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>".format(
+            html.escape(str(e["data"].get("agent", ""))),
+            html.escape(str(e["data"].get("role", ""))),
+            html.escape(str(e["data"].get("squad", ""))),
+            html.escape(str(e["data"].get("title", ""))))
+        for e in assignments) or "<tr><td colspan=4>No assignments yet</td></tr>"
+    ledger_rows = "".join(
+        "<tr><td>{}</td><td>{}</td><td class=mono>{}…</td></tr>".format(
+            e.get("seq", ""), html.escape(str(e.get("event", ""))),
+            html.escape(str(e.get("hash", ""))[:16]))
+        for e in entries) or "<tr><td colspan=3>Ledger is empty</td></tr>"
+    verdict = "✅ chain valid" if valid else "⚠️ chain not verified"
+    decision_html = ""
+    if decision:
+        decision_html = ("<section><h2>Latest decision</h2><pre>"
+                         + html.escape(json.dumps(decision["data"], indent=2))
+                         + "</pre></section>")
+
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain650 Swarm — Public Dashboard</title>
+<style>
+body{{font-family:system-ui,sans-serif;margin:2rem auto;max-width:880px;padding:0 1rem;line-height:1.5}}
+.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem}}
+.card{{border:1px solid #ddd;border-radius:12px;padding:1rem}}
+.card b{{font-size:1.8rem;display:block}}
+table{{border-collapse:collapse;width:100%}}td,th{{border-bottom:1px solid #eee;padding:.4rem;text-align:left}}
+.mono{{font-family:ui-monospace,monospace}}pre{{background:#f6f6f6;padding:1rem;border-radius:8px;overflow:auto}}
+</style></head><body>
+<h1>🛰️ Captain650 Swarm</h1>
+<p>Open-source, fully transparent orchestration for 10,000 AI agents.
+Captain650 is the boss; every goal, assignment and decision is recorded in a
+public hash-chained ledger anyone can verify.</p>
+<div class="cards">
+<div class="card"><b>{len(roster):,}</b>registered agents</div>
+<div class="card"><b>{squads}</b>squads × 100</div>
+<div class="card"><b>{len(ROLES)}</b>specialist roles</div>
+<div class="card"><b>{count}</b>ledger entries<br>{verdict}</div>
+</div>
+<section><h2>Agents by role</h2><table>{role_rows}</table></section>
+<section><h2>Task assignments</h2>
+<table><tr><th>Agent</th><th>Role</th><th>Squad</th><th>Task</th></tr>{assign_rows}</table></section>
+{decision_html}
+<section><h2>Transparency ledger</h2>
+<table><tr><th>#</th><th>Event</th><th>Hash</th></tr>{ledger_rows}</table>
+<p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>
+<footer><p>MIT licensed · <a href="https://github.com/Kunal650/captain650-swarm">github.com/Kunal650/captain650-swarm</a>
+· Honest scope: 10,000 lightweight registered agents, coordinated in the open —
+not 10,000 large models running at once.</p></footer>
+</body></html>
+"""
+
+
+def write_dashboard(out="docs/index.html", agents=10000,
+                    ledger="transparency/ledger.jsonl"):
+    p = Path(out)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(render_dashboard(agents, ledger))
+    return str(p)

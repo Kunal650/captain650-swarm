@@ -3,6 +3,7 @@ from pathlib import Path
 from swarm650.agents import generate_roster
 from swarm650.ledger import Ledger, verify
 from swarm650.orchestrator import Captain650
+from swarm650.dashboard import render_dashboard
 
 class TestSwarm(unittest.TestCase):
     def test_roster_is_10000_and_deterministic(self):
@@ -25,6 +26,13 @@ class TestSwarm(unittest.TestCase):
             self.assertEqual(result["agents"], 10000)
             self.assertEqual(len(result["assignments"]), 8)
             self.assertTrue(result["accepted"])
+
+    def test_dashboard_shows_roster_and_ledger(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "l.jsonl"
+            Captain650(10000, p).run_goal("Build in public")
+            page = render_dashboard(10000, p)
+            self.assertIn("10,000", page); self.assertIn("chain valid", page)
 
 if __name__ == "__main__":
     unittest.main()
