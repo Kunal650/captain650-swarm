@@ -3,14 +3,16 @@
 History: dashboard v0.2; board v0.5; reputation v0.6; benchmark/export
 pointers v0.8; worker registry and task templates v0.9; adversarial
 simulation v1.1; earning engine v1.2; sample self-audit and outreach
-kit v1.3; landing-page polish ready for GitHub Pages v1.4; client
-intake + delivery runbook pointers v1.5.
+kit v1.3; landing-page polish v1.4; client intake + delivery
+runbook pointers v1.5; truth update v1.6 (Pages live, CI running,
+launch issue #1, daily issue watch).
 
 Zero dependencies: reads the deterministic roster, the hash-chained
 transparency ledger, the community board, the offer catalogue, the
 public revenue ledger and the published sample audit, and emits one
-self-contained HTML file anyone can open or host (e.g. GitHub Pages
-from docs/ — see docs/PAGES.md; Pages is not enabled yet).
+self-contained HTML file anyone can open or host. GitHub Pages
+serves it live from docs/ at
+https://kunal650.github.io/captain650-swarm/ (see docs/PAGES.md).
 
 Honest-scope rules for this page, enforced by tests:
 - the hero states plainly that the 10,000 agents are deterministic
@@ -20,7 +22,8 @@ Honest-scope rules for this page, enforced by tests:
   the page cannot claim numbers the repo does not back up (revenue
   at zero is rendered as zero);
 - no JavaScript, no external assets, fonts or trackers: the only
-  absolute URLs are github.com/Kunal650 links;
+  absolute URLs are github.com/Kunal650 links plus this page's own
+  kunal650.github.io/captain650-swarm address;
 - regeneration from the same repo state is byte-identical (no
   timestamps, no timings).
 """
@@ -41,6 +44,9 @@ from .templates import DEFAULT_TEMPLATES, list_templates, load_templates
 
 REPO_URL = "https://github.com/Kunal650/captain650-swarm"
 JANATA_URL = "https://github.com/Kunal650/captain650-janata"
+PAGES_URL = "https://kunal650.github.io/captain650-swarm/"
+ACTIONS_URL = REPO_URL + "/actions"
+LAUNCH_ISSUE_URL = REPO_URL + "/issues/1"
 DEFAULT_SAMPLE_AUDIT = "docs/sample-audit.json"
 
 
@@ -265,8 +271,12 @@ def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl",
             "metrics, no guaranteed income, revenue stated as "
             "zero so far, permission-based outreach only — live "
             'in <a href="{repo}/blob/main/docs/OUTREACH.md">'
-            "docs/OUTREACH.md</a>; they are drafts, and nothing "
-            "has been posted or sent.</p>").format(
+            "docs/OUTREACH.md</a>. The launch announcement is "
+            'posted as <a href="{repo}/issues/1">issue #1</a> '
+            "(free Transparency Scans open); the other drafts "
+            "remain drafts until posted under the owner's "
+            "identity, and a daily issue watch checks for "
+            "free-scan and paid requests.</p>").format(
             html.escape(sample["verdict"]), sample["total"],
             sample["pass"], sample["fail"], sample["known_gaps"],
             html.escape(sample["version"]), gap_items,
@@ -321,6 +331,9 @@ public revenue starting at an honest zero.</p>
 <li><a href="#ledger">Transparency ledger</a></li>
 <li><a href="#docs">Docs</a></li>
 <li><a href="{REPO_URL}">GitHub repo</a></li>
+<li><a href="{PAGES_URL}">Live dashboard</a></li>
+<li><a href="{ACTIONS_URL}">CI runs</a></li>
+<li><a href="{LAUNCH_ISSUE_URL}">Launch announcement</a></li>
 </ul></nav>
 </header>
 <main id="main">
@@ -488,9 +501,9 @@ with exact commands and expected outputs.</p>
 <li><a href="{REPO_URL}/blob/main/docs/SAMPLE_AUDIT.md">Sample self-audit report</a> — the audit methodology run on this repo</li>
 <li><a href="{REPO_URL}/blob/main/docs/EARNING.md">Earning model</a> and <a href="{REPO_URL}/blob/main/docs/LAUNCH.md">30-60-90 launch plan</a></li>
 <li><a href="{REPO_URL}/blob/main/docs/API.md">Public API &amp; 1.x stability promise</a></li>
-<li><a href="{REPO_URL}/blob/main/docs/FAQ.md">FAQ</a> — honest answers, including what is not live yet</li>
+<li><a href="{REPO_URL}/blob/main/docs/FAQ.md">FAQ</a> — honest answers, including the remaining known gaps</li>
 <li><a href="{REPO_URL}/blob/main/docs/ARCHITECTURE.md">Architecture</a>, <a href="{REPO_URL}/blob/main/TRANSPARENCY.md">transparency charter</a>, <a href="{REPO_URL}/blob/main/GOVERNANCE.md">governance</a></li>
-<li><a href="{REPO_URL}/blob/main/docs/PAGES.md">Publishing this page</a> — GitHub Pages / CI enable steps (not enabled yet)</li>
+<li><a href="{REPO_URL}/blob/main/docs/PAGES.md">Publishing this page</a> — GitHub Pages (live) and CI status</li>
 <li><a href="{REPO_URL}/blob/main/CHANGELOG.md">Changelog</a> and <a href="{REPO_URL}/blob/main/docs/ROADMAP.md">roadmap</a></li>
 </ul>
 <p>Sister project: <a href="{JANATA_URL}">Captain650 Janata</a> — a

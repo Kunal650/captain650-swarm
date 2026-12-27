@@ -1,9 +1,14 @@
 # Outreach kit: honest launch drafts (v1.3)
 
-Drafts only. Nothing in this file has been posted or sent, and
-nothing here should be posted or sent as-is without the repo
-owner's decision (see [LAUNCH.md](LAUNCH.md): Captain650 writes,
-Kunal owns the accounts and any step that needs a human identity).
+Status: the launch announcement is posted as
+[issue #1](https://github.com/Kunal650/captain650-swarm/issues/1)
+(free Transparency Scans open), GitHub Pages is live at
+[kunal650.github.io/captain650-swarm](https://kunal650.github.io/captain650-swarm/),
+CI is running, and a daily issue watch checks for requests.
+Everything else in this file is drafts only — nothing further
+should be posted or sent as-is without the repo owner's decision
+(see [LAUNCH.md](LAUNCH.md): Captain650 writes, Kunal owns the
+accounts and any step that needs a human identity).
 
 Ground rules for every draft below, no exceptions:
 
@@ -21,9 +26,9 @@ Ground rules for every draft below, no exceptions:
   document that verifies it ([AUDIT.md](AUDIT.md),
   [SAMPLE_AUDIT.md](SAMPLE_AUDIT.md), [EARNING.md](EARNING.md)).
 - **Honest scope, every time:** 10,000 lightweight registered
-  agents, not 10,000 LLMs; CI is not running on GitHub yet; the
-  dashboard is not on GitHub Pages yet; audits are advisory, not
-  a security certification.
+  agents, not 10,000 LLMs; CI runs on GitHub and the dashboard
+  is live on GitHub Pages (kunal650.github.io/captain650-swarm);
+  audits are advisory, not a security certification.
 
 Pricing referenced below is the public catalogue
 ([commerce/offers.json](../commerce/offers.json)): Free
@@ -51,10 +56,10 @@ large models running at once. Real model workers plug in through
 the same task/ledger interface, in batches, under budget caps.
 
 New in v1.3: we ran our own paid-audit methodology on ourselves
-and published the result, known gaps included (CI is not running
-on GitHub yet; the dashboard has no GitHub Pages URL yet; the
-release anchor is tamper evidence, not an identity signature;
-seeded board votes are self-asserted). Read the sample report in
+and published the result, known gaps included (the release
+anchor is tamper evidence, not an identity signature; seeded
+board votes are self-asserted — CI and the Pages dashboard have
+since gone live, and the sample audit says so). Read the sample report in
 [docs/SAMPLE_AUDIT.md](SAMPLE_AUDIT.md), or regenerate it:
 `PYTHONPATH=src python3 -m swarm650 audit`.
 
@@ -84,9 +89,10 @@ their own work. Try it: `python3 -m swarm650 simulate` — 15
 adversarial scenarios attack these claims.
 
 3/ We sell transparent AI-agent audits for indie teams. So first
-we audited ourselves and published it, known gaps included: CI
-not running on GitHub yet, no Pages URL yet, no signing key yet.
-Sample report + regenerating command in the repo.
+we audited ourselves and published it, known gaps included: no
+signing key yet, seeded votes self-asserted (CI runs on GitHub,
+dashboard live at kunal650.github.io/captain650-swarm). Sample
+report + regenerating command in the repo.
 
 4/ Free Transparency Scan ₹0/$0. Agent Audit Starter ₹4,999/$99,
 48 hours, fixed scope. Revenue so far: ₹0/$0, in a public ledger.
@@ -117,8 +123,9 @@ We now offer the same methodology as a service for indie hackers
 and small teams: a free Transparency Scan, then fixed-price
 audits (Agent Audit Starter ₹4,999/$99, 48 hours) and swarm work
 packs. We published a sample audit of our own system first —
-including the gaps: CI is not running on GitHub yet, the
-dashboard is not on GitHub Pages yet, and revenue so far is
+including the gaps (no identity signing key yet, seeded votes
+self-asserted; CI runs on GitHub and the dashboard is live at
+kunal650.github.io/captain650-swarm), and revenue so far is
 zero, recorded in a public ledger rather than rounded up into a
 story.
 
@@ -158,8 +165,8 @@ anyone wants this.
 
 Before asking anyone to pay for an audit, I ran the methodology
 on my own repo and published the sample report with the known
-gaps named (CI not running on GitHub yet, dashboard not on
-Pages yet, no signing key yet, seeded votes self-asserted).
+gaps named (no signing key yet, seeded votes self-asserted; CI
+and the Pages dashboard are live).
 You can regenerate it: `python3 -m swarm650 audit`.
 
 Questions I'd genuinely like answered: (1) Is agent
@@ -191,9 +198,10 @@ attack the safety claims on demand.
 Honest scope: not 10,000 LLMs running at once — real model
 workers (including a loopback-only local-model adapter) plug in
 through the same interface, in batches, under caps. Zero
-dependencies, MIT licensed. Known gaps stated in the repo: CI
-is not running on GitHub yet and the dashboard is not on GitHub
-Pages yet.
+dependencies, MIT licensed. Live dashboard:
+kunal650.github.io/captain650-swarm; CI runs on GitHub. Known
+gaps stated in the repo: no identity signing key yet, seeded
+board votes self-asserted.
 
 The core is free. Optional paid service: transparent AI-agent
 audits and fixed-price swarm work packs for indie teams (free

@@ -8,9 +8,14 @@ comes from `commerce/revenue-ledger.json` or the transparency
 ledger, and zero is reported as zero.
 
 Draft copy for the posts and outreach below lives in
-[OUTREACH.md](OUTREACH.md) (v1.3) — honest drafts only, nothing
-posted or sent; the sample audit they link is
-[SAMPLE_AUDIT.md](SAMPLE_AUDIT.md).
+[OUTREACH.md](OUTREACH.md) (v1.3). Status since 2026-12-27: the
+launch announcement is posted as
+[issue #1](https://github.com/Kunal650/captain650-swarm/issues/1)
+(free Transparency Scans open), GitHub Pages is live at
+[kunal650.github.io/captain650-swarm](https://kunal650.github.io/captain650-swarm/),
+CI is running on GitHub, and a daily issue watch checks for
+free-scan and paid requests. The other drafts remain drafts; the
+sample audit they link is [SAMPLE_AUDIT.md](SAMPLE_AUDIT.md).
 
 Owners: **Captain650** does the building, writing, auditing and
 bookkeeping; **Kunal** owns the repo, the accounts, and any step
@@ -37,9 +42,11 @@ not sales.
       as the intake kit (`intake template|validate`, audit/
       work-pack issue template) and docs/RUNBOOK.md (what to
       share, what never to share — no credentials, ever).
-- [ ] Kunal (optional, his call): enable GitHub Pages for the
-      dashboard and GitHub Sponsors tiers; both are settings only
-      the repo owner can change. The plan does not block on them.
+- [x] Enable GitHub Pages for the dashboard — done 2026-12-27
+      (live at kunal650.github.io/captain650-swarm); CI is also
+      running and the launch announcement is issue #1, with a
+      daily issue watch. GitHub Sponsors tiers remain an owner
+      settings call; the plan does not block on them.
 - [ ] Offer free scans where agent builders already gather —
       relevant GitHub repos' discussions, indie hacker and
       AI-builder communities — by answering real questions about

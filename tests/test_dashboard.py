@@ -5,7 +5,8 @@ scope: the hero says deterministic agents (not LLMs), pricing and
 revenue come from the public commerce files (zero rendered as
 zero), the sample-audit verdict and its known gaps are shown, the
 board goals and ledger status are rendered from repo state, and
-the only absolute URLs are github.com/Kunal650 links — no external
+the only absolute URLs are github.com/Kunal650 links plus this
+page's own kunal650.github.io/captain650-swarm address — no external
 assets, fonts, trackers, or JavaScript.
 """
 import json
@@ -86,12 +87,22 @@ class TestLandingDashboard(unittest.TestCase):
         self.assertTrue(urls)  # repo + sister-project links exist
         for url in urls:
             self.assertTrue(
-                url.startswith("https://github.com/Kunal650/"),
+                url.startswith("https://github.com/Kunal650/")
+                or url.startswith(
+                    "https://kunal650.github.io/captain650-swarm"),
                 f"unexpected external URL: {url}")
         self.assertIn(
             "https://github.com/Kunal650/captain650-swarm", urls)
         self.assertIn(
             "https://github.com/Kunal650/captain650-janata", urls)
+        self.assertIn(
+            "https://kunal650.github.io/captain650-swarm/", urls)
+        self.assertIn(
+            "https://github.com/Kunal650/captain650-swarm/actions",
+            urls)
+        self.assertIn(
+            "https://github.com/Kunal650/captain650-swarm/issues/1",
+            urls)
 
     def test_no_javascript_or_external_assets(self):
         lowered = self.page.lower()

@@ -56,9 +56,12 @@
     nothing and says so.
 15. The public API is a contract (v1.0): docs/API.md lists every
     CLI command, exit code, and JSON format, with a 1.x stability
-    promise and deprecation policy. What is not live is stated as
-    plainly as what is — docs/FAQ.md records that GitHub Pages is
-    not enabled and CI is not running on GitHub yet. Examples that
+    promise and deprecation policy. What is live and what is not
+    is stated as plainly either way — docs/FAQ.md and
+    docs/PAGES.md record that GitHub Pages is live at
+    kunal650.github.io/captain650-swarm and CI is running on
+    GitHub (both since 2026-12-27), with live run status left to
+    the Actions page. Examples that
     demonstrate the flow (examples/end_to_end.py) run against
     throwaway boards and ledgers and say so; example votes are
     never real votes.
@@ -94,9 +97,10 @@
     (`docs/SAMPLE_AUDIT.md`, `docs/sample-audit.json`,
     `python3 -m swarm650 audit`) runs the paid-audit methodology
     on this repo's own public artifacts and publishes the
-    result with known gaps named — CI not running on GitHub,
-    dashboard not on GitHub Pages, no identity signing key,
-    self-asserted seeded votes. No client is invented, revenue
+    result with known gaps named — no identity signing key,
+    self-asserted seeded votes (CI and Pages closed as pass
+    findings in v1.6.0, live status maintainer-reported). No
+    client is invented, revenue
     is stated as the order book states it (zero so far), and
     the report is deterministic and hash-verifiable. Outreach
     drafts (`docs/OUTREACH.md`) follow the same rules: no fake
@@ -112,10 +116,11 @@
     deterministic lightweight agents, not LLMs. The page needs
     no JavaScript and loads no external assets, fonts or
     trackers; the only absolute URLs are github.com/Kunal650
-    links, enforced by tests. GitHub Pages is not enabled yet
-    and CI is not running on GitHub; docs/PAGES.md gives the
-    exact owner steps for both, and neither is claimed as live
-    until it is. The sister project, Captain650 Janata, is
+    links plus the page's own kunal650.github.io address,
+    enforced by tests. GitHub Pages is live at
+    kunal650.github.io/captain650-swarm and CI is running on
+    GitHub; docs/PAGES.md records how both were enabled. The
+    sister project, Captain650 Janata, is
     cross-linked as what it is: a separate repo with its own
     ledger and revenue book — no shared numbers.
 20. Intake asks for scoping facts, never for trust (v1.5): the
@@ -135,3 +140,17 @@
     catalogue amount with the customer as a salted hash,
     refunds recorded the same day. What is never promised is
     written down too.
+21. Live claims carry their evidence (v1.6): GitHub Pages is
+    live at kunal650.github.io/captain650-swarm, CI runs on
+    GitHub (workflow added via the web UI, run #1 started
+    2026-12-27), the launch announcement is issue #1, and a
+    daily issue watch checks for free-scan and paid requests.
+    The sample audit's CI/Pages findings flipped from known gaps
+    to pass with the honest limit in the finding itself: the
+    tool makes no network call, so live status is
+    maintainer-reported and the Actions/Pages URLs are the
+    checkable evidence. The workflow file is hashed in the
+    release manifest since v1.6.0. Remaining known gaps — no
+    identity signing key, self-asserted seeded votes — stay
+    named. Revenue is still zero until the order book says
+    otherwise.

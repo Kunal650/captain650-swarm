@@ -12,10 +12,14 @@ docs/sample-audit.json). Honest scope:
   credentials, and never writes to the public board or ledger:
   budget-cap and export checks run against throwaway state.
 - A finding is ``pass``, ``fail``, or ``known-gap``. Known gaps are
-  real limitations stated in the open (CI not running on GitHub,
-  dashboard not on GitHub Pages, no identity signing key,
-  self-asserted votes) — they do not fail the audit, and they are
-  never hidden inside a pass.
+  real limitations stated in the open (no identity signing key,
+  self-asserted seeded votes) — they do not fail the audit, and
+  they are never hidden inside a pass. CI and GitHub Pages are
+  ``pass`` findings since v1.6.0 (workflow present and hashed in
+  the manifest; dashboard live at the public Pages URL), with the
+  honest limit stated in the finding: this tool makes no network
+  call, so live CI/Pages status is maintainer-reported, not
+  verified offline.
 - The report is deterministic for a given tree and agent count: no
   timestamps, no timings, no machine fields. ``report_sha256`` is
   the SHA-256 of the canonical JSON with the hash field excluded,
@@ -53,6 +57,10 @@ DEFAULT_BOARD = "board/tasks.json"
 # Fixed so the quote check is deterministic; matches docs/AUDIT.md.
 QUOTE_ISSUED_ON = "2026-12-27"
 SEVERITIES = ("info", "low", "medium", "high")
+# Maintainer-reported live locations (2026-12-27). The audit makes
+# no network call, so these are recorded, not offline-verified.
+ACTIONS_URL = "https://github.com/Kunal650/captain650-swarm/actions"
+PAGES_URL = "https://kunal650.github.io/captain650-swarm/"
 STATUSES = ("pass", "fail", "known-gap")
 
 
@@ -452,42 +460,58 @@ def run_audit(root=".", agents=10000, ledger=DEFAULT_LEDGER,
             "medium", exc, evidence,
             "Fix the export; public data must be diffable."))
 
-    # Known gaps — stated, never hidden inside a pass.
+    # 11. CI workflow present and anchored in the manifest. Live
+    # run status is maintainer-reported (CI run #1 started
+    # 2026-12-27); the audit makes no network call and claims
+    # nothing about the latest run.
     ci_present = (root_path / ".github/workflows/ci.yml").exists()
     ci_in_manifest = ".github/workflows/ci.yml" in \
         manifest_data.get("files", {})
+    ci_ok = ci_present and ci_in_manifest
     findings.append(_finding(
         "gap-ci-not-running",
-        "CI is not running on GitHub",
-        "known-gap", "medium",
-        {"workflow_file_present_locally": ci_present,
+        "CI workflow is published and hashed in the release "
+        "manifest",
+        "pass" if ci_ok else "known-gap",
+        "info" if ci_ok else "medium",
+        {"workflow_file_present": ci_present,
          "workflow_in_release_manifest": ci_in_manifest,
-         "note": "The audit makes no network call. Project docs "
-                 "(docs/FAQ.md) state the workflow file cannot be "
-                 "pushed with the current GitHub App permissions "
-                 "(no workflows permission), so no CI runs on "
-                 "GitHub and the file is excluded from the "
-                 "manifest."},
-        "docs/FAQ.md (Is the dashboard live on GitHub Pages? "
-        "Is CI running?)",
-        "Repo owner: grant workflows permission or add "
-        ".github/workflows/ci.yml manually, then include it in "
-        "the release manifest. Until then, tests are run locally "
-        "and the count is anchored in the manifest."))
+         "actions_url": ACTIONS_URL,
+         "note": "The audit makes no network call and claims "
+                 "nothing about the latest run. Maintainer-"
+                 "reported: .github/workflows/ci.yml was added "
+                 "to GitHub via the web UI on 2026-12-27 and CI "
+                 "run #1 started; check live status at the "
+                 "Actions URL. What this finding proves offline "
+                 "is that the workflow file is in the tree and "
+                 "its hash is anchored in the release manifest."},
+        "docs/PAGES.md (CI status) and the Actions URL above",
+        "None if present and hashed. If the workflow file is "
+        "removed or drops out of the manifest, CI claims must "
+        "stop until it is restored."))
+    # 12. Dashboard published on GitHub Pages. The live URL is
+    # maintainer-reported; offline, the audit proves the page
+    # file exists and is the one Pages serves from docs/.
     dashboard_present = (root_path / "docs/index.html").exists()
     findings.append(_finding(
         "gap-dashboard-not-published",
-        "Dashboard has no public GitHub Pages URL",
-        "known-gap", "low",
+        "Dashboard is published on GitHub Pages",
+        "pass" if dashboard_present else "known-gap",
+        "info" if dashboard_present else "low",
         {"dashboard_file_present": dashboard_present,
-         "public_url": None,
-         "note": "The audit makes no network call. Project docs "
-                 "(docs/FAQ.md) state GitHub Pages is not enabled, "
-                 "so docs/index.html is Pages-ready but unpublished."},
-        "docs/FAQ.md (Is the dashboard live on GitHub Pages? "
-        "Is CI running?)",
-        "Repo owner: enable GitHub Pages from docs/. Until then, "
-        "regenerate and open docs/index.html locally."))
+         "public_url": PAGES_URL if dashboard_present else None,
+         "note": "The audit makes no network call, so the live "
+                 "URL is maintainer-reported (GitHub Pages "
+                 "enabled from main /docs on 2026-12-27), not "
+                 "offline-verified. Offline this finding proves "
+                 "docs/index.html — the file Pages serves — is "
+                 "present in the tree."},
+        "docs/PAGES.md (Pages status) and the public URL above",
+        "None if present. Regenerate with "
+        "`python3 -m swarm650 dashboard` after state changes "
+        "so the published page stays current."))
+
+    # Known gaps — stated, never hidden inside a pass.
     findings.append(_finding(
         "gap-no-identity-signing-key",
         "Release anchor is tamper evidence, not an identity "
@@ -658,9 +682,8 @@ def render_audit_markdown(report) -> str:
         "and",
         "tamper-evident at generation time, and it names the known "
         "gaps",
-        "(CI not running on GitHub, dashboard not on GitHub Pages, "
-        "no identity",
-        "signing key, self-asserted seeded votes) instead of "
+        "(no identity signing key, self-asserted seeded votes) "
+        "instead of "
         "papering over",
         "them. It does not prove the 10,000 agents are 10,000 large "
         "models,",

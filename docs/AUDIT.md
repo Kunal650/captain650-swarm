@@ -9,7 +9,7 @@ simulation, the earning engine (offers, quotes, public
 revenue), the sample self-audit report, the landing page, and
 the client intake kit
 yourself in about five minutes. Every expected output below
-was produced by running these exact commands against v1.5.0.
+was produced by running these exact commands against v1.6.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -56,11 +56,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v1.5.0 (the count grows with later versions; `valid` is
+Expected at v1.6.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 55}
+{"valid": true, "entries": 56}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -82,7 +82,8 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 74 shipped files, checks them
+This recomputes the SHA-256 of all 75 shipped files (since
+v1.6.0 including `.github/workflows/ci.yml`), checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -134,7 +135,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v1.5.0: four seeded goals, each `status: "voting"` with
+Expected at v1.6.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -224,7 +225,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 55`,
+`"board_goals": 4`, `"ledger_entries": 56`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -326,13 +327,13 @@ cannot also rewrite):
 ```bash
 HEAD=$(tail -1 transparency/ledger.jsonl | python3 -c \
   'import json,sys; print(json.load(sys.stdin)["hash"])')
-python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 55
+python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 56
 echo "exit=$?"
-python3 -m swarm650 verify --expect-entries 54
+python3 -m swarm650 verify --expect-entries 55
 echo "exit=$?"
 ```
 
-Expected: first `"valid": true`, `"entries": 55`, `"errors": []`,
+Expected: first `"valid": true`, `"entries": 56`, `"errors": []`,
 `exit=0`; second `"valid": false` with an error naming the count
 mismatch, `exit=1`. Methodology and the full actual run:
 [docs/SIMULATION.md](SIMULATION.md).
@@ -375,15 +376,21 @@ python3 -m swarm650 audit --markdown | head -20
 ```
 
 Expected: `"verdict": "pass-with-known-gaps"`, `"summary":
-{"total": 14, "pass": 10, "fail": 0, "known_gaps": 4, ...}`,
+{"total": 14, "pass": 12, "fail": 0, "known_gaps": 2, ...}`,
 `exit=0`, and a `"report_sha256"` identical to the one in
 the shipped sample `docs/sample-audit.json` (Markdown twin
 `docs/SAMPLE_AUDIT.md`) — diff the command output against
 that file and they match byte-for-byte. Fourteen findings, each
 with severity, observed values, an evidence command, and a
-recommendation; the four known gaps are named (CI not running
-on GitHub, dashboard not on GitHub Pages, no identity signing
-key, self-asserted seeded votes), never hidden inside a pass.
+recommendation; the two remaining known gaps are named (no
+identity signing key, self-asserted seeded votes), never hidden
+inside a pass. The `gap-ci-not-running` and
+`gap-dashboard-not-published` findings (IDs retained for 1.x
+stability) pass since v1.6.0 — workflow present and hashed in the
+manifest, dashboard live at
+https://kunal650.github.io/captain650-swarm/ — with live CI/Pages
+status maintainer-reported in the finding itself, because the
+audit makes no network call.
 No client is involved or invented and revenue is still zero in
 the order book. The audit makes no network call and writes
 nothing to the public board or ledger — re-run section 2 and
@@ -392,9 +399,10 @@ and `report_sha256` recomputes from the canonical JSON with
 the hash field excluded. Honest circularity: a shipped sample
 describes the tree at generation time; if a release anchor is
 appended afterwards, the ledger grows by one entry and
-re-running `audit` shows that entry. Launch drafts that follow the same honesty rules are
-in [docs/OUTREACH.md](OUTREACH.md) (drafts only, nothing
-posted or sent).
+re-running `audit` shows that entry. Launch drafts that follow
+the same honesty rules are in [docs/OUTREACH.md](OUTREACH.md)
+(the launch announcement is posted as issue #1; the rest remain
+drafts).
 
 ## 13. The landing page claims only what the repo backs up (~30 seconds)
 
@@ -405,12 +413,15 @@ import re
 page = open('/tmp/swarm650-index.html').read()
 urls = re.findall(r"https?://[^\s\"'<>]+", page)
 print('external urls:', len(urls),
-      'all github.com/Kunal650:',
-      all(u.startswith('https://github.com/Kunal650/') for u in urls))
+      'all allowlisted:',
+      all(u.startswith('https://github.com/Kunal650/')
+          or u.startswith('https://kunal650.github.io/captain650-swarm')
+          for u in urls))
 for needle in ("10,000 deterministic lightweight agents",
                "pass-with-known-gaps",
                "0 orders", "net ₹0", "net $0",
-               "G-51fac1605f", "55 entries", "chain valid",
+               "G-51fac1605f", "56 entries", "chain valid",
+               "https://kunal650.github.io/captain650-swarm/",
                "captain650-janata"):
     print(repr(needle), needle in page)
 print('script tags:', page.lower().count('<script'))
@@ -418,7 +429,9 @@ EOF
 ```
 
 Expected: every URL is a `github.com/Kunal650` link (this repo,
-its docs, and the sister project Captain650 Janata), every
+its docs, Actions, issue #1, and the sister project Captain650
+Janata) or this page's own `kunal650.github.io/captain650-swarm`
+address, every
 needle prints `True`, and `script tags: 0` — the landing page
 (`docs/index.html`) needs no JavaScript and loads no external
 assets, fonts or trackers. The hero states the honest scope
@@ -428,12 +441,14 @@ board goals and ledger status are rendered from the same public
 files the CLI reads, so the page cannot claim numbers the repo
 does not back up. Regenerate twice and diff: identical bytes.
 Honest circularity, as with the sample audit: the shipped
-`docs/index.html` snapshot was generated before the v1.5.0
-release event was anchored, so it shows 54 ledger entries; a
-fresh regeneration shows 55. And the page is Pages-ready but
-**GitHub Pages is not enabled yet** — there is no public URL,
-and CI is not running on GitHub; the exact owner steps for
-both are in [PAGES.md](PAGES.md).
+`docs/index.html` snapshot was generated before the v1.6.0
+release event was anchored, so it shows 55 ledger entries; a
+fresh regeneration shows 56. The page is **live on GitHub
+Pages** at https://kunal650.github.io/captain650-swarm/ and CI
+is running on GitHub (workflow added via the web UI on
+2026-12-27, run #1 started; live runs at
+https://github.com/Kunal650/captain650-swarm/actions) — status
+and history in [PAGES.md](PAGES.md).
 
 ## 14. Client intake: scoping in, suggestion out, nothing recorded (~30 seconds)
 

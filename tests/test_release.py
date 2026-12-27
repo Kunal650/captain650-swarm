@@ -138,7 +138,7 @@ class TestRelease(unittest.TestCase):
             self.assertFalse(json.loads(out.getvalue())["valid"])
             self.assertIn("README.md", err.getvalue())
 
-    def test_build_manifest_excludes_ci_and_caches(self):
+    def test_build_manifest_includes_ci_excludes_caches(self):
         with tempfile.TemporaryDirectory() as d:
             root = make_root(d)
             ci = root / ".github" / "workflows"
@@ -148,7 +148,9 @@ class TestRelease(unittest.TestCase):
             cache.mkdir()
             (cache / "mod.cpython-312.pyc").write_bytes(b"\x00")
             manifest = build_manifest(root, version="9.9.9")
-            self.assertNotIn(".github/workflows/ci.yml", manifest["files"])
+            # Since v1.6.0 the workflow is published on GitHub, so
+            # it is hashed like any other shipped file.
+            self.assertIn(".github/workflows/ci.yml", manifest["files"])
             self.assertFalse(any("__pycache__" in p
                                  for p in manifest["files"]))
 

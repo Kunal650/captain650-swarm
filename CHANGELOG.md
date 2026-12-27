@@ -4,6 +4,36 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v1.6.0 — Truth update: Pages live, CI running
+
+- GitHub Pages is live at https://kunal650.github.io/captain650-swarm/
+  (branch `main`, folder `/docs`, enabled 2026-12-27) and CI is
+  running on GitHub (`.github/workflows/ci.yml` added via the web
+  UI, commit `33f6238`, CI run #1 started). The launch
+  announcement is posted as issue #1 (free Transparency Scans
+  open) and a daily issue watch checks for free-scan and paid
+  requests; revenue is recorded only on owner-confirmed payment
+  and is still zero.
+- Sample audit: the `gap-ci-not-running` and
+  `gap-dashboard-not-published` findings (IDs retained for 1.x
+  stability) are now `pass` (workflow present and hashed in the
+  release manifest; dashboard present with the live Pages URL
+  recorded as maintainer-reported — the audit still makes no
+  network call and claims nothing about the latest CI run).
+  Verdict stays pass-with-known-gaps: 12 pass, 0 fail, 2 known
+  gaps (no identity signing key, self-asserted seeded votes).
+  `docs/SAMPLE_AUDIT.md` + `docs/sample-audit.json` regenerated
+  byte-exact.
+- Release manifest now hashes `.github/workflows/ci.yml` (the
+  exclusion is removed), so a GitHub checkout verifies against
+  the same manifest.
+- README, FAQ, PAGES, ROADMAP, TRANSPARENCY (point 21), EARNING,
+  LAUNCH, OUTREACH, AUDIT, API and ARCHITECTURE updated to match
+  reality; dashboard links the live Pages URL, the Actions page
+  and issue #1 (external-URL allowlist: github.com/Kunal650 plus
+  kunal650.github.io/captain650-swarm). No API change (additive
+  1.x promise kept). 141 tests.
+
 ## v1.5.0 — Client intake kit and delivery runbook
 
 Additive only, per the 1.x stability promise: one new command

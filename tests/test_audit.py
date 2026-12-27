@@ -47,16 +47,33 @@ class AuditTests(unittest.TestCase):
             self.assertTrue(finding["evidence_command"])
             self.assertTrue(finding["recommendation"])
         findings = _by_id(report)
-        # Known gaps are stated, never hidden inside a pass.
-        self.assertEqual(findings["gap-ci-not-running"]["status"],
-                         "known-gap")
-        self.assertEqual(findings["gap-ci-not-running"]["severity"],
-                         "medium")
+        # CI/Pages are pass findings since v1.6.0, with the
+        # offline limit stated: live status is maintainer-
+        # reported, never claimed as verified by this tool.
+        # Mid-development the manifest is stale, so the CI
+        # finding may still be a known gap until the release
+        # is regenerated; on the released tree it passes.
+        ci = findings["gap-ci-not-running"]
+        self.assertIn(ci["status"], ("pass", "known-gap"))
+        self.assertTrue(ci["observed"]["workflow_file_present"])
         self.assertEqual(
-            findings["gap-dashboard-not-published"]["status"],
+            ci["observed"]["actions_url"],
+            "https://github.com/Kunal650/captain650-swarm/actions")
+        self.assertIn("no network call", ci["observed"]["note"])
+        pages = findings["gap-dashboard-not-published"]
+        self.assertEqual(pages["status"], "pass")
+        self.assertEqual(
+            pages["observed"]["public_url"],
+            "https://kunal650.github.io/captain650-swarm/")
+        self.assertIn("maintainer-reported",
+                      pages["observed"]["note"])
+        # Remaining known gaps are stated, never hidden.
+        self.assertEqual(
+            findings["gap-no-identity-signing-key"]["status"],
             "known-gap")
-        self.assertIsNone(findings["gap-dashboard-not-published"]
-                          ["observed"]["public_url"])
+        self.assertEqual(
+            findings["gap-self-asserted-votes"]["status"],
+            "known-gap")
         # Core properties hold on the real tree. The only finding
         # allowed to fail mid-development is the release manifest
         # (files changed since the last anchored release); on a
@@ -67,7 +84,8 @@ class AuditTests(unittest.TestCase):
         if not failed:
             self.assertEqual(report["verdict"],
                              "pass-with-known-gaps")
-            self.assertEqual(report["summary"]["known_gaps"], 4)
+            self.assertEqual(report["summary"]["known_gaps"], 2)
+            self.assertEqual(report["summary"]["pass"], 12)
         self.assertTrue(findings["budget-caps"]["observed"]
                         ["workers_excluded_from_voters"])
         self.assertEqual(findings["offers-quotes-revenue"]
@@ -171,10 +189,10 @@ class AuditTests(unittest.TestCase):
         self.assertTrue(verify_audit_report(sample))
         self.assertEqual(sample["verdict"], "pass-with-known-gaps")
         self.assertEqual(sample["summary"],
-                         {"total": 14, "pass": 10, "fail": 0,
-                          "known_gaps": 4,
-                          "open_by_severity": {"low": 3,
-                                               "medium": 1,
+                         {"total": 14, "pass": 12, "fail": 0,
+                          "known_gaps": 2,
+                          "open_by_severity": {"low": 2,
+                                               "medium": 0,
                                                "high": 0}})
         self.assertEqual([f["id"] for f in sample["findings"]],
                          EXPECTED_IDS)

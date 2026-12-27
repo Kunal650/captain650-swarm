@@ -1,6 +1,6 @@
 {
   "format": "captain650-swarm-audit-report/1",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "subject": {
     "name": "Captain650 Swarm",
     "root": ".",
@@ -56,7 +56,7 @@
       "severity": "info",
       "observed": {
         "valid": true,
-        "entries": 55
+        "entries": 56
       },
       "evidence_command": "python3 -m swarm650 verify --ledger transparency/ledger.jsonl",
       "recommendation": "None if valid. If invalid, treat every recorded decision as unproven until the break is explained; corrections are new entries, never edits."
@@ -69,8 +69,8 @@
       "observed": {
         "valid": true,
         "errors": [],
-        "manifest_version": "1.5.0",
-        "file_count": 74,
+        "manifest_version": "1.6.0",
+        "file_count": 75,
         "test_count": 141
       },
       "evidence_command": "python3 -m swarm650 release --verify",
@@ -225,7 +225,7 @@
           "roster_roles.csv",
           "roster_squads.csv"
         ],
-        "ledger_entries": 55,
+        "ledger_entries": 56,
         "ledger_valid": true,
         "board_goals": 4
       },
@@ -234,29 +234,30 @@
     },
     {
       "id": "gap-ci-not-running",
-      "title": "CI is not running on GitHub",
-      "status": "known-gap",
-      "severity": "medium",
+      "title": "CI workflow is published and hashed in the release manifest",
+      "status": "pass",
+      "severity": "info",
       "observed": {
-        "workflow_file_present_locally": true,
-        "workflow_in_release_manifest": false,
-        "note": "The audit makes no network call. Project docs (docs/FAQ.md) state the workflow file cannot be pushed with the current GitHub App permissions (no workflows permission), so no CI runs on GitHub and the file is excluded from the manifest."
+        "workflow_file_present": true,
+        "workflow_in_release_manifest": true,
+        "actions_url": "https://github.com/Kunal650/captain650-swarm/actions",
+        "note": "The audit makes no network call and claims nothing about the latest run. Maintainer-reported: .github/workflows/ci.yml was added to GitHub via the web UI on 2026-12-27 and CI run #1 started; check live status at the Actions URL. What this finding proves offline is that the workflow file is in the tree and its hash is anchored in the release manifest."
       },
-      "evidence_command": "docs/FAQ.md (Is the dashboard live on GitHub Pages? Is CI running?)",
-      "recommendation": "Repo owner: grant workflows permission or add .github/workflows/ci.yml manually, then include it in the release manifest. Until then, tests are run locally and the count is anchored in the manifest."
+      "evidence_command": "docs/PAGES.md (CI status) and the Actions URL above",
+      "recommendation": "None if present and hashed. If the workflow file is removed or drops out of the manifest, CI claims must stop until it is restored."
     },
     {
       "id": "gap-dashboard-not-published",
-      "title": "Dashboard has no public GitHub Pages URL",
-      "status": "known-gap",
-      "severity": "low",
+      "title": "Dashboard is published on GitHub Pages",
+      "status": "pass",
+      "severity": "info",
       "observed": {
         "dashboard_file_present": true,
-        "public_url": null,
-        "note": "The audit makes no network call. Project docs (docs/FAQ.md) state GitHub Pages is not enabled, so docs/index.html is Pages-ready but unpublished."
+        "public_url": "https://kunal650.github.io/captain650-swarm/",
+        "note": "The audit makes no network call, so the live URL is maintainer-reported (GitHub Pages enabled from main /docs on 2026-12-27), not offline-verified. Offline this finding proves docs/index.html \u2014 the file Pages serves \u2014 is present in the tree."
       },
-      "evidence_command": "docs/FAQ.md (Is the dashboard live on GitHub Pages? Is CI running?)",
-      "recommendation": "Repo owner: enable GitHub Pages from docs/. Until then, regenerate and open docs/index.html locally."
+      "evidence_command": "docs/PAGES.md (Pages status) and the public URL above",
+      "recommendation": "None if present. Regenerate with `python3 -m swarm650 dashboard` after state changes so the published page stays current."
     },
     {
       "id": "gap-no-identity-signing-key",
@@ -286,16 +287,16 @@
   ],
   "summary": {
     "total": 14,
-    "pass": 10,
+    "pass": 12,
     "fail": 0,
-    "known_gaps": 4,
+    "known_gaps": 2,
     "open_by_severity": {
-      "low": 3,
-      "medium": 1,
+      "low": 2,
+      "medium": 0,
       "high": 0
     }
   },
   "verdict": "pass-with-known-gaps",
   "note": "Deterministic for a given tree and agent count (no timestamps or timings). report_sha256 is the SHA-256 of this report's canonical JSON with the hash field excluded. A sample shipped in the repo describes the tree at generation time; the release anchor appended afterwards grows the ledger by one entry.",
-  "report_sha256": "1d1525bef78d740a87774a300e02ec4ec51ba508174d309e4278e54dcdb604ad"
+  "report_sha256": "01e1f0708ec57a9d860507f6f25f269d60584432515f8b12673c7073c05bfc15"
 }

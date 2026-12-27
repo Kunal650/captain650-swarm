@@ -27,11 +27,11 @@ Excluded from the file hashes, deliberately:
   lives in the ledger release event instead),
 - the ledger file (covered separately by its head hash + entry count,
   and it grows by the release event itself),
-- ``.github/workflows/ci.yml`` (not published yet: the GitHub App lacks
-  workflows permission, so a checkout from GitHub would not have it).
-  The ``.github`` issue/PR templates are NOT excluded: they publish
-  fine, so they are hashed like any other shipped file and a GitHub
-  checkout verifies against the same manifest,
+- nothing under ``.github/``: since v1.6.0 the CI workflow
+  (``.github/workflows/ci.yml``, added to GitHub via the web UI on
+  2026-12-27) is hashed like any other shipped file, along with the
+  issue/PR templates, so a checkout from GitHub verifies against
+  the same manifest,
 - VCS/cache noise: ``.git/``, ``__pycache__/``, ``*.pyc``, ``.venv/``.
 """
 import ast
@@ -46,7 +46,7 @@ MANIFEST_FORMAT = "captain650-swarm-release-manifest/1"
 DEFAULT_MANIFEST = "transparency/release-manifest.json"
 DEFAULT_LEDGER = "transparency/ledger.jsonl"
 EXCLUDED_DIRS = {".git", "__pycache__", ".venv"}
-EXCLUDED_FILES = {".github/workflows/ci.yml"}
+EXCLUDED_FILES = set()
 
 
 def canonical_bytes(obj) -> bytes:

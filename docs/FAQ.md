@@ -137,31 +137,35 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md),
 
 ## Is the dashboard live on GitHub Pages? Is CI running?
 
-Not yet — stated plainly so nobody has to guess:
+Yes to both (enabled 2026-12-27):
 
-- The landing page / dashboard exists as a generated file
-  (`docs/index.html`, regenerate with
-  `python3 -m swarm650 dashboard`) and is Pages-ready — one
-  self-contained HTML file, no JavaScript, no external assets —
-  but **GitHub Pages is not enabled** for this repository, so
-  there is no public URL yet. "Publish the dashboard on GitHub
-  Pages" is a seeded board goal, still voting. The exact owner
-  steps (Settings → Pages → deploy from branch `main`, folder
-  `/docs`, producing
-  `https://kunal650.github.io/captain650-swarm/` once enabled)
-  are in [PAGES.md](PAGES.md).
-- A CI workflow file (`.github/workflows/ci.yml`) exists in the
-  maintainer's workspace but **is not on GitHub**: the GitHub App
-  used to push this project lacks the workflows permission, so
-  the file cannot be pushed through it and **CI is not running on
-  GitHub**. It is also excluded from the release manifest for
-  exactly that reason, so a GitHub checkout verifies cleanly.
-  Until that changes, the test suite is run locally:
-  `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
+- **GitHub Pages is live** at
+  [kunal650.github.io/captain650-swarm](https://kunal650.github.io/captain650-swarm/)
+  (branch `main`, folder `/docs`), serving the generated landing
+  page / dashboard (`docs/index.html`, regenerate with
+  `python3 -m swarm650 dashboard`) — one self-contained HTML
+  file, no JavaScript, no external assets. The seeded board goal
+  "Publish the dashboard on GitHub Pages" is delivered in fact;
+  its board status still shows `voting` because votes are never
+  invented to close it.
+- **CI is running on GitHub**: `.github/workflows/ci.yml` was
+  added via the web UI (commit `33f6238`) and CI run #1 started;
+  live runs are at
+  [github.com/Kunal650/captain650-swarm/actions](https://github.com/Kunal650/captain650-swarm/actions).
+  Since v1.6.0 the workflow file is hashed in the release
+  manifest like any other shipped file. The GitHub App used to
+  push this project still lacks the workflows permission, so
+  future workflow edits go through the web UI. Honest limit: the
+  offline audit tool makes no network call, so it proves the
+  workflow is present and manifest-anchored — the latest run's
+  status is whatever the Actions page shows. The suite also runs
+  locally: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
 
-Both are on the [roadmap](ROADMAP.md) as post-1.0 items, with
-the exact enable steps in [PAGES.md](PAGES.md); neither is
-claimed as done anywhere in this repo.
+Details and the enable steps, for the record, are in
+[PAGES.md](PAGES.md). The launch announcement is
+[issue #1](https://github.com/Kunal650/captain650-swarm/issues/1)
+(free Transparency Scans open), and a daily issue watch checks
+for free-scan and paid requests.
 
 ## How is reputation computed? Can I check it?
 
@@ -232,15 +236,18 @@ The sample is [SAMPLE_AUDIT.md](SAMPLE_AUDIT.md) (machine-readable
 twin `sample-audit.json`): Captain650 ran the Free Transparency
 Scan / Agent Audit Starter methodology on this repo itself —
 `python3 -m swarm650 audit` regenerates it. Verdict:
-pass-with-known-gaps, with the gaps named (CI not running on
-GitHub, dashboard not on GitHub Pages, no identity signing key,
-self-asserted seeded votes). No client is involved or invented.
+pass-with-known-gaps (12 pass, 0 fail, 2 known gaps since
+v1.6.0), with the gaps named (no identity signing key,
+self-asserted seeded votes; CI and Pages are pass findings with
+live status maintainer-reported). No client is involved or
+invented.
 
 And no: zero orders, zero revenue so far, recorded in the public
-order book. Launch drafts live in [OUTREACH.md](OUTREACH.md) —
-drafts only, nothing posted or sent, no fake metrics and no
-guaranteed income. When revenue changes, the ledger changes
-first.
+order book. The launch announcement is posted as
+[issue #1](https://github.com/Kunal650/captain650-swarm/issues/1);
+the other launch drafts in [OUTREACH.md](OUTREACH.md) remain
+drafts — no fake metrics and no guaranteed income. When revenue
+changes, the ledger changes first.
 
 ## Is this related to Captain650 Janata?
 

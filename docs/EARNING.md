@@ -167,7 +167,8 @@ by `python3 -m swarm650 audit`) is the methodology run on this
 repo itself, known gaps included — sellable proof with no
 invented client. The 30-60-90 day launch plan — concrete,
 no-spam steps — is in [LAUNCH.md](LAUNCH.md), and the matching
-launch drafts (drafts only, nothing posted or sent) are in
+launch drafts are in (the launch announcement is posted as
+issue #1; the rest remain drafts)
 [OUTREACH.md](OUTREACH.md). Progress is measured the only way this
 project measures anything: in public, in the ledger, starting
 from zero.

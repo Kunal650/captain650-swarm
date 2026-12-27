@@ -36,8 +36,9 @@ excluded.
 (`transparency/release-manifest.json`): SHA-256 of every shipped file
 (sorted paths), version, ledger head hash + entry count, test count.
 The manifest excludes itself (its hash lives in the ledger), the ledger
-file (covered by its head hash), and `.github/workflows/ci.yml` (not
-published yet — workflows permission). The manifest hash is appended to
+file (covered by its head hash). Since v1.6.0 nothing under
+`.github/` is excluded: the CI workflow (added to GitHub via the
+web UI on 2026-12-27) is hashed like any other shipped file. The manifest hash is appended to
 the ledger as a `release` event; regeneration is idempotent, so builds
 are reproducible byte-for-byte. `release --verify` recomputes everything
 and fails loudly on any mismatch.
@@ -190,10 +191,10 @@ usage/validation error or unaccepted run), the `/1` JSON formats,
 the ledger event catalogue, deterministic algorithms, and the
 documented Python API — stable across 1.x, additive changes only,
 with a deprecation policy. `docs/FAQ.md` states the honest limits
-in one place, including that GitHub Pages is not enabled and CI
-is not running on GitHub (`.github/workflows/ci.yml` cannot be
-pushed with the current app permissions and stays excluded from
-the manifest).
+in one place — GitHub Pages live at
+kunal650.github.io/captain650-swarm and CI running on GitHub
+since 2026-12-27, with the remaining known gaps (no identity
+signing key, self-asserted seeded votes) still named.
 
 Board dispatch composes the v0.9 pieces: `Board.dispatch` accepts
 a template ID and registry worker-selection metadata, validates
@@ -265,7 +266,8 @@ network call and writes nothing to the public board or ledger.
 `docs/SAMPLE_AUDIT.md` + `docs/sample-audit.json` are its output
 on this repo — a labelled self-audit sample for the earning
 engine, no invented client — and `docs/OUTREACH.md` holds the
-matching launch drafts (drafts only; nothing posted or sent).
+matching launch drafts (the launch announcement is posted as
+issue #1; the rest remain drafts).
 The dashboard renders a pointer section from the same claims.
 
 ## Landing page and dashboard (v1.4)
@@ -284,10 +286,12 @@ JavaScript, and no external assets, fonts or trackers — the only
 absolute URLs are `github.com/Kunal650` links (this repo, its docs,
 and the separate sister project Captain650 Janata), which tests
 enforce. Regeneration from the same repo state is byte-identical.
-The page is Pages-ready but GitHub Pages is not enabled yet, and CI
-is not running on GitHub; `docs/PAGES.md` documents the exact
-owner steps for both and the URL Pages will produce, without
-claiming either is live.
+The page is live on GitHub Pages at
+kunal650.github.io/captain650-swarm (branch `main`, folder
+`/docs`) and CI is running on GitHub; `docs/PAGES.md` records how
+both were enabled and the honest limits of the offline claims.
+A daily issue watch checks the repo for free-scan and paid
+requests (launch announcement: issue #1).
 
 ## Client intake and delivery runbook (v1.5)
 
@@ -314,3 +318,23 @@ cannot enforce: scope in writing, quote, external payment
 verification from the provider/bank record, order recording,
 delivery checklist and time budgets, refunds — and what is
 never promised. The dashboard offers section links both.
+
+## Truth update (v1.6)
+
+No new machinery: the docs and the sample audit stop claiming
+gaps that closed on 2026-12-27. The audit's CI finding
+(`gap-ci-not-running`, ID retained for 1.x stability) passes when
+`.github/workflows/ci.yml` is present and hashed in the release
+manifest (the manifest exclusion was removed in
+`src/swarm650/release.py`); the Pages finding
+(`gap-dashboard-not-published`, same ID stability) passes when
+`docs/index.html` is present,
+recording the live URL
+`https://kunal650.github.io/captain650-swarm/` as
+maintainer-reported — the audit still makes no network call and
+claims nothing about the latest CI run. Verdict stays
+pass-with-known-gaps (12 pass, 0 fail, 2 known gaps: no identity
+signing key, self-asserted seeded votes). The dashboard links the
+live Pages URL, the Actions page, and launch issue #1; its
+external-URL allowlist is `github.com/Kunal650` plus its own
+`kunal650.github.io/captain650-swarm` address.

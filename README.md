@@ -85,10 +85,10 @@ free core, paid audits/work packs, public revenue from zero),
 [docs/LAUNCH.md](docs/LAUNCH.md) (30-60-90 day launch plan),
 [docs/SAMPLE_AUDIT.md](docs/SAMPLE_AUDIT.md) (the audit
 methodology run on this repo itself, known gaps included),
-[docs/OUTREACH.md](docs/OUTREACH.md) (honest launch drafts;
-nothing posted or sent),
-[docs/PAGES.md](docs/PAGES.md) (exact GitHub Pages + CI enable
-steps; neither is live yet),
+[docs/OUTREACH.md](docs/OUTREACH.md) (honest launch drafts; the
+launch announcement is posted as issue #1, the rest remain drafts),
+[docs/PAGES.md](docs/PAGES.md) (GitHub Pages live at
+kunal650.github.io/captain650-swarm and CI status),
 [docs/RUNBOOK.md](docs/RUNBOOK.md) (client intake + delivery
 runbook: inquiry to refund, exact commands),
 [TRANSPARENCY.md](TRANSPARENCY.md) and
@@ -96,11 +96,11 @@ runbook: inquiry to refund, exact commands),
 
 ## Status
 
-v1.5.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
+v1.6.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
 landing page + dashboard (`docs/index.html`, regenerate with
-`python3 -m swarm650 dashboard`; GitHub Pages is not enabled yet, so
-there is no public URL — exact enable steps in
-[docs/PAGES.md](docs/PAGES.md)),
+`python3 -m swarm650 dashboard`; live on GitHub Pages at
+[kunal650.github.io/captain650-swarm](https://kunal650.github.io/captain650-swarm/),
+see [docs/PAGES.md](docs/PAGES.md)),
 model-backed worker adapters with hard budget caps (including a
 local-model example), signed releases with reproducible builds, a
 community task board with public goals and public votes
@@ -130,11 +130,14 @@ sales, and a sample self-audit
 + `docs/sample-audit.json`) that runs the audit methodology on
 this repo itself — verdict pass-with-known-gaps, no invented
 client — plus an outreach kit of honest launch drafts
-([docs/OUTREACH.md](docs/OUTREACH.md); drafts only, nothing
-posted or sent), and a landing-page polish of `docs/index.html`
+([docs/OUTREACH.md](docs/OUTREACH.md); the launch announcement is
+posted as [issue #1](https://github.com/Kunal650/captain650-swarm/issues/1),
+free Transparency Scans open, the other drafts remain drafts),
+and a landing-page polish of `docs/index.html`
 (honest hero, offers/pricing, sample-audit verdict, revenue at
 zero, board goals, ledger status; accessible, no JavaScript, no
-external assets — only github.com/Kunal650 links), and a client
+external assets — only github.com/Kunal650 links plus the page's
+own kunal650.github.io address), and a client
 intake kit + delivery runbook (`python3 -m swarm650 intake
 template|validate`, [docs/RUNBOOK.md](docs/RUNBOOK.md)): an audit /
 work-pack issue template that asks only non-sensitive scoping
@@ -144,10 +147,13 @@ produces a deterministic scoping summary with a suggested offer
 and quote inputs (records nothing, no network call), and the
 full inquiry → free scan → quote → payment verification →
 delivery → revenue → refund procedure with exact commands, time
-budgets, and what is never promised. CI is not
-running on GitHub yet (the workflow file cannot be pushed with
-the current app permissions — see [docs/FAQ.md](docs/FAQ.md)).
-See [CHANGELOG.md](CHANGELOG.md).
+budgets, and what is never promised. CI is running on GitHub
+(`.github/workflows/ci.yml` added via the web UI on 2026-12-27,
+run #1 started; live runs at
+[github.com/Kunal650/captain650-swarm/actions](https://github.com/Kunal650/captain650-swarm/actions))
+and the dashboard is live on GitHub Pages; a daily issue watch
+checks for free-scan and paid requests. See
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Workers and budget caps (v0.3)
 
@@ -376,9 +382,10 @@ default, exit code, and JSON format is documented in
 [docs/API.md](docs/API.md) with a 1.x stability promise (additive
 changes only; breaking changes require 2.0.0 and migration notes)
 and a deprecation policy. [docs/FAQ.md](docs/FAQ.md) answers the
-obvious questions honestly — no, these are not 10,000 LLMs; no,
-the dashboard is not on GitHub Pages yet; no, CI is not running on
-GitHub yet — and [docs/END_TO_END.md](docs/END_TO_END.md) walks
+obvious questions honestly — no, these are not 10,000 LLMs (the
+dashboard has since gone live on GitHub Pages and CI is running;
+see [docs/PAGES.md](docs/PAGES.md)) — and
+[docs/END_TO_END.md](docs/END_TO_END.md) walks
 through `examples/end_to_end.py`: propose → vote → close →
 dispatch → reputation → export in a throwaway directory, with
 exact expected output.
@@ -478,10 +485,12 @@ adversarial simulation, registry/template validation, offer and
 quote recomputation with public revenue, reputation replay, and
 deterministic public exports — each finding with severity, the
 evidence command, observed values, and a recommendation. The
-verdict is **pass-with-known-gaps**: CI is not running on GitHub
-yet, the dashboard has no GitHub Pages URL yet, the release
-anchor is tamper evidence rather than an identity signature, and
-the seeded board votes are self-asserted. No client is involved
+verdict is **pass-with-known-gaps** (12 pass, 0 fail, 2 known
+gaps since v1.6.0): CI is running on GitHub and the dashboard is
+live on GitHub Pages — both pass findings, with live status
+maintainer-reported because the audit makes no network call —
+while the release anchor is still tamper evidence rather than an
+identity signature, and the seeded board votes are self-asserted. No client is involved
 or invented, revenue remains zero in the public order book, and
 the report carries a SHA-256 over its canonical JSON that anyone
 can recompute. The audit makes no network call and never writes
@@ -495,9 +504,10 @@ GitHub/X/LinkedIn/Indie Hackers/Product Hunt drafts,
 permission-based DM/email templates (value-first, one follow-up
 maximum, never spam), a pricing one-pager, and objection answers
 — no fake metrics, no guaranteed income, revenue stated as zero
-so far. Drafts only: nothing has been posted or sent, and
-posting under Kunal's identity remains Kunal's decision
-([docs/LAUNCH.md](docs/LAUNCH.md)).
+so far. The launch announcement is posted as
+[issue #1](https://github.com/Kunal650/captain650-swarm/issues/1);
+the remaining drafts stay drafts until posted under Kunal's
+identity ([docs/LAUNCH.md](docs/LAUNCH.md)).
 
 ## Landing page and dashboard (v1.4)
 
@@ -521,15 +531,16 @@ repo does not back up. It is semantic, accessible HTML (skip link,
 labelled sections, table captions, visible focus, light/dark
 contrast) with **no JavaScript and no external assets, fonts or
 trackers** — the only absolute URLs are `github.com/Kunal650`
-links, enforced by tests (`tests/test_dashboard.py`).
+links plus the page's own `kunal650.github.io/captain650-swarm`
+address, enforced by tests (`tests/test_dashboard.py`).
 
-The page is ready for GitHub Pages, but **Pages is not enabled
-yet**, so there is no public URL, and **CI is not running on
-GitHub** (the workflow file cannot be pushed with the current app
-permissions). [docs/PAGES.md](docs/PAGES.md) gives the exact
-one-time owner steps for both — Pages from branch `main`, folder
-`/docs`, producing `https://kunal650.github.io/captain650-swarm/`
-once enabled — without claiming either is live.
+The page is **live on GitHub Pages** at
+[kunal650.github.io/captain650-swarm](https://kunal650.github.io/captain650-swarm/)
+(branch `main`, folder `/docs`, enabled 2026-12-27), and **CI is
+running on GitHub** (workflow added via the web UI the same day;
+[Actions](https://github.com/Kunal650/captain650-swarm/actions)).
+[docs/PAGES.md](docs/PAGES.md) records how both were enabled and
+the honest limits of the offline claims.
 
 ## Client intake and delivery runbook (v1.5)
 

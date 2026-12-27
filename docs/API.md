@@ -1,4 +1,4 @@
-# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0/v1.5.0 additions marked)
+# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0/v1.5.0 additions marked; v1.6.0 truth update, no API change)
 
 This document is the contract. It lists every CLI command, its flags
 and defaults, what it writes, the JSON formats it reads and writes,
@@ -146,11 +146,13 @@ cannot see (see [SIMULATION.md](SIMULATION.md)).
 ### `dashboard [--agents 10000] [--ledger PATH] [--out docs/index.html] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH] [--sample-audit PATH]`
 
 Regenerates the self-contained HTML landing page + dashboard
-(`docs/index.html`, Pages-ready; GitHub Pages is not enabled yet —
-see [PAGES.md](PAGES.md)). Output `{"dashboard": "<out path>"}`.
+(`docs/index.html`, live on GitHub Pages at
+`https://kunal650.github.io/captain650-swarm/` — see
+[PAGES.md](PAGES.md)). Output `{"dashboard": "<out path>"}`.
 The page is deterministic from repo state (no timestamps), needs
 no JavaScript, and loads no external assets: the only absolute
-URLs are `github.com/Kunal650` links. Offers/pricing, public
+URLs are `github.com/Kunal650` links plus the page's own
+`kunal650.github.io/captain650-swarm` address. Offers/pricing, public
 revenue, the sample-audit verdict with its known gaps, board
 goals and ledger status are rendered from the same public files
 the CLI reads. A missing/invalid registry, template, offers,
@@ -352,9 +354,13 @@ revenue, reputation replay, deterministic public export
 (throwaway state). Paths are relative to `--root` unless
 absolute. Read-only against the tree: no network call, never
 writes to the public board or ledger. Findings are `pass`,
-`fail`, or `known-gap` (CI not running on GitHub, dashboard not
-on GitHub Pages, no identity signing key, self-asserted seeded
-votes — stated, never hidden inside a pass). Deterministic for
+`fail`, or `known-gap` (the remaining known gaps are no identity
+signing key and self-asserted seeded votes — stated, never
+hidden inside a pass; since v1.6.0 the `gap-ci-not-running` and
+`gap-dashboard-not-published` findings pass when the workflow file is
+present and manifest-hashed / the dashboard file is present,
+with live CI/Pages status maintainer-reported because the audit
+makes no network call). Deterministic for
 a given tree and agent count (no timestamps/timings).
 `--markdown` prints the Markdown rendering
 (`docs/SAMPLE_AUDIT.md` is that rendering for the shipped
@@ -589,6 +595,9 @@ added): `roster-determinism`, `ledger-chain`,
 `offers-quotes-revenue`, `reputation-replay`, `public-export`,
 `gap-ci-not-running`, `gap-dashboard-not-published`,
 `gap-no-identity-signing-key`, `gap-self-asserted-votes`.
+(The two `gap-` IDs above are retained for 1.x stability even
+though both findings are `pass` since v1.6.0 — CI running,
+Pages live; only the last two remain known gaps.)
 Summary: `{"total", "pass", "fail", "known_gaps",
 "open_by_severity"}`; verdict is `pass`,
 `pass-with-known-gaps`, or `fail`. `report_sha256` is the

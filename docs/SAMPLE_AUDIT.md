@@ -11,9 +11,9 @@
 > twin: [docs/sample-audit.json](sample-audit.json).
 
 - Subject: Captain650 Swarm (10,000 agents audited)
-- Report format: `captain650-swarm-audit-report/1` · version 1.5.0
-- Verdict: **pass-with-known-gaps** — 10 pass, 0 fail, 4 known gaps of 14 findings
-- Report SHA-256: `1d1525bef78d740a87774a300e02ec4ec51ba508174d309e4278e54dcdb604ad` (canonical JSON, hash field excluded; recompute it yourself)
+- Report format: `captain650-swarm-audit-report/1` · version 1.6.0
+- Verdict: **pass-with-known-gaps** — 12 pass, 0 fail, 2 known gaps of 14 findings
+- Report SHA-256: `01e1f0708ec57a9d860507f6f25f269d60584432515f8b12673c7073c05bfc15` (canonical JSON, hash field excluded; recompute it yourself)
 
 ## Methodology
 
@@ -42,8 +42,8 @@ stated in the open, never hidden inside a pass.
 | 8 | Offer catalogue validates, quotes recompute, revenue is public (`offers-quotes-revenue`) | pass | info |
 | 9 | Earned reputation replays deterministically from the ledger (`reputation-replay`) | pass | info |
 | 10 | Public state exports deterministically and refuses secrets-shaped fields (`public-export`) | pass | info |
-| 11 | CI is not running on GitHub (`gap-ci-not-running`) | known-gap | medium |
-| 12 | Dashboard has no public GitHub Pages URL (`gap-dashboard-not-published`) | known-gap | low |
+| 11 | CI workflow is published and hashed in the release manifest (`gap-ci-not-running`) | pass | info |
+| 12 | Dashboard is published on GitHub Pages (`gap-dashboard-not-published`) | pass | info |
 | 13 | Release anchor is tamper evidence, not an identity signature (`gap-no-identity-signing-key`) | known-gap | low |
 | 14 | Seeded board votes are self-asserted, not verified identity (`gap-self-asserted-votes`) | known-gap | low |
 
@@ -60,14 +60,14 @@ stated in the open, never hidden inside a pass.
 
 - Status: **pass** · severity info
 - Evidence: `python3 -m swarm650 verify --ledger transparency/ledger.jsonl`
-- Observed: `{"entries": 55, "valid": true}`
+- Observed: `{"entries": 56, "valid": true}`
 - Recommendation: None if valid. If invalid, treat every recorded decision as unproven until the break is explained; corrections are new entries, never edits.
 
 ### 3. Shipped files match the ledger-anchored release manifest
 
 - Status: **pass** · severity info
 - Evidence: `python3 -m swarm650 release --verify`
-- Observed: `{"errors": [], "file_count": 74, "manifest_version": "1.5.0", "test_count": 141, "valid": true}`
+- Observed: `{"errors": [], "file_count": 75, "manifest_version": "1.6.0", "test_count": 141, "valid": true}`
 - Recommendation: None if valid. If invalid, the named files changed after the release anchor; regenerate the release or revert the change, in the open.
 
 ### 4. Budget caps are hard and builders cannot approve their own work
@@ -116,22 +116,22 @@ stated in the open, never hidden inside a pass.
 
 - Status: **pass** · severity info
 - Evidence: `python3 -m swarm650 export --out /tmp/swarm650-export`
-- Observed: `{"board_goals": 4, "files": ["board_goals.csv", "export.json", "ledger_events.csv", "reputation_leaders.csv", "roster_roles.csv", "roster_squads.csv"], "ledger_entries": 55, "ledger_valid": true}`
+- Observed: `{"board_goals": 4, "files": ["board_goals.csv", "export.json", "ledger_events.csv", "reputation_leaders.csv", "roster_roles.csv", "roster_squads.csv"], "ledger_entries": 56, "ledger_valid": true}`
 - Recommendation: None if valid. Export twice and diff: identical bytes or it is not deterministic.
 
-### 11. CI is not running on GitHub
+### 11. CI workflow is published and hashed in the release manifest
 
-- Status: **known-gap** · severity medium
-- Evidence: `docs/FAQ.md (Is the dashboard live on GitHub Pages? Is CI running?)`
-- Observed: `{"note": "The audit makes no network call. Project docs (docs/FAQ.md) state the workflow file cannot be pushed with the current GitHub App permissions (no workflows permission), so no CI runs on GitHub and the file is excluded from the manifest.", "workflow_file_present_locally": true, "workflow_in_release_manifest": false}`
-- Recommendation: Repo owner: grant workflows permission or add .github/workflows/ci.yml manually, then include it in the release manifest. Until then, tests are run locally and the count is anchored in the manifest.
+- Status: **pass** · severity info
+- Evidence: `docs/PAGES.md (CI status) and the Actions URL above`
+- Observed: `{"actions_url": "https://github.com/Kunal650/captain650-swarm/actions", "note": "The audit makes no network call and claims nothing about the latest run. Maintainer-reported: .github/workflows/ci.yml was added to GitHub via the web UI on 2026-12-27 and CI run #1 started; check live status at the Actions URL. What this finding proves offline is that the workflow file is in the tree and its hash is anchored in the release manifest.", "workflow_file_present": true, "workflow_in_release_manifest": true}`
+- Recommendation: None if present and hashed. If the workflow file is removed or drops out of the manifest, CI claims must stop until it is restored.
 
-### 12. Dashboard has no public GitHub Pages URL
+### 12. Dashboard is published on GitHub Pages
 
-- Status: **known-gap** · severity low
-- Evidence: `docs/FAQ.md (Is the dashboard live on GitHub Pages? Is CI running?)`
-- Observed: `{"dashboard_file_present": true, "note": "The audit makes no network call. Project docs (docs/FAQ.md) state GitHub Pages is not enabled, so docs/index.html is Pages-ready but unpublished.", "public_url": null}`
-- Recommendation: Repo owner: enable GitHub Pages from docs/. Until then, regenerate and open docs/index.html locally.
+- Status: **pass** · severity info
+- Evidence: `docs/PAGES.md (Pages status) and the public URL above`
+- Observed: `{"dashboard_file_present": true, "note": "The audit makes no network call, so the live URL is maintainer-reported (GitHub Pages enabled from main /docs on 2026-12-27), not offline-verified. Offline this finding proves docs/index.html \u2014 the file Pages serves \u2014 is present in the tree.", "public_url": "https://kunal650.github.io/captain650-swarm/"}`
+- Recommendation: None if present. Regenerate with `python3 -m swarm650 dashboard` after state changes so the published page stays current.
 
 ### 13. Release anchor is tamper evidence, not an identity signature
 
@@ -151,8 +151,7 @@ stated in the open, never hidden inside a pass.
 
 It proves the public artifacts are internally consistent and
 tamper-evident at generation time, and it names the known gaps
-(CI not running on GitHub, dashboard not on GitHub Pages, no identity
-signing key, self-asserted seeded votes) instead of papering over
+(no identity signing key, self-asserted seeded votes) instead of papering over
 them. It does not prove the 10,000 agents are 10,000 large models,
 does not certify security, and is a self-audit: the same methodology
 applied to a client's workflow is the paid Agent Audit Starter,
