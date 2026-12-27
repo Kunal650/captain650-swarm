@@ -7,6 +7,8 @@ from .release import verify_release, write_release
 from .board import Board, CHOICES, STATUSES
 from .reputation import reputation_report
 from .workers import LocalModelWorker
+from .benchmark import run_benchmark
+from .export import write_export
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="swarm650")
@@ -74,6 +76,24 @@ def main(argv=None):
     rp.add_argument("--top", type=int, default=10)
     rp.add_argument("--agent", default=None)
     rp.add_argument("--ledger", default="transparency/ledger.jsonl")
+    bm = sub.add_parser("benchmark", help="scale proof: roster, ledger, "
+                        "dispatch and reputation timings as JSON (v0.8)")
+    bm.add_argument("--agents", type=int, default=10000)
+    bm.add_argument("--tasks", type=int, default=1000)
+    bm.add_argument("--ledger-entries", type=int, default=1000,
+                    help="synthetic ledger size for verification "
+                         "throughput")
+    bm.add_argument("--ledger", default="transparency/ledger.jsonl")
+    ex = sub.add_parser("export", help="public data export: JSON + CSV "
+                        "of roster, board and ledger summary (v0.8)")
+    ex.add_argument("--out", default="exports",
+                    help="output directory (prefer outside the repo; "
+                         "generated exports are not shipped files)")
+    ex.add_argument("--agents", type=int, default=10000)
+    ex.add_argument("--top", type=int, default=10,
+                    help="reputation leaders to include")
+    ex.add_argument("--ledger", default="transparency/ledger.jsonl")
+    ex.add_argument("--board", default="board/tasks.json")
     args = p.parse_args(argv)
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
@@ -146,4 +166,22 @@ def main(argv=None):
         print(json.dumps(reputation_report(
             args.ledger, agents=args.agents, top=args.top,
             agent_id=args.agent), indent=2))
+    elif args.cmd == "benchmark":
+        try:
+            out = run_benchmark(agents=args.agents, tasks=args.tasks,
+                                ledger_entries=args.ledger_entries,
+                                ledger_path=args.ledger)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2))
+    elif args.cmd == "export":
+        try:
+            out = write_export(args.out, agents=args.agents,
+                               ledger_path=args.ledger,
+                               board_path=args.board, top=args.top)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2))
     return 0

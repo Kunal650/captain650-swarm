@@ -2,9 +2,10 @@
 
 You don't have to trust Captain650. With a fresh clone and Python 3.11+
 (no dependencies to install), you can verify the roster, the ledger,
-the release, the budget caps, the board votes, and agent reputation
+the release, the budget caps, the board votes, agent reputation,
+benchmarks, and public data exports
 yourself in about five minutes. Every expected output below was
-produced by running these exact commands against v0.7.0.
+produced by running these exact commands against v0.8.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -51,11 +52,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v0.7.0 (the count grows with later versions; `valid` is
+Expected at v0.8.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 47}
+{"valid": true, "entries": 48}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -77,7 +78,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 40 shipped files, checks them
+This recomputes the SHA-256 of all 44 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -129,7 +130,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v0.7.0: four seeded goals, each `status: "voting"` with
+Expected at v0.8.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -193,13 +194,47 @@ from those outcomes only; everyone else keeps the seeded score. No
 hidden database — delete the ledger and the track records are gone,
 which is exactly why the ledger is public and hash-chained.
 
-## 7. The test suite (~30 seconds)
+## 7. Benchmarks and public data exports (~30 seconds)
+
+```bash
+python3 -m swarm650 benchmark
+```
+
+Expected: four benchmarks (`roster_generation`,
+`ledger_verification`, `worker_dispatch`, `reputation_replay`).
+The deterministic fields must match exactly — roster hash
+`f5056ed9…` (section 1), synthetic ledger 1,000 entries `valid`,
+dispatch `completed_tasks: 1000` of 1000 with
+`spent_credits: 9915` of a 15,000 cap and 2,002 throwaway-ledger
+entries, reputation replay over those 2,002 entries finding 1,000
+agents with track records. The `seconds` and per-second fields
+are your machine's wall clock and will differ; that is the honest
+part. Methodology and a dated example run:
+[docs/PERFORMANCE.md](PERFORMANCE.md). Benchmarking never writes
+to the public ledger — re-run section 2 and the count is unchanged.
+
+```bash
+rm -rf /tmp/swarm650-export
+python3 -m swarm650 export --out /tmp/swarm650-export
+ls /tmp/swarm650-export
+```
+
+Expected summary: `"agents": 10000`, `"squads": 100`,
+`"board_goals": 4`, `"ledger_entries": 48`,
+`"ledger_valid": true`, and six files (`export.json`,
+`board_goals.csv`, `ledger_events.csv`,
+`reputation_leaders.csv`, `roster_roles.csv`,
+`roster_squads.csv`). Export twice and diff: identical bytes.
+The export scans itself for secrets-shaped field names and
+refuses to write if one appears.
+
+## 8. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 51 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 60 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove
@@ -207,7 +242,8 @@ in the suite touches the network, a model, or an API key.
 It proves the public artifacts are internally consistent and
 tamper-evident: deterministic roster, intact hash chain, files
 matching the anchored manifest, budget caps enforced in code, board
-tallies matching ledger events, reputation replayable from history.
+tallies matching ledger events, reputation replayable from history,
+and coordination throughput measured on your own machine.
 
 It does not prove the 10,000 agents are 10,000 large models (they are
 lightweight registered agents; real model workers are batched and

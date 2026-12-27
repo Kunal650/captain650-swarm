@@ -31,6 +31,8 @@ PYTHONPATH=src python3 -m swarm650 demo --agents 10000 --goal "Design a public A
 PYTHONPATH=src python3 -m swarm650 work --goal "Design a public AI research lab" --budget 100
 PYTHONPATH=src python3 -m swarm650 board list
 PYTHONPATH=src python3 -m swarm650 reputation
+PYTHONPATH=src python3 -m swarm650 benchmark
+PYTHONPATH=src python3 -m swarm650 export --out /tmp/swarm650-export
 PYTHONPATH=src python3 -m swarm650 board propose --title "Your goal" --proposer your-name
 PYTHONPATH=src python3 -m swarm650 board vote --id G-xxxxxxxxxx --voter your-name --choice approve
 PYTHONPATH=src python3 -m swarm650 verify --ledger transparency/ledger.jsonl
@@ -58,22 +60,24 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/AUDIT.md](docs/AUDIT.md) (verify everything yourself in five
-minutes), [TRANSPARENCY.md](TRANSPARENCY.md) and
+minutes), [docs/PERFORMANCE.md](docs/PERFORMANCE.md) (scale proof),
+[TRANSPARENCY.md](TRANSPARENCY.md) and
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-v0.7 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+v0.8 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
 dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`),
 model-backed worker adapters with hard budget caps (including a
 local-model example), signed releases with reproducible builds, a
 community task board with public goals and public votes
 (`board/tasks.json`) — self-asserted and GitHub-verified, tallied
 separately — earned agent reputation replayed from the ledger, a
-five-minute public audit guide ([docs/AUDIT.md](docs/AUDIT.md)), and
+five-minute public audit guide ([docs/AUDIT.md](docs/AUDIT.md)),
 community governance ([GOVERNANCE.md](GOVERNANCE.md),
-[SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)).
-See [CHANGELOG.md](CHANGELOG.md).
+[SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)),
+benchmarks at advertised scale, and deterministic public data exports
+(JSON + CSV). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Workers and budget caps (v0.3)
 
@@ -211,3 +215,30 @@ most 5 open goals per proposer. [GOVERNANCE.md](GOVERNANCE.md) states
 who decides what (Captain650 is boss; the board is a public signal,
 never invisible action), [SECURITY.md](SECURITY.md) covers private
 vulnerability reporting, and issue/PR templates live under `.github/`.
+
+## Benchmarks and public data exports (v0.8)
+
+Scale proof, not adjectives:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 benchmark
+PYTHONPATH=src python3 -m swarm650 export --out /tmp/swarm650-export
+```
+
+`benchmark` measures, as machine-readable JSON: roster generation
+for all 10,000 agents, ledger verification throughput (public
+ledger plus a synthetic 1,000-entry chain), 1,000 mock tasks
+dispatched under a hard budget cap with every packet hashed into a
+throwaway ledger, and reputation replay applied to the full
+roster. The work is deterministic — counts, roster hash, and
+credits spent match on every machine; the seconds are your wall
+clock and will vary. Methodology and one dated example run:
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+`export` writes the public state — roster summary (squads, roles,
+reputation leaders), board state with verified/self-asserted
+tallies, ledger summary with head hash and per-event counts — as
+`export.json` plus five CSV tables. Ordering is deterministic
+(same state, identical bytes), and the export scans itself for
+secrets-shaped field names and refuses to write if one appears.
+Export outside the repo: generated exports are not shipped files.

@@ -1,5 +1,5 @@
 """Generate the public Captain650 Swarm dashboard (v0.2; board v0.5,
-reputation v0.6).
+reputation v0.6; benchmark/export pointers v0.8).
 
 Zero dependencies: reads the deterministic roster and the hash-chained
 transparency ledger, verifies the chain, and emits one self-contained
@@ -132,6 +132,17 @@ only — replayable by anyone from the public ledger
 (<span class="mono">python3 -m swarm650 reputation</span>). Formula and
 full table: <span class="mono">src/swarm650/reputation.py</span>.</p>
 <table><tr><th>Agent</th><th>Seeded</th><th>Earned</th><th>Outcomes</th></tr>{reputation_rows}</table></section>
+<section><h2>Benchmarks and public data exports</h2>
+<p>Scale proof, not adjectives: <span class="mono">python3 -m swarm650
+benchmark</span> measures roster generation for all 10,000 agents,
+ledger verification throughput, 1,000 mock tasks dispatched under a
+hard budget cap, and reputation replay — deterministic work, honest
+wall-clock timings, JSON output (methodology and an example run:
+<span class="mono">docs/PERFORMANCE.md</span>). And
+<span class="mono">python3 -m swarm650 export --out /tmp/swarm650-export</span>
+writes this public state — roster summary, board with tallies, ledger
+summary — as deterministic JSON + CSV anyone can diff, scanned for
+secrets-shaped fields before writing.</p></section>
 <section><h2>Transparency ledger</h2>
 <table><tr><th>#</th><th>Event</th><th>Hash</th></tr>{ledger_rows}</table>
 <p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>

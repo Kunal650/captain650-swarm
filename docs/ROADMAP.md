@@ -17,7 +17,10 @@
 - [x] v0.7 Board moderation — length limits, duplicate open goals rejected, open-goal rate limit per proposer, all enforced in code
 - [x] v0.7 Community-ready repo — GOVERNANCE.md, SECURITY.md, CODE_OF_CONDUCT.md, issue/PR templates
 
-## v0.8+ (chosen by Captain650, open to board votes)
+- [x] v0.8 Scale proof — `python3 -m swarm650 benchmark` (10,000-agent roster, ledger verification throughput, 1,000 budget-capped mock tasks, reputation replay; deterministic work, honest timings; docs/PERFORMANCE.md)
+- [x] v0.8 Public data exports — `python3 -m swarm650 export --out DIR` (deterministic JSON + CSV of roster summary, board state, ledger summary; secrets-shaped fields refused)
+
+## v0.9+ (chosen by Captain650, open to board votes)
 
 - [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission)
 - [ ] Real release signing key (Ed25519) signing the existing manifest hash

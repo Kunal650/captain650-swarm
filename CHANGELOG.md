@@ -4,6 +4,33 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v0.8.0 — Scale proof and public data exports
+
+- Benchmark command (`python3 -m swarm650 benchmark`,
+  `src/swarm650/benchmark.py`): machine-readable JSON measuring
+  roster generation for all 10,000 agents, ledger verification
+  throughput (public ledger plus a synthetic 1,000-entry chain),
+  1,000 deterministic mock tasks dispatched under a hard budget
+  cap with every packet hashed into a throwaway ledger, and
+  reputation replay applied to the full roster. The work is
+  deterministic (counts, roster hash, credits spent identical
+  everywhere); timings are honest wall clock and vary by machine.
+  Benchmarks never write to the public ledger, and tests assert
+  counts/structure, never timing thresholds.
+- Performance doc (`docs/PERFORMANCE.md`): methodology, what is
+  and is not measured (coordination cost, not model inference),
+  and one dated example run from the machine that built v0.8.0.
+- Public data exports (`python3 -m swarm650 export --out DIR`,
+  `src/swarm650/export.py`): deterministic `export.json` plus five
+  CSV tables (roster squads/roles, reputation leaders, board
+  goals with verified/self-asserted tallies, ledger event
+  counts). Same state, identical bytes. The export is built from
+  public sources only and scans itself for secrets-shaped field
+  names, refusing to write if one appears. Generated exports are
+  not shipped files; export outside the repo.
+- Dashboard gained a benchmarks/exports section pointing at the
+  two commands.
+
 ## v0.7.0 — Verified votes, board moderation, governance
 
 - GitHub-verified votes (`board import-vote --record pr.json`): a

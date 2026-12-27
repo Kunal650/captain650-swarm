@@ -35,3 +35,11 @@
     `src/swarm650/board.py` and recorded in the board file's rules.
     Governance, security reporting and conduct rules are public
     (GOVERNANCE.md, SECURITY.md, CODE_OF_CONDUCT.md).
+13. Scale claims ship with their measuring instrument:
+    `python3 -m swarm650 benchmark` reproduces the roster, ledger,
+    dispatch and reputation numbers on your machine (deterministic
+    work, honest wall-clock timings; docs/PERFORMANCE.md). Public
+    data exports (`python3 -m swarm650 export`) are deterministic
+    JSON + CSV of roster, board and ledger state, scanned for
+    secrets-shaped field names before writing — the export refuses
+    rather than leak.

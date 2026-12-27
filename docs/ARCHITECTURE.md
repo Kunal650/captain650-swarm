@@ -120,3 +120,25 @@ on every save. GOVERNANCE.md, SECURITY.md and CODE_OF_CONDUCT.md
 document the human side; `.github/` templates are ordinary shipped
 files in the release manifest — only `.github/workflows/ci.yml`
 remains excluded, because it is not published yet.
+
+## Benchmarks and public data exports (v0.8)
+`src/swarm650/benchmark.py` measures the four hot paths at
+advertised scale — 10,000-agent roster generation, ledger
+verification (public ledger + a synthetic 1,000-entry chain in a
+temp directory), 1,000 mock tasks dispatched under a hard budget
+cap with task/result packets hashed into a throwaway ledger, and
+reputation replay applied to the full roster — and prints JSON.
+Work is deterministic (counts, roster hash, credits spent);
+timings are wall clock and machine-dependent, so tests assert
+structure and counts, never timing thresholds. Benchmarks never
+write to the public ledger. `docs/PERFORMANCE.md` documents the
+methodology and one dated example run.
+
+`src/swarm650/export.py` builds the public state (roster summary
+with squads/roles/reputation leaders, board goals with tallies,
+ledger summary) field-by-field from public sources, scans it
+recursively for secrets-shaped field names and refuses to write
+if one appears, then writes deterministic `export.json` plus CSV
+tables (sorted keys/rows, fixed columns). Exporting is read-only
+and byte-identical for identical state; generated exports are not
+shipped files, so they belong outside the repo tree.
