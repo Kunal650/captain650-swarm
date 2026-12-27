@@ -4,6 +4,25 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v0.5.0 — Community task board
+
+- Public task board in `board/tasks.json`: anyone can propose a goal
+  (`board propose`, deterministic goal IDs) and vote (`board vote`);
+  outsiders do it by pull request with the changed board + ledger.
+- Lifecycle `proposed → voting → accepted/rejected → in_progress →
+  done`; quorum 3, accepted iff approvals strictly exceed rejections
+  at close (tie rejects). One vote per voter ID per goal, enforced
+  in code. Every proposal, vote, transition and dispatch result is
+  appended to the transparency ledger.
+- Captain650 remains boss: only Captain650 closes voting and
+  dispatches accepted goals through the budget-capped worker run;
+  the result is linked back onto the board entry.
+- Honest scope: voter IDs are self-asserted strings, not verified
+  identity — tallies are a public signal. Upgrade path (GitHub
+  usernames via PR, signed votes later) is a seeded board goal.
+- Board seeded with four real starter goals for the swarm itself;
+  dashboard (`docs/index.html`) now shows the board with tallies.
+
 ## v0.4.0 — Signed releases and reproducible builds
 
 - Release manifest (`transparency/release-manifest.json`): canonical JSON

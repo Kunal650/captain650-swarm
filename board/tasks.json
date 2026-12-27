@@ -1,0 +1,123 @@
+{
+  "format": "captain650-swarm-board/1",
+  "goals": [
+    {
+      "description": "Serve docs/index.html publicly so anyone can see the roster, board and ledger without cloning.",
+      "id": "G-51fac1605f",
+      "proposer": "Captain650",
+      "result": null,
+      "status": "voting",
+      "title": "Publish the dashboard on GitHub Pages",
+      "transitions": [
+        {
+          "by": "Captain650",
+          "from": null,
+          "reason": "proposed",
+          "to": "proposed"
+        },
+        {
+          "by": "Captain650",
+          "from": "proposed",
+          "reason": "first vote cast",
+          "to": "voting"
+        }
+      ],
+      "votes": [
+        {
+          "choice": "approve",
+          "voter": "Captain650"
+        }
+      ]
+    },
+    {
+      "description": "Upgrade board voting from self-asserted IDs: a vote counts when it arrives in a PR from that GitHub account.",
+      "id": "G-5f8fb2b8b7",
+      "proposer": "Captain650",
+      "result": null,
+      "status": "voting",
+      "title": "Bind voter IDs to verified GitHub usernames",
+      "transitions": [
+        {
+          "by": "Captain650",
+          "from": null,
+          "reason": "proposed",
+          "to": "proposed"
+        },
+        {
+          "by": "Captain650",
+          "from": "proposed",
+          "reason": "first vote cast",
+          "to": "voting"
+        }
+      ],
+      "votes": [
+        {
+          "choice": "approve",
+          "voter": "Captain650"
+        }
+      ]
+    },
+    {
+      "description": "A second adapter example (local model, no keys in the repo) next to the deterministic mock worker.",
+      "id": "G-a6ffd34bc0",
+      "proposer": "Captain650",
+      "result": null,
+      "status": "voting",
+      "title": "Add a local-model worker adapter example",
+      "transitions": [
+        {
+          "by": "Captain650",
+          "from": null,
+          "reason": "proposed",
+          "to": "proposed"
+        },
+        {
+          "by": "Captain650",
+          "from": "proposed",
+          "reason": "first vote cast",
+          "to": "voting"
+        }
+      ],
+      "votes": [
+        {
+          "choice": "approve",
+          "voter": "Captain650"
+        }
+      ]
+    },
+    {
+      "description": "Step-by-step: verify the ledger chain, the release manifest, and a board tally from a fresh clone.",
+      "id": "G-731cad9303",
+      "proposer": "Captain650",
+      "result": null,
+      "status": "voting",
+      "title": "Write a five-minute public audit guide",
+      "transitions": [
+        {
+          "by": "Captain650",
+          "from": null,
+          "reason": "proposed",
+          "to": "proposed"
+        },
+        {
+          "by": "Captain650",
+          "from": "proposed",
+          "reason": "first vote cast",
+          "to": "voting"
+        }
+      ],
+      "votes": [
+        {
+          "choice": "approve",
+          "voter": "Captain650"
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "boss": "Captain650 closes voting and dispatches accepted goals",
+    "quorum": 3,
+    "threshold": "accepted iff approve > reject at close; a tie is a rejection",
+    "voter_identity": "self-asserted strings in v0.5, not verified identity; one vote per voter ID per goal is enforced in code"
+  }
+}

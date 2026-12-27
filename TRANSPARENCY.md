@@ -14,3 +14,8 @@
    SHA-256 is recorded in a `release` event, and anyone may run
    `python3 -m swarm650 release --verify` to check that the shipped
    files still match it exactly.
+9. The community board is public data (`board/tasks.json`): every
+   proposal, vote, status change and dispatch result is also a ledger
+   event. Voter IDs are self-asserted in v0.5 — the ledger proves a
+   vote was recorded, not who the voter really is, and we say so
+   wherever tallies are shown.

@@ -29,6 +29,9 @@ Most multi-agent demos are black boxes. Captain650 Swarm is the opposite:
 ```bash
 PYTHONPATH=src python3 -m swarm650 demo --agents 10000 --goal "Design a public AI research lab"
 PYTHONPATH=src python3 -m swarm650 work --goal "Design a public AI research lab" --budget 100
+PYTHONPATH=src python3 -m swarm650 board list
+PYTHONPATH=src python3 -m swarm650 board propose --title "Your goal" --proposer your-name
+PYTHONPATH=src python3 -m swarm650 board vote --id G-xxxxxxxxxx --voter your-name --choice approve
 PYTHONPATH=src python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 PYTHONPATH=src python3 -m swarm650 release --verify
 PYTHONPATH=src python3 -m unittest discover -s tests -v
@@ -57,10 +60,11 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 
 ## Status
 
-v0.4 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+v0.5 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
 dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`),
-model-backed worker adapters with hard budget caps, and signed releases with
-reproducible builds. See [CHANGELOG.md](CHANGELOG.md).
+model-backed worker adapters with hard budget caps, signed releases with
+reproducible builds, and a community task board with public goals and public
+votes (`board/tasks.json`). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Workers and budget caps (v0.3)
 
@@ -96,4 +100,32 @@ identity claim — there is no private key yet. A real signing key would sign
 that same manifest hash later, without changing the format; the details and
 the plug-in point are documented in `src/swarm650/release.py`.
 
-Next: community task board — public goals, public votes.
+## Community task board (v0.5)
+
+Public goals, public votes — no server. The board is a file in this repo,
+[`board/tasks.json`](board/tasks.json), changed through the CLI and reviewed
+like any other change:
+
+```bash
+python3 -m swarm650 board propose --title "Your goal" --proposer your-name
+python3 -m swarm650 board vote --id G-xxxxxxxxxx --voter your-name --choice approve
+python3 -m swarm650 board list
+python3 -m swarm650 board close --id G-xxxxxxxxxx      # Captain650 closes voting
+python3 -m swarm650 board dispatch --id G-xxxxxxxxxx --budget 100
+```
+
+To propose or vote as an outsider: fork, run the command, open a pull
+request with the changed `board/tasks.json` and `transparency/ledger.jsonl`.
+Goal IDs are deterministic (hash of proposer + title). Lifecycle:
+`proposed → voting → accepted/rejected → in_progress → done`. Quorum is 3
+votes; accepted means approvals strictly exceed rejections at close (a tie
+rejects). Every proposal, vote, transition and dispatch result is appended
+to the transparency ledger, and the dashboard shows the board with tallies.
+Accepted goals are dispatched by Captain650 through the budget-capped
+worker run, and the result is linked back onto the board entry.
+
+Honest scope: voter IDs are **self-asserted strings** in v0.5. The code
+enforces one vote per voter ID per goal, but cannot prove two IDs are two
+people. Tallies are a public signal, not a verified election. The upgrade
+path — binding voter IDs to GitHub usernames on the PR that casts the vote,
+signed votes later — is itself a seeded goal on the board.

@@ -1,4 +1,4 @@
-"""Generate the public Captain650 Swarm dashboard (v0.2).
+"""Generate the public Captain650 Swarm dashboard (v0.2, board in v0.5).
 
 Zero dependencies: reads the deterministic roster and the hash-chained
 transparency ledger, verifies the chain, and emits one self-contained
@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from .agents import ROLES, generate_roster
+from .board import tally as board_tally
 from .ledger import verify
 
 
@@ -20,7 +21,8 @@ def _ledger_entries(path):
     return [json.loads(line) for line in p.read_text().splitlines() if line.strip()]
 
 
-def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl"):
+def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl",
+                     board="board/tasks.json"):
     roster = generate_roster(agents)
     entries = _ledger_entries(ledger)
     valid, count = verify(ledger) if Path(ledger).exists() else (False, 0)
@@ -52,6 +54,20 @@ def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl"):
                          + html.escape(json.dumps(decision["data"], indent=2))
                          + "</pre></section>")
 
+    board_path = Path(board)
+    goals = []
+    if board_path.exists() and board_path.stat().st_size:
+        goals = json.loads(board_path.read_text()).get("goals", [])
+    board_rows = "".join(
+        "<tr><td class=mono>{}</td><td>{}</td><td>{}</td>"
+        "<td>{} approve / {} reject</td><td>{}</td></tr>".format(
+            html.escape(str(g.get("id", ""))),
+            html.escape(str(g.get("title", ""))),
+            html.escape(str(g.get("status", ""))),
+            board_tally(g)["approve"], board_tally(g)["reject"],
+            html.escape(str(g.get("proposer", ""))))
+        for g in goals) or "<tr><td colspan=5>No goals on the board yet</td></tr>"
+
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,6 +94,14 @@ public hash-chained ledger anyone can verify.</p>
 <section><h2>Task assignments</h2>
 <table><tr><th>Agent</th><th>Role</th><th>Squad</th><th>Task</th></tr>{assign_rows}</table></section>
 {decision_html}
+<section><h2>Community task board</h2>
+<p>Public goals, public votes. Anyone can propose a goal
+(<span class="mono">python3 -m swarm650 board propose</span>) and vote;
+Captain650 closes voting (quorum 3, strict majority) and dispatches
+accepted goals. Voter IDs are self-asserted in v0.5, not verified
+identity — tallies are a public signal, and every vote is in the
+ledger below.</p>
+<table><tr><th>ID</th><th>Goal</th><th>Status</th><th>Votes</th><th>Proposer</th></tr>{board_rows}</table></section>
 <section><h2>Transparency ledger</h2>
 <table><tr><th>#</th><th>Event</th><th>Hash</th></tr>{ledger_rows}</table>
 <p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>
@@ -89,8 +113,9 @@ not 10,000 large models running at once.</p></footer>
 
 
 def write_dashboard(out="docs/index.html", agents=10000,
-                    ledger="transparency/ledger.jsonl"):
+                    ledger="transparency/ledger.jsonl",
+                    board="board/tasks.json"):
     p = Path(out)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(render_dashboard(agents, ledger))
+    p.write_text(render_dashboard(agents, ledger, board))
     return str(p)

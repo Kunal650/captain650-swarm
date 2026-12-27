@@ -45,3 +45,26 @@ and fails loudly on any mismatch.
 This is a hash-chain anchor, not an identity signature: no private key
 exists yet, and none is claimed. A future signing key signs the same
 manifest hash and is verified alongside the ledger anchor.
+
+## Community task board (v0.5)
+`src/swarm650/board.py` keeps the board as data in the repo
+(`board/tasks.json`, canonical JSON with the rules recorded in the
+file). There is no server: proposals and votes arrive as CLI runs,
+reviewed as pull requests that change the board and the ledger
+together. Goal IDs are deterministic (SHA-256 of proposer + normalized
+title). Lifecycle: proposed → voting (first vote) → accepted/rejected
+(Captain650 closes; quorum 3, strict majority, tie rejects) →
+in_progress (Captain650 dispatches through the v0.3 budget-capped
+worker run) → done (only when the swarm's reviewer/auditor vote
+accepts the run; otherwise the goal stays in_progress with the failed
+result recorded and can be re-dispatched). Every proposal, vote,
+transition, dispatch and linked result is a ledger event
+(`board_goal_proposed`, `board_vote_cast`, `board_status_changed`,
+`board_voting_closed`, `board_dispatched`, `board_result_linked`), so
+board edits without matching ledger events are detectable.
+
+Voter identity is the known weak point, stated plainly: voter IDs are
+self-asserted strings. One-vote-per-ID is enforced, personhood is not.
+The format does not need to change to fix this — `voter` stays a
+string; v0.6 binds it to the GitHub username on the pull request that
+casts the vote, and signed votes can follow.
