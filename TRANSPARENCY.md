@@ -15,7 +15,16 @@
    `python3 -m swarm650 release --verify` to check that the shipped
    files still match it exactly.
 9. The community board is public data (`board/tasks.json`): every
-   proposal, vote, status change and dispatch result is also a ledger
-   event. Voter IDs are self-asserted in v0.5 — the ledger proves a
-   vote was recorded, not who the voter really is, and we say so
-   wherever tallies are shown.
+   proposal, vote, status change, progress note and dispatch result
+   is also a ledger event. Voter IDs are self-asserted — the ledger
+   proves a vote was recorded, not who the voter really is, and we
+   say so wherever tallies are shown. Shipped work on a goal that has
+   not met quorum is marked with a progress note, never with invented
+   votes or a quiet status change.
+10. Agent reputation is public and replayable: seeded scores are
+    deterministic, and earned scores are computed from ledger
+    outcomes by the formula in `src/swarm650/reputation.py`. Anyone
+    may run `python3 -m swarm650 reputation` and recompute them.
+11. A local-model worker sends only the task prompt, only to the
+    endpoint the operator configured (loopback by default). Worker
+    failures are ledger events (`worker_error`), not silent retries.

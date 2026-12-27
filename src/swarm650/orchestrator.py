@@ -1,5 +1,6 @@
 from .agents import generate_roster, ROLES
 from .ledger import Ledger
+from .reputation import apply_reputation, load_entries
 from .workers import Budget, MockWorker, TaskPacket
 
 TASK_PLAN = [
@@ -16,7 +17,12 @@ TASK_PLAN = [
 class Captain650:
     """The boss: assigns work, never lets builders approve their own work."""
     def __init__(self, agent_count: int = 10000, ledger_path="transparency/ledger.jsonl"):
-        self.roster = generate_roster(agent_count)
+        # Earned reputation (v0.6): agents with worker outcomes in the
+        # public ledger are scored from those outcomes, replayed
+        # deterministically; everyone else keeps the seeded score.
+        # Picks and reviewer/auditor approvals use effective scores.
+        self.roster = apply_reputation(
+            generate_roster(agent_count), load_entries(ledger_path))
         self.ledger = Ledger(ledger_path)
 
     def _pick(self, role: str, used: set):
@@ -82,7 +88,19 @@ class Captain650:
                 task_id=f"T{index:02d}", goal=goal, title=title, role=role,
                 agent_id=agent.id, constraints=tuple(constraints),
                 budget_credits=budget.remaining_credits, deadline=deadline)
-            estimate = worker.estimate_cost(task)
+            try:
+                estimate = worker.estimate_cost(task)
+            except Exception as exc:  # worker failed before spending
+                stopped_reason = "worker_error"
+                self.ledger.append("worker_error", {
+                    "task_id": task.task_id, "role": role,
+                    "agent": agent.id, "worker": worker.name,
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "budget": budget.to_dict(),
+                    "note": "Estimate failed; task not started, "
+                            "nothing was spent on it.",
+                })
+                break
             if not budget.can_afford(estimate):
                 stopped_reason = "budget_exceeded"
                 self.ledger.append("budget_exceeded", {
@@ -96,7 +114,19 @@ class Captain650:
                 "packet_hash": task.hash, "packet": task.to_dict(),
                 "estimated_cost_credits": estimate,
             })
-            result = worker.run(task)
+            try:
+                result = worker.run(task)
+            except Exception as exc:  # graceful worker failure (v0.6)
+                stopped_reason = "worker_error"
+                self.ledger.append("worker_error", {
+                    "task_id": task.task_id, "role": role,
+                    "agent": agent.id, "worker": worker.name,
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "budget": budget.to_dict(),
+                    "note": "Worker failed; run stopped, "
+                            "nothing was charged for this task.",
+                })
+                break
             if (result.task_id != task.task_id
                     or result.agent_id != task.agent_id
                     or not budget.can_afford(result.cost_credits)):

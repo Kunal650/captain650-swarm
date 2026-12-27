@@ -134,5 +134,24 @@ class TestBoard(BoardCase):
                                    "--choice", "reject"] + base), 2)
 
 
+    def test_note_marks_progress_without_faking_votes(self):
+        gid = self.propose()["id"]
+        self.board.vote(gid, "Captain650", "approve")  # below quorum
+        noted = self.board.note(
+            gid, "Captain650",
+            "Shipped in v0.6; goal stays voting until quorum is met.")
+        self.assertEqual(noted["status"], "voting")  # unchanged
+        self.assertEqual(noted["tally"]["total"], 1)  # no fake votes
+        self.assertEqual(len(noted["notes"]), 1)
+        self.assertIn("board_note_added", ledger_events(self.ledger_path))
+        saved = json.loads(self.board_path.read_text())
+        self.assertEqual(saved["goals"][0]["notes"][0]["by"],
+                         "Captain650")
+        with self.assertRaises(ValueError):
+            self.board.note(gid, "Captain650", "   ")
+        with self.assertRaises(ValueError):
+            self.board.note("G-nope", "Captain650", "hello")
+
+
 if __name__ == "__main__":
     unittest.main()

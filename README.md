@@ -30,6 +30,7 @@ Most multi-agent demos are black boxes. Captain650 Swarm is the opposite:
 PYTHONPATH=src python3 -m swarm650 demo --agents 10000 --goal "Design a public AI research lab"
 PYTHONPATH=src python3 -m swarm650 work --goal "Design a public AI research lab" --budget 100
 PYTHONPATH=src python3 -m swarm650 board list
+PYTHONPATH=src python3 -m swarm650 reputation
 PYTHONPATH=src python3 -m swarm650 board propose --title "Your goal" --proposer your-name
 PYTHONPATH=src python3 -m swarm650 board vote --id G-xxxxxxxxxx --voter your-name --choice approve
 PYTHONPATH=src python3 -m swarm650 verify --ledger transparency/ledger.jsonl
@@ -56,15 +57,20 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
-[TRANSPARENCY.md](TRANSPARENCY.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+[docs/AUDIT.md](docs/AUDIT.md) (verify everything yourself in five
+minutes), [TRANSPARENCY.md](TRANSPARENCY.md) and
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-v0.5 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
+v0.6 — deterministic roster, orchestrator, ledger, CLI, tests, a public web
 dashboard (`docs/index.html`, regenerate with `python3 -m swarm650 dashboard`),
-model-backed worker adapters with hard budget caps, signed releases with
-reproducible builds, and a community task board with public goals and public
-votes (`board/tasks.json`). See [CHANGELOG.md](CHANGELOG.md).
+model-backed worker adapters with hard budget caps (including a
+local-model example), signed releases with reproducible builds, a
+community task board with public goals and public votes
+(`board/tasks.json`), earned agent reputation replayed from the ledger,
+and a five-minute public audit guide ([docs/AUDIT.md](docs/AUDIT.md)).
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Workers and budget caps (v0.3)
 
@@ -129,3 +135,47 @@ enforces one vote per voter ID per goal, but cannot prove two IDs are two
 people. Tallies are a public signal, not a verified election. The upgrade
 path — binding voter IDs to GitHub usernames on the PR that casts the vote,
 signed votes later — is itself a seeded goal on the board.
+
+## Local-model worker (v0.6)
+
+```bash
+ollama serve && ollama pull llama3.1   # or any OpenAI-compatible local server
+PYTHONPATH=src python3 -m swarm650 work --worker local --model llama3.1 \
+    --endpoint http://localhost:11434/v1 \
+    --goal "Design a public AI research lab" --budget 100
+```
+
+`LocalModelWorker` (`src/swarm650/workers.py`, example in
+`examples/local_model_demo.py`) uses only the standard library. What
+leaves your machine: only the task prompt (goal, role, task,
+constraints), sent only to the endpoint *you* configure — loopback by
+default, and a non-loopback endpoint is refused unless you explicitly
+pass `--allow-remote`. No API key is needed locally; if you set one it
+goes only to that endpoint as a header, never into a packet or the
+ledger. If the server is down, the run stops with a `worker_error`
+ledger event and spends nothing on that task. The deterministic `mock`
+worker remains the default; tests mock the HTTP layer and never touch
+the network.
+
+## Earned reputation (v0.6)
+
+Agents start with a deterministic seeded score. Once an agent has
+worker outcomes in the public ledger, its score is earned from those
+outcomes only — accepted results, completed-but-unaccepted results,
+and results rejected for blowing the budget cap — by a documented
+formula (`src/swarm650/reputation.py`). Anyone can replay the ledger
+and recompute every score:
+
+```bash
+PYTHONPATH=src python3 -m swarm650 reputation
+```
+
+Captain650's picks and the reviewer/auditor approval threshold use
+these effective scores. There is no hidden reputation database.
+
+## Audit it yourself (v0.6)
+
+[docs/AUDIT.md](docs/AUDIT.md) is a five-minute, copy-paste audit for
+a stranger with a fresh clone: roster determinism, ledger chain,
+release manifest, budget caps, board votes, and earned reputation —
+exact commands, exact expected outputs.

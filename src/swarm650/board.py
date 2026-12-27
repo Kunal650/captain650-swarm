@@ -82,9 +82,9 @@ class Board:
                 "quorum": QUORUM,
                 "threshold": "accepted iff approve > reject at close; "
                              "a tie is a rejection",
-                "voter_identity": "self-asserted strings in v0.5, not "
-                                  "verified identity; one vote per "
-                                  "voter ID per goal is enforced in code",
+                "voter_identity": "self-asserted strings, not verified "
+                                  "identity; one vote per voter ID "
+                                  "per goal is enforced in code",
                 "boss": "Captain650 closes voting and dispatches "
                         "accepted goals",
             },
@@ -124,6 +124,7 @@ class Board:
             "proposer": proposer, "status": "proposed", "votes": [],
             "transitions": [{"from": None, "to": "proposed",
                              "by": proposer, "reason": "proposed"}],
+            "notes": [],
             "result": None,
         }
         self.goals.append(entry)
@@ -229,6 +230,26 @@ class Board:
             self._transition(entry, "done", by="Captain650",
                              reason="worker run accepted by "
                                     "reviewer/auditor vote")
+        self.save()
+        return self.view(entry)
+
+    def note(self, gid: str, by: str, text: str) -> dict:
+        """Append a public progress note to a goal (v0.6).
+
+        A note changes no status and casts no vote: it is how shipped
+        work is marked honestly on a goal that is still voting (for
+        example below quorum), instead of faking votes or closing it.
+        The note lands on the board entry and in the ledger together.
+        """
+        by, text = by.strip(), text.strip()
+        if not by or not text:
+            raise ValueError("note author and text are required")
+        entry = self._find(gid)
+        entry.setdefault("notes", []).append({"by": by, "text": text})
+        self.ledger.append("board_note_added", {
+            "goal_id": gid, "title": entry["title"],
+            "by": by, "text": text, "status": entry["status"],
+        })
         self.save()
         return self.view(entry)
 

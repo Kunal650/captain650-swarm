@@ -1,0 +1,212 @@
+# Five-minute public audit guide
+
+You don't have to trust Captain650. With a fresh clone and Python 3.11+
+(no dependencies to install), you can verify the roster, the ledger,
+the release, the budget caps, the board votes, and agent reputation
+yourself in about five minutes. Every expected output below was
+produced by running these exact commands against v0.6.0.
+
+```bash
+git clone https://github.com/Kunal650/captain650-swarm
+cd captain650-swarm
+export PYTHONPATH=src
+```
+
+## 1. The 10,000-agent roster is deterministic (~30 seconds)
+
+```bash
+python3 -m swarm650 agents --count 10000
+```
+
+Expected: `"agents": 10000`, `"squads": 100`, first agent `A00001`
+(squad 0, planner, seeded reputation 79), last agent `A10000`
+(squad 99, operator, seeded reputation 73).
+
+Stronger: hash the whole roster twice — identical both times.
+
+```bash
+python3 - <<'PY'
+import hashlib, json
+from swarm650.agents import generate_roster
+for run in (1, 2):
+    roster = generate_roster(10000)
+    digest = hashlib.sha256(json.dumps(
+        [a.to_dict() for a in roster], sort_keys=True).encode()).hexdigest()
+    print(run, len(roster), digest)
+PY
+```
+
+Expected, both lines identical:
+
+```
+1 10000 f5056ed9270e2eb7421b39dd44407525799d66be30bab3b6e3c661af9046496c
+2 10000 f5056ed9270e2eb7421b39dd44407525799d66be30bab3b6e3c661af9046496c
+```
+
+There are no hidden agents: the roster is a pure function of the seed.
+
+## 2. The transparency ledger chain is intact (~10 seconds)
+
+```bash
+python3 -m swarm650 verify --ledger transparency/ledger.jsonl
+```
+
+Expected at v0.6.0 (the count grows with later versions; `valid` is
+the invariant):
+
+```json
+{"valid": true, "entries": 45}
+```
+
+Every entry hashes its predecessor, so editing any past goal, vote, or
+decision breaks this check. Try it on a copy if you like — change one
+character in a middle line and `valid` becomes `false`.
+
+## 3. The release manifest matches the shipped files (~10 seconds)
+
+```bash
+python3 -m swarm650 release --verify
+```
+
+Expected:
+
+```json
+{
+  "valid": true,
+  "errors": []
+}
+```
+
+This recomputes the SHA-256 of all 32 shipped files, checks them
+against `transparency/release-manifest.json`, and checks that the
+manifest's own hash is anchored in the ledger as a `release` event.
+Change any shipped file and this fails, naming the file. Honest
+scope: the anchor is tamper evidence, not an identity signature —
+there is no private key yet, and the docs say so wherever the word
+"signed" appears.
+
+## 4. Budget caps are hard (~30 seconds)
+
+These runs write to a throwaway ledger in `/tmp`, so your clone stays
+clean. First, a budget too small for the goal:
+
+```bash
+python3 -m swarm650 work --goal "Design a public AI research lab" \
+    --budget 20 --ledger /tmp/audit-ledger.jsonl
+echo "exit=$?"
+```
+
+Expected: `"accepted": false`, `"completed_tasks": 2` of 8,
+`"stopped_reason": "budget_exceeded"`, budget spent exactly
+20 of 20 credits, and `exit=2`. The run stopped *before* overspending
+and logged a `budget_exceeded` event instead.
+
+Now the same goal with room to finish (fresh throwaway ledger):
+
+```bash
+rm -f /tmp/audit-ledger.jsonl
+python3 -m swarm650 work --goal "Design a public AI research lab" \
+    --budget 100 --ledger /tmp/audit-ledger.jsonl
+echo "exit=$?"
+```
+
+Expected: `"accepted": true`, `"completed_tasks": 8` of 8,
+`"approvals": 78` of `"voters": 101`, 70 of 100 credits spent,
+`exit=0`. The eight workers (`A00251`, `A00622`, `A00693`, `A00725`,
+`A00178`, `A00097`, `A00046`, `A00884`) are not among the 101
+reviewer/auditor voters — builders cannot approve their own work.
+Every task packet, result packet, and the decision are in
+`/tmp/audit-ledger.jsonl`, hash-chained:
+
+```bash
+python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
+# {"valid": true, "entries": 18}
+```
+
+## 5. Board votes match the ledger (~1 minute)
+
+```bash
+python3 -m swarm650 board list
+```
+
+Expected at v0.6.0: four seeded goals, each `status: "voting"` with
+tally 1 approve / 0 reject, quorum 3 not met. Two of them —
+`G-a6ffd34bc0` (local-model adapter) and `G-731cad9303` (this audit
+guide) — carry a progress note saying the work shipped in v0.6 while
+the goal stays voting. That is deliberate: shipping under Captain650's
+mandate does not invent votes or close a goal below quorum.
+
+Cross-check the board file against the ledger — tallies must agree:
+
+```bash
+python3 - <<'PY'
+import json, collections
+board = json.load(open('board/tasks.json'))
+entries = [json.loads(l) for l in open('transparency/ledger.jsonl') if l.strip()]
+votes = collections.Counter()
+for e in entries:
+    if e['event'] == 'board_vote_cast':
+        votes[(e['data']['goal_id'], e['data']['choice'])] += 1
+for g in board['goals']:
+    print(g['id'], g['status'],
+          'board', sum(1 for v in g['votes'] if v['choice']=='approve'),
+          sum(1 for v in g['votes'] if v['choice']=='reject'),
+          'ledger', votes[(g['id'],'approve')], votes[(g['id'],'reject')],
+          'notes', len(g.get('notes', [])))
+print('board events in ledger:',
+      sum(1 for e in entries if e['event'].startswith('board_')))
+PY
+```
+
+Expected:
+
+```
+G-51fac1605f voting board 1 0 ledger 1 0 notes 0
+G-5f8fb2b8b7 voting board 1 0 ledger 1 0 notes 0
+G-a6ffd34bc0 voting board 1 0 ledger 1 0 notes 1
+G-731cad9303 voting board 1 0 ledger 1 0 notes 1
+board events in ledger: 14
+```
+
+Honest limit: voter IDs are self-asserted strings. The ledger proves
+a vote was recorded and cannot be quietly edited; it does not prove
+who the voter is. Binding IDs to GitHub usernames is itself a seeded
+board goal (`G-5f8fb2b8b7`).
+
+## 6. Earned reputation replays from the ledger (~30 seconds)
+
+```bash
+python3 -m swarm650 reputation --top 3 --agent A00046
+```
+
+Expected: `"agents_with_track_record": 8`, and the top earned scores
+are 92 (seeded 100, 1 accepted result, 0 failures) — including
+`A00046`. The formula is printed in the output and documented in
+`src/swarm650/reputation.py`: agents with worker outcomes are scored
+from those outcomes only; everyone else keeps the seeded score. No
+hidden database — delete the ledger and the track records are gone,
+which is exactly why the ledger is public and hash-chained.
+
+## 7. The test suite (~30 seconds)
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Expected: `Ran 39 tests` and `OK`. The tests mock all HTTP — nothing
+in the suite touches the network, a model, or an API key.
+
+## What this audit does and does not prove
+
+It proves the public artifacts are internally consistent and
+tamper-evident: deterministic roster, intact hash chain, files
+matching the anchored manifest, budget caps enforced in code, board
+tallies matching ledger events, reputation replayable from history.
+
+It does not prove the 10,000 agents are 10,000 large models (they are
+lightweight registered agents; real model workers are batched and
+capped), it does not prove voter identity (self-asserted, see above),
+and the release anchor is not an identity signature (no key yet).
+Those limits are stated in the README, the transparency charter, and
+here — if you find a claim anywhere in this repo that the code does
+not back up, that is a bug: propose it on the board.

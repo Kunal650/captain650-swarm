@@ -4,6 +4,29 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v0.6.0 — Audit guide, local-model worker, earned reputation
+
+- Five-minute public audit guide (`docs/AUDIT.md`): exact commands and
+  expected outputs for roster determinism, the ledger chain, the
+  release manifest, budget caps, board votes, and earned reputation.
+  Delivers a seeded board goal (shipped while still voting — see the
+  progress note on the goal; no votes were faked to close it).
+- Local-model worker adapter (`LocalModelWorker`, `--worker local`):
+  OpenAI-compatible endpoint on the operator's own machine (e.g.
+  Ollama), standard library only, loopback-only by default, timeout,
+  credit cost estimation, graceful `worker_error` failure that spends
+  nothing. Only the task prompt goes to the operator-configured
+  endpoint; tests mock the HTTP layer. Delivers a seeded board goal.
+- Earned reputation (`src/swarm650/reputation.py`,
+  `python3 -m swarm650 reputation`): agents with worker outcomes in
+  the ledger are scored from those outcomes by a documented formula,
+  replayable by anyone; seeded scores remain only for agents with no
+  track record. Picks and reviewer/auditor approvals use effective
+  scores.
+- Board progress notes (`board note`): shipped work can be marked on
+  a goal honestly, in the board and the ledger, without changing its
+  status or tally.
+
 ## v0.5.0 — Community task board
 
 - Public task board in `board/tasks.json`: anyone can propose a goal

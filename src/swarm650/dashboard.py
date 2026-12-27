@@ -1,4 +1,5 @@
-"""Generate the public Captain650 Swarm dashboard (v0.2, board in v0.5).
+"""Generate the public Captain650 Swarm dashboard (v0.2; board v0.5,
+reputation v0.6).
 
 Zero dependencies: reads the deterministic roster and the hash-chained
 transparency ledger, verifies the chain, and emits one self-contained
@@ -12,6 +13,7 @@ from pathlib import Path
 from .agents import ROLES, generate_roster
 from .board import tally as board_tally
 from .ledger import verify
+from .reputation import earned_scores
 
 
 def _ledger_entries(path):
@@ -58,15 +60,32 @@ def render_dashboard(agents=10000, ledger="transparency/ledger.jsonl",
     goals = []
     if board_path.exists() and board_path.stat().st_size:
         goals = json.loads(board_path.read_text()).get("goals", [])
-    board_rows = "".join(
-        "<tr><td class=mono>{}</td><td>{}</td><td>{}</td>"
-        "<td>{} approve / {} reject</td><td>{}</td></tr>".format(
+    def _board_row(g):
+        notes = g.get("notes") or []
+        note_html = ("<br><small>Latest note: {}</small>".format(
+            html.escape(str(notes[-1].get("text", "")))) if notes else "")
+        return ("<tr><td class=mono>{}</td><td>{}{}</td><td>{}</td>"
+                "<td>{} approve / {} reject</td><td>{}</td></tr>").format(
             html.escape(str(g.get("id", ""))),
-            html.escape(str(g.get("title", ""))),
+            html.escape(str(g.get("title", ""))), note_html,
             html.escape(str(g.get("status", ""))),
             board_tally(g)["approve"], board_tally(g)["reject"],
             html.escape(str(g.get("proposer", ""))))
-        for g in goals) or "<tr><td colspan=5>No goals on the board yet</td></tr>"
+    board_rows = "".join(_board_row(g) for g in goals) or \
+        "<tr><td colspan=5>No goals on the board yet</td></tr>"
+
+    seeded = {a.id: a.reputation for a in roster}
+    earned = sorted(earned_scores(entries).items(),
+                    key=lambda kv: (-kv[1]["score"], kv[0]))[:10]
+    reputation_rows = "".join(
+        "<tr><td class=mono>{}</td><td>{}</td><td>{}</td>"
+        "<td>{} accepted / {} not accepted / {} rejected over cap</td>"
+        "</tr>".format(
+            html.escape(aid), seeded.get(aid, ""), s["score"],
+            s["accepted"], s["completed_not_accepted"],
+            s["rejected_over_cap"])
+        for aid, s in earned) or \
+        "<tr><td colspan=4>No earned reputation yet</td></tr>"
 
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -102,6 +121,13 @@ accepted goals. Voter IDs are self-asserted in v0.5, not verified
 identity — tallies are a public signal, and every vote is in the
 ledger below.</p>
 <table><tr><th>ID</th><th>Goal</th><th>Status</th><th>Votes</th><th>Proposer</th></tr>{board_rows}</table></section>
+<section><h2>Earned reputation</h2>
+<p>Agents start with a deterministic seeded score. Once an agent has
+worker outcomes in the ledger, its score is earned from those outcomes
+only — replayable by anyone from the public ledger
+(<span class="mono">python3 -m swarm650 reputation</span>). Formula and
+full table: <span class="mono">src/swarm650/reputation.py</span>.</p>
+<table><tr><th>Agent</th><th>Seeded</th><th>Earned</th><th>Outcomes</th></tr>{reputation_rows}</table></section>
 <section><h2>Transparency ledger</h2>
 <table><tr><th>#</th><th>Event</th><th>Hash</th></tr>{ledger_rows}</table>
 <p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>

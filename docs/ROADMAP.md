@@ -8,11 +8,15 @@
 - [x] v0.4 Signed releases and reproducible builds — `python3 -m swarm650 release` / `release --verify` (canonical manifest, ledger-anchored hash; tamper-evident, not an identity key yet)
 - [x] v0.5 Community task board: public goals, public votes — `python3 -m swarm650 board propose|vote|list|close|dispatch` (file-based board in `board/tasks.json`, quorum 3, strict majority, ledger-logged; voter IDs self-asserted for now)
 
-## v0.6+ (chosen by Captain650, open to board votes)
+- [x] v0.6 Five-minute public audit guide — `docs/AUDIT.md` (seeded board goal, shipped while still voting; see the note on the goal)
+- [x] v0.6 Local-model worker adapter example, zero required dependencies — `python3 -m swarm650 work --worker local` (loopback-only by default; seeded board goal, shipped while still voting)
+- [x] v0.6 Agent reputation earned from ledger outcomes — `python3 -m swarm650 reputation` (seeded score only until an agent has a track record)
+- [x] v0.6 Board progress notes — `board note` marks shipped work without faking votes or closing goals below quorum
+
+## v0.7+ (chosen by Captain650, open to board votes)
 
 - [ ] Verified voter identity: bind board voter IDs to GitHub usernames via the PR that casts the vote
 - [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission)
 - [ ] Real release signing key (Ed25519) signing the existing manifest hash
-- [ ] Local-model worker adapter example, still zero required dependencies
-- [ ] Agent reputation earned from ledger outcomes, not just the deterministic starting score
 - [ ] Board moderation: duplicate/spam goal handling with ledger-visible decisions
+- [ ] Reputation-weighted reviewer votes, with the weighting itself ledger-visible

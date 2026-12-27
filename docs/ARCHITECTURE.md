@@ -66,5 +66,34 @@ board edits without matching ledger events are detectable.
 Voter identity is the known weak point, stated plainly: voter IDs are
 self-asserted strings. One-vote-per-ID is enforced, personhood is not.
 The format does not need to change to fix this — `voter` stays a
-string; v0.6 binds it to the GitHub username on the pull request that
-casts the vote, and signed votes can follow.
+string; a future version binds it to the GitHub username on the pull
+request that casts the vote, and signed votes can follow.
+
+## Local-model worker, earned reputation, audit guide (v0.6)
+`LocalModelWorker` in `src/swarm650/workers.py` is the first real-model
+adapter example: an OpenAI-compatible chat endpoint on the operator's
+own machine (Ollama-style, `http://localhost:11434/v1`), standard
+library `urllib` only, with a timeout and credit cost estimation that
+reserves room for the full reply. The host must be loopback unless the
+operator explicitly allows remote; only the task prompt is sent, only
+to that endpoint; an optional API key travels as a header to that
+endpoint and nowhere else. Transport is injectable, so tests mock HTTP
+and never touch the network. Any worker failure (unreachable, timeout,
+malformed reply) is caught by the orchestrator, logged as
+`worker_error`, and stops the run with nothing charged for that task.
+
+`src/swarm650/reputation.py` replays the ledger into earned scores:
+accepted results, completed-but-unaccepted results, and
+rejected-over-cap results per agent, combined by the documented
+formula in that module. Agents with outcomes are scored by outcomes
+alone; agents without keep their seeded score. `Captain650` applies
+earned scores at construction, so picks and the reviewer/auditor
+approval threshold (`reputation >= 60`) use effective scores. A
+budget stop before a task starts never counts against the agent.
+
+Board progress notes (`Board.note`, `board note` CLI) append a public
+note to a goal and a `board_note_added` ledger event without changing
+status or tally — the honest way to mark shipped work on a goal still
+below quorum. `docs/AUDIT.md` ties it together: a stranger's
+five-minute verification of roster, chain, manifest, budget caps,
+board votes, and reputation, with exact expected outputs.

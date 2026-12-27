@@ -5,6 +5,8 @@ from .orchestrator import Captain650
 from .dashboard import write_dashboard
 from .release import verify_release, write_release
 from .board import Board, CHOICES, STATUSES
+from .reputation import reputation_report
+from .workers import LocalModelWorker
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="swarm650")
@@ -20,8 +22,19 @@ def main(argv=None):
     w.add_argument("--agents", type=int, default=10000)
     w.add_argument("--goal", required=True)
     w.add_argument("--budget", type=int, default=100, help="hard cap, in credits")
-    w.add_argument("--worker", choices=["mock"], default="mock",
-                   help="mock = deterministic dry-run, no keys (real providers plug in as adapters)")
+    w.add_argument("--worker", choices=["mock", "local"], default="mock",
+                   help="mock = deterministic dry-run, no keys; "
+                        "local = OpenAI-compatible model on your own machine")
+    w.add_argument("--model", default="llama3.1",
+                   help="local worker: model name at the endpoint")
+    w.add_argument("--endpoint", default="http://localhost:11434/v1",
+                   help="local worker: operator-configured endpoint "
+                        "(loopback only unless --allow-remote)")
+    w.add_argument("--timeout", type=float, default=60,
+                   help="local worker: per-task timeout in seconds")
+    w.add_argument("--allow-remote", action="store_true",
+                   help="local worker: allow a non-loopback endpoint "
+                        "(task prompts will leave this machine)")
     w.add_argument("--constraint", action="append", default=[])
     w.add_argument("--deadline", default="")
     w.add_argument("--ledger", default="transparency/ledger.jsonl")
@@ -43,9 +56,19 @@ def main(argv=None):
     bd = bsub.add_parser("dispatch", help="Captain650 runs an accepted goal through the budget-capped worker pipeline")
     bd.add_argument("--id", required=True); bd.add_argument("--budget", type=int, default=100)
     bd.add_argument("--agents", type=int, default=10000)
-    for bp_ in (bp, bv, bl, bc, bd):
+    bn = bsub.add_parser("note", help="append a public progress note "
+                         "(changes no status, casts no vote)")
+    bn.add_argument("--id", required=True); bn.add_argument("--by", required=True)
+    bn.add_argument("--text", required=True)
+    for bp_ in (bp, bv, bl, bc, bd, bn):
         bp_.add_argument("--board", default="board/tasks.json")
         bp_.add_argument("--ledger", default="transparency/ledger.jsonl")
+    rp = sub.add_parser("reputation", help="earned agent reputation, "
+                        "replayed from the public ledger (v0.6)")
+    rp.add_argument("--agents", type=int, default=10000)
+    rp.add_argument("--top", type=int, default=10)
+    rp.add_argument("--agent", default=None)
+    rp.add_argument("--ledger", default="transparency/ledger.jsonl")
     args = p.parse_args(argv)
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
@@ -60,8 +83,17 @@ def main(argv=None):
     elif args.cmd == "dashboard":
         print(json.dumps({"dashboard": write_dashboard(args.out, args.agents, args.ledger, args.board)}))
     elif args.cmd == "work":
+        worker = None
+        if args.worker == "local":
+            try:
+                worker = LocalModelWorker(
+                    model=args.model, endpoint=args.endpoint,
+                    timeout=args.timeout, allow_remote=args.allow_remote)
+            except ValueError as exc:
+                print(json.dumps({"error": str(exc)}), file=sys.stderr)
+                return 2
         result = Captain650(args.agents, args.ledger).run_goal_with_workers(
-            args.goal, budget_credits=args.budget,
+            args.goal, budget_credits=args.budget, worker=worker,
             constraints=tuple(args.constraint), deadline=args.deadline)
         print(json.dumps(result, indent=2))
         return 0 if result["accepted"] else 2
@@ -85,6 +117,8 @@ def main(argv=None):
                 out = {"goals": board.list(args.status)}
             elif args.board_cmd == "close":
                 out = board.close(args.id)
+            elif args.board_cmd == "note":
+                out = board.note(args.id, args.by, args.text)
             else:
                 out = board.dispatch(args.id, budget_credits=args.budget,
                                      agents=args.agents)
@@ -92,4 +126,8 @@ def main(argv=None):
             print(json.dumps({"error": str(exc)}), file=sys.stderr)
             return 2
         print(json.dumps(out, indent=2))
+    elif args.cmd == "reputation":
+        print(json.dumps(reputation_report(
+            args.ledger, agents=args.agents, top=args.top,
+            agent_id=args.agent), indent=2))
     return 0
