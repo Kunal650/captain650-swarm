@@ -1,10 +1,11 @@
-# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0 additions marked)
+# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0 additions marked)
 
 This document is the contract. It lists every CLI command, its flags
 and defaults, what it writes, the JSON formats it reads and writes,
 and the exit codes — verified against the v1.0.0 code by running the
 commands, with v1.1.0 additions (`simulate`, anchored `verify`)
-and v1.2.0 additions (`commerce`) verified the same way. If this document and the code disagree, that is a bug:
+v1.2.0 additions (`commerce`), and v1.3.0 additions (`audit`)
+verified the same way. If this document and the code disagree, that is a bug:
 propose it on the board.
 
 ## Invocation and conventions
@@ -63,7 +64,7 @@ From v1.0.0, within the 1.x series:
    `...-task-templates/1`, `...-release-manifest/1`,
    `...-export/1`, `...-benchmark/1`,
    `...-simulation/1`, `...-offers/1`, `...-quote/1`,
-   `...-revenue-ledger/1`) keeps its required fields and
+   `...-revenue-ledger/1`, `...-audit-report/1`) keeps its required fields and
    their meanings. Changes are **additive only**: new optional
    fields may appear (readers must ignore unknown fields in
    *output*; registry/template *input* validation stays strict, see
@@ -326,6 +327,29 @@ payment, collects card data, or makes a network call.
   transitions exit `2` and change nothing. Notes are public and
   PII/secrets-scanned.
 
+### `audit [--root .] [--agents 10000] [--ledger PATH] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH] [--manifest PATH] [--markdown]` (v1.3)
+
+Sample/self-audit report (Audit report format below): runs the
+Free Transparency Scan / Agent Audit Starter methodology on this
+repo's public artifacts — roster determinism, ledger chain,
+release manifest, hard budget caps (throwaway state, workers
+excluded from the vote), board tallies cross-checked against
+ledger vote events, adversarial simulation, registry/template
+validation, offer catalogue + quote recomputation + public
+revenue, reputation replay, deterministic public export
+(throwaway state). Paths are relative to `--root` unless
+absolute. Read-only against the tree: no network call, never
+writes to the public board or ledger. Findings are `pass`,
+`fail`, or `known-gap` (CI not running on GitHub, dashboard not
+on GitHub Pages, no identity signing key, self-asserted seeded
+votes — stated, never hidden inside a pass). Deterministic for
+a given tree and agent count (no timestamps/timings).
+`--markdown` prints the Markdown rendering
+(`docs/SAMPLE_AUDIT.md` is that rendering for the shipped
+sample) instead of JSON. Exit `0` unless a finding fails
+(`1`); known gaps do not fail the audit; `--agents` below 100
+exits `2`. A broken tree produces `fail` findings, not a crash.
+
 ## JSON formats
 
 ### Ledger (`transparency/ledger.jsonl`)
@@ -516,6 +540,31 @@ email/secret-shaped values. Revenue summary: gross counts
 `paid`/`delivered`/`refunded` amounts, refunds count `refunded`
 amounts, net is gross minus refunds, per currency and per offer.
 
+### Audit report (`captain650-swarm-audit-report/1`, v1.3)
+
+Output of `audit`: `{"format", "version", "subject" {name, root,
+agents_audited, kind, note}, "methodology" {offers, checks,
+network_calls, writes_to_public_state, note}, "findings",
+"summary", "verdict", "note", "report_sha256"}`. Each finding:
+`{"id", "title", "status", "severity", "observed",
+"evidence_command", "recommendation"}` with status `pass` |
+`fail` | `known-gap` and severity `info` | `low` | `medium` |
+`high`. Finding IDs are stable within 1.x (new checks may be
+added): `roster-determinism`, `ledger-chain`,
+`release-manifest`, `budget-caps`, `vote-integrity`,
+`adversarial-simulation`, `registry-and-templates`,
+`offers-quotes-revenue`, `reputation-replay`, `public-export`,
+`gap-ci-not-running`, `gap-dashboard-not-published`,
+`gap-no-identity-signing-key`, `gap-self-asserted-votes`.
+Summary: `{"total", "pass", "fail", "known_gaps",
+"open_by_severity"}`; verdict is `pass`,
+`pass-with-known-gaps`, or `fail`. `report_sha256` is the
+SHA-256 of the report's canonical JSON with the hash field
+excluded. The shipped sample is `docs/sample-audit.json` with
+Markdown twin `docs/SAMPLE_AUDIT.md`; a sample describes the
+tree at generation time (the release anchor appended afterwards
+grows the ledger by one entry).
+
 ## Python API
 
 Stable public surface (signatures preserved across 1.x; validation
@@ -535,6 +584,7 @@ raises `ValueError`):
 - `swarm650.benchmark`: `run_benchmark`
 - `swarm650.simulate` (v1.1): `run_simulation(seed="captain650", agents=10000, scenarios=None)`, `SCENARIO_NAMES`, `SIMULATION_FORMAT`
 - `swarm650.commerce` (v1.2): `load_offers`, `validate_offers`, `list_offers`, `get_offer`, `make_quote`, `verify_quote`, `quote_hash`, `load_revenue`, `validate_revenue`, `revenue_summary`, `OrderBook(revenue_path, offers_path)` with `record`, `transition`, `list`, `summary`, `save`; `assert_no_pii`, `CURRENCIES`, `ORDER_STATUSES`, `TRANSITIONS`
+- `swarm650.audit` (v1.3): `run_audit(root='.', agents=10000, ledger=..., board=..., registry=..., templates=..., offers=..., revenue=..., manifest=...)`, `render_audit_markdown`, `report_hash`, `verify_audit_report`, `AUDIT_FORMAT`
 - `swarm650.dashboard`: `render_dashboard`, `write_dashboard`
 - `swarm650.cli`: `main(argv=None) -> int` (the exit codes above)
 

@@ -246,3 +246,24 @@ docs/EARNING.md alongside pricing rationale and honest risks,
 with the 30-60-90 day plan in docs/LAUNCH.md. The dashboard
 renders offers and the computed revenue (zero, stated as zero)
 from the same files.
+
+## Sample audit and outreach kit (v1.3)
+
+`src/swarm650/audit.py` is the audit methodology as code: it
+re-checks the public artifacts the rest of the system produces —
+roster hash, ledger chain, release manifest, budget-cap runs in
+throwaway state, board tallies against ledger vote events, the
+adversarial simulation, registry/template validation, offer and
+quote recomputation with the public revenue summary, reputation
+replay, and a throwaway public export — and emits a deterministic
+report (`captain650-swarm-audit-report/1`) of findings with
+status, severity, observed values, evidence commands and
+recommendations, plus a canonical-JSON `report_sha256`. Known
+gaps (CI, Pages, identity signing, self-asserted votes) are
+findings of their own, never folded into a pass. It makes no
+network call and writes nothing to the public board or ledger.
+`docs/SAMPLE_AUDIT.md` + `docs/sample-audit.json` are its output
+on this repo — a labelled self-audit sample for the earning
+engine, no invented client — and `docs/OUTREACH.md` holds the
+matching launch drafts (drafts only; nothing posted or sent).
+The dashboard renders a pointer section from the same claims.

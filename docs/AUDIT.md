@@ -5,10 +5,10 @@ You don't have to trust Captain650. With a fresh clone and Python 3.11+
 the release, the budget caps, the board votes, agent reputation,
 benchmarks, public data exports, the worker registry, the
 task templates, the end-to-end example, the adversarial
-simulation, and the earning engine (offers, quotes, public
-revenue) yourself in about five minutes. Every expected output
-below was produced by running these exact commands against
-v1.2.0.
+simulation, the earning engine (offers, quotes, public
+revenue), and the sample self-audit report yourself in about
+five minutes. Every expected output below was produced by
+running these exact commands against v1.3.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -55,11 +55,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v1.2.0 (the count grows with later versions; `valid` is
+Expected at v1.3.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 52}
+{"valid": true, "entries": 53}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -81,7 +81,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 63 shipped files, checks them
+This recomputes the SHA-256 of all 68 shipped files, checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
 Change any shipped file and this fails, naming the file. Honest
@@ -133,7 +133,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v1.2.0: four seeded goals, each `status: "voting"` with
+Expected at v1.3.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -223,7 +223,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 52`,
+`"board_goals": 4`, `"ledger_entries": 53`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -325,13 +325,13 @@ cannot also rewrite):
 ```bash
 HEAD=$(tail -1 transparency/ledger.jsonl | python3 -c \
   'import json,sys; print(json.load(sys.stdin)["hash"])')
-python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 52
+python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 53
 echo "exit=$?"
-python3 -m swarm650 verify --expect-entries 51
+python3 -m swarm650 verify --expect-entries 52
 echo "exit=$?"
 ```
 
-Expected: first `"valid": true`, `"entries": 52`, `"errors": []`,
+Expected: first `"valid": true`, `"entries": 53`, `"errors": []`,
 `exit=0`; second `"valid": false` with an error naming the count
 mismatch, `exit=1`. Methodology and the full actual run:
 [docs/SIMULATION.md](SIMULATION.md).
@@ -365,13 +365,43 @@ an amount that is not the catalogue total, fails loudly and
 writes nothing. Model and honest risks:
 [docs/EARNING.md](EARNING.md).
 
-## 12. The test suite (~30 seconds)
+## 12. Sample self-audit report (~30 seconds)
+
+```bash
+python3 -m swarm650 audit
+echo "exit=$?"
+python3 -m swarm650 audit --markdown | head -20
+```
+
+Expected: `"verdict": "pass-with-known-gaps"`, `"summary":
+{"total": 14, "pass": 10, "fail": 0, "known_gaps": 4, ...}`,
+`exit=0`, and a `"report_sha256"` identical to the one in
+the shipped sample `docs/sample-audit.json` (Markdown twin
+`docs/SAMPLE_AUDIT.md`) — diff the command output against
+that file and they match byte-for-byte. Fourteen findings, each
+with severity, observed values, an evidence command, and a
+recommendation; the four known gaps are named (CI not running
+on GitHub, dashboard not on GitHub Pages, no identity signing
+key, self-asserted seeded votes), never hidden inside a pass.
+No client is involved or invented and revenue is still zero in
+the order book. The audit makes no network call and writes
+nothing to the public board or ledger — re-run section 2 and
+the count is unchanged. Run it twice and diff: byte-identical,
+and `report_sha256` recomputes from the canonical JSON with
+the hash field excluded. Honest circularity: a shipped sample
+describes the tree at generation time; if a release anchor is
+appended afterwards, the ledger grows by one entry and
+re-running `audit` shows that entry. Launch drafts that follow the same honesty rules are
+in [docs/OUTREACH.md](OUTREACH.md) (drafts only, nothing
+posted or sent).
+
+## 13. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 109 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 118 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove
@@ -384,8 +414,10 @@ coordination throughput measured on your own machine, a worker
 registry that describes without granting trust, template runs
 recorded in the chain before they start, fifteen adversarial
 scenarios that attack those properties and report expected vs
-observed, and an earning engine whose quotes recompute and whose
-public revenue ledger honestly starts at zero.
+observed, an earning engine whose quotes recompute and whose
+public revenue ledger honestly starts at zero, and a sample
+self-audit report (section 12) whose findings, known gaps, and
+report hash you just recomputed yourself.
 
 It does not prove the 10,000 agents are 10,000 large models (they are
 lightweight registered agents; real model workers are batched and

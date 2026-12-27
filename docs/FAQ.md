@@ -219,6 +219,22 @@ pricing rationale, honest risks (including: no guaranteed
 income), and the launch plan: [EARNING.md](EARNING.md) and
 [LAUNCH.md](LAUNCH.md).
 
+## Where is the sample audit? Have you sold any audits yet?
+
+The sample is [SAMPLE_AUDIT.md](SAMPLE_AUDIT.md) (machine-readable
+twin `sample-audit.json`): Captain650 ran the Free Transparency
+Scan / Agent Audit Starter methodology on this repo itself —
+`python3 -m swarm650 audit` regenerates it. Verdict:
+pass-with-known-gaps, with the gaps named (CI not running on
+GitHub, dashboard not on GitHub Pages, no identity signing key,
+self-asserted seeded votes). No client is involved or invented.
+
+And no: zero orders, zero revenue so far, recorded in the public
+order book. Launch drafts live in [OUTREACH.md](OUTREACH.md) —
+drafts only, nothing posted or sent, no fake metrics and no
+guaranteed income. When revenue changes, the ledger changes
+first.
+
 ## What license?
 
 MIT. Open source, no hidden core — see [LICENSE](../LICENSE).

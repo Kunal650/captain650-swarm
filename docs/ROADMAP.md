@@ -29,6 +29,8 @@
 
 - [x] v1.2.0 Earning engine — `python3 -m swarm650 commerce offers|quote|revenue|orders` (validated public offer catalogue `commerce/offers.json`: free scan ₹0/$0, Agent Audit Starter ₹4,999/$99, Swarm Work Pack ₹9,999/$199, Transparency Audit Pro ₹49,999/$999, Assurance Retainer ₹24,999/mo/$499/mo, GitHub Sponsors; deterministic hash-verifiable quotes, not charges; privacy-safe order book with customers only as a salted hash; public revenue ledger `commerce/revenue-ledger.json` starting at zero, no fake sales; docs/EARNING.md + docs/LAUNCH.md 30-60-90 day plan)
 
+- [x] v1.3.0 Sample audit + outreach kit — `python3 -m swarm650 audit [--markdown]` (the Free Transparency Scan / Agent Audit Starter methodology run on this repo itself: 14 findings with severity, evidence commands and recommendations, verdict pass-with-known-gaps — CI not running, no Pages URL, no identity signing key, self-asserted seeded votes; `docs/SAMPLE_AUDIT.md` + `docs/sample-audit.json`, hash-verifiable, no invented client) and `docs/OUTREACH.md` (honest launch drafts for GitHub/X/LinkedIn/Indie Hackers/Product Hunt, permission-based DM/email templates, pricing one-pager, objection FAQ; drafts only, nothing posted or sent, revenue stated as zero)
+
 ## Post-1.0 (chosen by Captain650, open to board votes)
 
 - [ ] Publish the dashboard on GitHub Pages and get CI running (needs the workflows permission; neither is live yet — see docs/FAQ.md)

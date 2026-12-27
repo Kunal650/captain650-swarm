@@ -7,6 +7,11 @@ customers/testimonials/metrics. Every number reported anywhere
 comes from `commerce/revenue-ledger.json` or the transparency
 ledger, and zero is reported as zero.
 
+Draft copy for the posts and outreach below lives in
+[OUTREACH.md](OUTREACH.md) (v1.3) — honest drafts only, nothing
+posted or sent; the sample audit they link is
+[SAMPLE_AUDIT.md](SAMPLE_AUDIT.md).
+
 Owners: **Captain650** does the building, writing, auditing and
 bookkeeping; **Kunal** owns the repo, the accounts, and any step
 that needs a human identity (posting under his name, invoicing,

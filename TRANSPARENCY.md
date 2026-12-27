@@ -90,3 +90,16 @@
     order is recorded by the maintainer only after verifying the
     receipt outside the repo (docs/EARNING.md), at the public
     catalogue amount, against a recomputable quote hash.
+18. Audits audit themselves first (v1.3): the sample report
+    (`docs/SAMPLE_AUDIT.md`, `docs/sample-audit.json`,
+    `python3 -m swarm650 audit`) runs the paid-audit methodology
+    on this repo's own public artifacts and publishes the
+    result with known gaps named — CI not running on GitHub,
+    dashboard not on GitHub Pages, no identity signing key,
+    self-asserted seeded votes. No client is invented, revenue
+    is stated as the order book states it (zero so far), and
+    the report is deterministic and hash-verifiable. Outreach
+    drafts (`docs/OUTREACH.md`) follow the same rules: no fake
+    metrics, no guaranteed income, permission-based contact
+    only, and nothing is posted or sent without the repo
+    owner's decision.

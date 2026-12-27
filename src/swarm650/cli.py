@@ -7,6 +7,7 @@ from .release import verify_release, write_release
 from .board import Board, CHOICES, STATUSES
 from .reputation import reputation_report
 from .workers import LocalModelWorker
+from .audit import render_audit_markdown, run_audit
 from .benchmark import run_benchmark
 from .simulate import SCENARIO_NAMES, run_simulation
 from .export import write_export
@@ -311,6 +312,23 @@ def _main(argv=None):
     for cm_ in (cmr, cmol, cmorec, cmot):
         cm_.add_argument("--offers", default=DEFAULT_OFFERS)
         cm_.add_argument("--revenue", default=DEFAULT_REVENUE)
+    au = sub.add_parser("audit", help="sample/self-audit report: "
+                        "run the audit methodology on this repo's "
+                        "public artifacts (v1.3)")
+    au.add_argument("--root", default=".",
+                    help="repository root to audit; other paths "
+                         "are relative to it unless absolute")
+    au.add_argument("--agents", type=int, default=10000)
+    au.add_argument("--ledger", default="transparency/ledger.jsonl")
+    au.add_argument("--board", default="board/tasks.json")
+    au.add_argument("--registry", default=DEFAULT_REGISTRY)
+    au.add_argument("--templates", default=DEFAULT_TEMPLATES)
+    au.add_argument("--offers", default=DEFAULT_OFFERS)
+    au.add_argument("--revenue", default=DEFAULT_REVENUE)
+    au.add_argument("--manifest",
+                    default="transparency/release-manifest.json")
+    au.add_argument("--markdown", action="store_true",
+                    help="print the Markdown rendering instead of JSON")
     args = p.parse_args(argv)
     if args.cmd == "demo":
         print(json.dumps(Captain650(args.agents, args.ledger).run_goal(args.goal), indent=2))
@@ -572,4 +590,20 @@ def _main(argv=None):
             print(json.dumps({"error": str(exc)}), file=sys.stderr)
             return 2
         print(json.dumps(out, indent=2))
+    elif args.cmd == "audit":
+        try:
+            out = run_audit(root=args.root, agents=args.agents,
+                            ledger=args.ledger, board=args.board,
+                            registry=args.registry,
+                            templates=args.templates,
+                            offers=args.offers, revenue=args.revenue,
+                            manifest=args.manifest)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 2
+        if args.markdown:
+            print(render_audit_markdown(out), end="")
+        else:
+            print(json.dumps(out, indent=2))
+        return 1 if out["verdict"] == "fail" else 0
     return 0

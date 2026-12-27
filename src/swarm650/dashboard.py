@@ -1,7 +1,7 @@
 """Generate the public Captain650 Swarm dashboard (v0.2; board v0.5,
 reputation v0.6; benchmark/export pointers v0.8; worker registry and
 task templates v0.9; adversarial simulation v1.1; earning engine
-v1.2).
+v1.2; sample self-audit and outreach kit v1.3).
 
 Zero dependencies: reads the deterministic roster and the hash-chained
 transparency ledger, verifies the chain, and emits one self-contained
@@ -263,6 +263,23 @@ and honest risks: <span class="mono">docs/EARNING.md</span>;
 launch plan: <span class="mono">docs/LAUNCH.md</span>.</p>
 <table><tr><th>Offer</th><th>Name</th><th>INR</th><th>USD</th><th>Turnaround</th></tr>{offer_rows}</table>
 {revenue_html}</section>
+<section><h2>Sample audit and outreach kit</h2>
+<p>Sellable proof, honestly labelled: Captain650 ran the Free
+Transparency Scan / Agent Audit Starter methodology on this repo
+itself and published the result —
+<span class="mono">docs/SAMPLE_AUDIT.md</span> with its
+machine-readable twin <span class="mono">docs/sample-audit.json</span>,
+regenerable any time with <span class="mono">python3 -m swarm650
+audit</span> (JSON) or <span class="mono">audit --markdown</span>.
+No client is involved or invented, and the known gaps are named in
+the report: CI is not running on GitHub yet, this dashboard has no
+GitHub Pages URL yet, the release anchor is tamper evidence rather
+than an identity signature, and the seeded board votes are
+self-asserted. Launch drafts that follow the same rules — no fake
+metrics, no guaranteed income, revenue stated as zero so far,
+permission-based outreach only — live in
+<span class="mono">docs/OUTREACH.md</span>; they are drafts, and
+nothing has been posted or sent.</p></section>
 <section><h2>Transparency ledger</h2>
 <table><tr><th>#</th><th>Event</th><th>Hash</th></tr>{ledger_rows}</table>
 <p>Verify it yourself: <span class="mono">PYTHONPATH=src python3 -m swarm650 verify</span></p></section>

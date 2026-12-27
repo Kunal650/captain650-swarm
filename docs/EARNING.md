@@ -162,7 +162,12 @@ transparency apparatus exists to make embarrassing.
 
 ## Where this is going
 
-The 30-60-90 day launch plan — concrete, no-spam steps — is in
-[LAUNCH.md](LAUNCH.md). Progress is measured the only way this
+The sample audit ([SAMPLE_AUDIT.md](SAMPLE_AUDIT.md), generated
+by `python3 -m swarm650 audit`) is the methodology run on this
+repo itself, known gaps included — sellable proof with no
+invented client. The 30-60-90 day launch plan — concrete,
+no-spam steps — is in [LAUNCH.md](LAUNCH.md), and the matching
+launch drafts (drafts only, nothing posted or sent) are in
+[OUTREACH.md](OUTREACH.md). Progress is measured the only way this
 project measures anything: in public, in the ledger, starting
 from zero.

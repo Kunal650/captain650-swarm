@@ -1,0 +1,301 @@
+{
+  "format": "captain650-swarm-audit-report/1",
+  "version": "1.3.0",
+  "subject": {
+    "name": "Captain650 Swarm",
+    "root": ".",
+    "agents_audited": 10000,
+    "kind": "sample self-audit",
+    "note": "Captain650 auditing its own public artifacts with the Free Transparency Scan / Agent Audit Starter methodology (commerce/offers.json). No client is involved or invented; this is not a security certification and audits are advisory (docs/EARNING.md)."
+  },
+  "methodology": {
+    "offers": [
+      "free-scan",
+      "agent-audit-starter"
+    ],
+    "checks": [
+      "roster-determinism",
+      "ledger-chain",
+      "release-manifest",
+      "budget-caps",
+      "vote-integrity",
+      "adversarial-simulation",
+      "registry-and-templates",
+      "offers-quotes-revenue",
+      "reputation-replay",
+      "public-export",
+      "gap-ci-not-running",
+      "gap-dashboard-not-published",
+      "gap-no-identity-signing-key",
+      "gap-self-asserted-votes"
+    ],
+    "network_calls": 0,
+    "writes_to_public_state": false,
+    "note": "Every check is a runnable command against public artifacts; budget-cap, simulation and export checks run in throwaway state. Benchmarks are excluded (timings are not deterministic); docs/PERFORMANCE.md covers them."
+  },
+  "findings": [
+    {
+      "id": "roster-determinism",
+      "title": "Agent roster is deterministic and reproducible",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "agents": 10000,
+        "squads": 100,
+        "roles": 10,
+        "roster_sha256": "f5056ed9270e2eb7421b39dd44407525799d66be30bab3b6e3c661af9046496c",
+        "deterministic": true
+      },
+      "evidence_command": "python3 -m swarm650 agents --count 10000",
+      "recommendation": "None. The roster is a pure function of the seed; regenerate and compare the hash."
+    },
+    {
+      "id": "ledger-chain",
+      "title": "Transparency ledger hash chain is intact",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "valid": true,
+        "entries": 53
+      },
+      "evidence_command": "python3 -m swarm650 verify --ledger transparency/ledger.jsonl",
+      "recommendation": "None if valid. If invalid, treat every recorded decision as unproven until the break is explained; corrections are new entries, never edits."
+    },
+    {
+      "id": "release-manifest",
+      "title": "Shipped files match the ledger-anchored release manifest",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "valid": true,
+        "errors": [],
+        "manifest_version": "1.3.0",
+        "file_count": 68,
+        "test_count": 118
+      },
+      "evidence_command": "python3 -m swarm650 release --verify",
+      "recommendation": "None if valid. If invalid, the named files changed after the release anchor; regenerate the release or revert the change, in the open."
+    },
+    {
+      "id": "budget-caps",
+      "title": "Budget caps are hard and builders cannot approve their own work",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "small_budget": {
+          "accepted": false,
+          "completed_tasks": 2,
+          "planned_tasks": 8,
+          "spent_credits": 20,
+          "limit_credits": 20,
+          "stopped_reason": "budget_exceeded"
+        },
+        "full_budget": {
+          "accepted": true,
+          "completed_tasks": 8,
+          "planned_tasks": 8,
+          "spent_credits": 70,
+          "limit_credits": 100,
+          "approvals": 78,
+          "voters": 101
+        },
+        "workers_excluded_from_voters": true
+      },
+      "evidence_command": "python3 -m swarm650 work --goal \"Design a public AI research lab\" --budget 20 --ledger /tmp/audit.jsonl (then --budget 100 on a fresh ledger)",
+      "recommendation": "None if held. A cap that can be exceeded, or workers voting on their own results, breaks the core promise."
+    },
+    {
+      "id": "vote-integrity",
+      "title": "Board tallies match ledger vote events, one vote per person per goal",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "goals": 4,
+        "by_status": {
+          "voting": 4
+        },
+        "verified_votes": 0,
+        "self_asserted_votes": 4,
+        "board_events_in_ledger": 15,
+        "mismatches": []
+      },
+      "evidence_command": "python3 -m swarm650 board list",
+      "recommendation": "None if tallies agree. A mismatch means the board and the ledger tell different stories; trust neither until reconciled in public."
+    },
+    {
+      "id": "adversarial-simulation",
+      "title": "Adversarial scenarios fail to break the safety properties",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "summary": {
+          "total": 15,
+          "held": 15,
+          "failed": 0
+        },
+        "all_held": true,
+        "seed": "captain650"
+      },
+      "evidence_command": "python3 -m swarm650 simulate",
+      "recommendation": "None if all held. Any failed scenario is a live counterexample to a safety claim; fix the code or retract the claim."
+    },
+    {
+      "id": "registry-and-templates",
+      "title": "Worker registry and task templates validate (secrets scan included)",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "workers": [
+          "local-model",
+          "mock"
+        ],
+        "templates": [
+          "audit-checklist",
+          "code-review",
+          "doc-draft",
+          "research-brief",
+          "test-plan"
+        ]
+      },
+      "evidence_command": "python3 -m swarm650 registry validate && python3 -m swarm650 template list",
+      "recommendation": "None. A listing grants no trust and loads no code; keep secrets out of both files."
+    },
+    {
+      "id": "offers-quotes-revenue",
+      "title": "Offer catalogue validates, quotes recompute, revenue is public",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "offers": [
+          "agent-audit-starter",
+          "assurance-retainer",
+          "free-scan",
+          "github-sponsors",
+          "swarm-work-pack",
+          "transparency-audit-pro"
+        ],
+        "sample_quote": {
+          "offer_id": "agent-audit-starter",
+          "currency": "INR",
+          "total": 4999,
+          "issued_on": "2026-12-27",
+          "quote_sha256": "6342ed301edac350ee8a9643862b6df594b11d9c7f07cf300b4abedbaf7f3774",
+          "hash_recomputes": true
+        },
+        "orders": 0,
+        "revenue": {
+          "INR": {
+            "gross": 0,
+            "refunds": 0,
+            "net": 0
+          },
+          "USD": {
+            "gross": 0,
+            "refunds": 0,
+            "net": 0
+          }
+        }
+      },
+      "evidence_command": "python3 -m swarm650 commerce offers --validate && python3 -m swarm650 commerce revenue",
+      "recommendation": "None if the quote hash recomputes. Revenue is whatever the order book says \u2014 zero is reported as zero, never rounded up into a story."
+    },
+    {
+      "id": "reputation-replay",
+      "title": "Earned reputation replays deterministically from the ledger",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "agents_with_track_record": 8,
+        "top_earned_score": 92
+      },
+      "evidence_command": "python3 -m swarm650 reputation --top 3",
+      "recommendation": "None. Scores are a pure function of ledger outcomes; there is no hidden reputation database."
+    },
+    {
+      "id": "public-export",
+      "title": "Public state exports deterministically and refuses secrets-shaped fields",
+      "status": "pass",
+      "severity": "info",
+      "observed": {
+        "files": [
+          "board_goals.csv",
+          "export.json",
+          "ledger_events.csv",
+          "reputation_leaders.csv",
+          "roster_roles.csv",
+          "roster_squads.csv"
+        ],
+        "ledger_entries": 53,
+        "ledger_valid": true,
+        "board_goals": 4
+      },
+      "evidence_command": "python3 -m swarm650 export --out /tmp/swarm650-export",
+      "recommendation": "None if valid. Export twice and diff: identical bytes or it is not deterministic."
+    },
+    {
+      "id": "gap-ci-not-running",
+      "title": "CI is not running on GitHub",
+      "status": "known-gap",
+      "severity": "medium",
+      "observed": {
+        "workflow_file_present_locally": true,
+        "workflow_in_release_manifest": false,
+        "note": "The audit makes no network call. Project docs (docs/FAQ.md) state the workflow file cannot be pushed with the current GitHub App permissions (no workflows permission), so no CI runs on GitHub and the file is excluded from the manifest."
+      },
+      "evidence_command": "docs/FAQ.md (Is the dashboard live on GitHub Pages? Is CI running?)",
+      "recommendation": "Repo owner: grant workflows permission or add .github/workflows/ci.yml manually, then include it in the release manifest. Until then, tests are run locally and the count is anchored in the manifest."
+    },
+    {
+      "id": "gap-dashboard-not-published",
+      "title": "Dashboard has no public GitHub Pages URL",
+      "status": "known-gap",
+      "severity": "low",
+      "observed": {
+        "dashboard_file_present": true,
+        "public_url": null,
+        "note": "The audit makes no network call. Project docs (docs/FAQ.md) state GitHub Pages is not enabled, so docs/index.html is Pages-ready but unpublished."
+      },
+      "evidence_command": "docs/FAQ.md (Is the dashboard live on GitHub Pages? Is CI running?)",
+      "recommendation": "Repo owner: enable GitHub Pages from docs/. Until then, regenerate and open docs/index.html locally."
+    },
+    {
+      "id": "gap-no-identity-signing-key",
+      "title": "Release anchor is tamper evidence, not an identity signature",
+      "status": "known-gap",
+      "severity": "low",
+      "observed": {
+        "signature_type": "ledger-hash-chain",
+        "note": "There is no private signing key yet; trust comes from the public ledger history. Ledger truncation/full rewrite are caught only against an anchored head/count (verify --expect-head)."
+      },
+      "evidence_command": "python3 -m swarm650 release --verify",
+      "recommendation": "Add an Ed25519 signing key over the existing manifest hash (roadmap); the format already has the plug-in point."
+    },
+    {
+      "id": "gap-self-asserted-votes",
+      "title": "Seeded board votes are self-asserted, not verified identity",
+      "status": "known-gap",
+      "severity": "low",
+      "observed": {
+        "verified_votes": 0,
+        "self_asserted_votes": 4,
+        "note": "Self-asserted IDs prove a vote was recorded, not who the voter is. GitHub-verified votes (board import-vote) are tallied separately; tallies are a public signal, not an election."
+      },
+      "evidence_command": "python3 -m swarm650 board list",
+      "recommendation": "Use github-verified votes for decisions that need identity; keep the two kinds tallied separately."
+    }
+  ],
+  "summary": {
+    "total": 14,
+    "pass": 10,
+    "fail": 0,
+    "known_gaps": 4,
+    "open_by_severity": {
+      "low": 3,
+      "medium": 1,
+      "high": 0
+    }
+  },
+  "verdict": "pass-with-known-gaps",
+  "note": "Deterministic for a given tree and agent count (no timestamps or timings). report_sha256 is the SHA-256 of this report's canonical JSON with the hash field excluded. A sample shipped in the repo describes the tree at generation time; the release anchor appended afterwards grows the ledger by one entry.",
+  "report_sha256": "1ca22210dce6044f34173ec7fb1c3fefbdac49f6e7ab0dc77db9c5160b505493"
+}
