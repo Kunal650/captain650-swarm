@@ -42,6 +42,9 @@ PYTHONPATH=src python3 -m swarm650 intake validate --record intake.json
 PYTHONPATH=src python3 -m swarm650 audit
 PYTHONPATH=src python3 -m swarm650 audit --markdown
 PYTHONPATH=src python3 -m swarm650 audit --target /path/to/your-agent-repo
+PYTHONPATH=src python3 -m swarm650 audit --target /path/to/your-agent-repo --html > scan.html
+PYTHONPATH=src python3 -m swarm650 audit --target /path/to/your-agent-repo --badge > scan-badge.svg
+PYTHONPATH=src python3 -m swarm650 audit --target /path/to/your-agent-repo --sarif > scan.sarif
 PYTHONPATH=src python3 -m swarm650 dashboard
 PYTHONPATH=src python3 -m swarm650 registry list
 PYTHONPATH=src python3 -m swarm650 registry select --role researcher --budget 100
@@ -97,7 +100,7 @@ runbook: inquiry to refund, exact commands),
 
 ## Status
 
-v1.7.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
+v1.8.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
 landing page + dashboard (`docs/index.html`, regenerate with
 `python3 -m swarm650 dashboard`; live on GitHub Pages at
 [kunal650.github.io/captain650-swarm](https://kunal650.github.io/captain650-swarm/),
@@ -157,7 +160,17 @@ reported by location only — values never echoed, committed
 `.env`, transparency log, dependency manifest, TODO density,
 large binaries, prompt/tool/budget/human-approval
 observations; no target code executed, symlinks never
-followed). CI is running on GitHub
+followed), and client-deliverable renderings of any audit report
+(v1.8): `--html` (standalone accessible HTML, inline CSS, no
+JavaScript or external assets, every target-derived string
+escaped), `--badge` (shields-style SVG stating the verdict and
+counts only — never "certified" or "secure"), and `--sarif`
+(SARIF 2.1.0 for the GitHub Security tab, non-pass findings as
+results with `file:line` locations where observed). Badge
+snippet for a scanned repo's README:
+`![transparency scan](scan-badge.svg)` after generating the SVG
+with `audit --target . --badge > scan-badge.svg` — regenerate it
+when the tree changes; it is a snapshot, not a live claim. CI is running on GitHub
 (`.github/workflows/ci.yml` added via the web UI on 2026-12-27,
 run #1 started; live runs at
 [github.com/Kunal650/captain650-swarm/actions](https://github.com/Kunal650/captain650-swarm/actions))

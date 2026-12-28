@@ -166,3 +166,12 @@
     `fail` is reserved for secret-shaped strings or a
     committed `.env`, and the scan is advisory, not a security
     certification.
+23. Scan deliverables do not overclaim (v1.8): the HTML report
+    is a standalone file (inline CSS, no JavaScript, no external
+    assets or trackers) with every target-derived string escaped,
+    so a hostile path in a scanned tree cannot inject markup; the
+    SVG badge states only "transparency scan: <verdict>" with
+    pass/gap/fail counts — never "certified" or "secure" — and is
+    a snapshot the owner regenerates; the SARIF export carries
+    non-pass findings with locations and no secret values (none
+    exist in the report to carry).

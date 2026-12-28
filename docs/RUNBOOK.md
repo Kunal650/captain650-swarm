@@ -86,7 +86,23 @@ there is little to audit yet, and available on request.
    ```bash
    PYTHONPATH=src python3 -m swarm650 audit \
        --target /path/to/client-checkout --markdown
+   PYTHONPATH=src python3 -m swarm650 audit \
+       --target /path/to/client-checkout --html > scan.html
+   PYTHONPATH=src python3 -m swarm650 audit \
+       --target /path/to/client-checkout --badge > scan-badge.svg
+   PYTHONPATH=src python3 -m swarm650 audit \
+       --target /path/to/client-checkout --sarif > scan.sarif
    ```
+
+   Deliverables (v1.8): send the HTML report (standalone,
+   accessible, no JavaScript or external assets, target-derived
+   strings escaped) or the Markdown; offer the SVG badge for
+   their README (`![transparency scan](scan-badge.svg)` — it
+   states the verdict and counts only, never "certified" or
+   "secure", and is a snapshot to regenerate when the tree
+   changes); the SARIF file uploads to their GitHub Security tab
+   (`github/codeql-action/upload-sarif`) so non-pass findings
+   appear as code-scanning alerts with `file:line` locations.
 
    The target audit (v1.7) is read-only and offline: it never
    executes client code, never follows symlinks, and reports

@@ -247,6 +247,11 @@ offline, deterministic; secret-shaped strings are reported by
 target code is executed and symlinks are never followed). It
 is a pattern scan, not a security certification: a mention of
 "budget" proves the word exists, not that a cap is enforced.
+Since v1.8.0 the report also renders as a standalone HTML page
+(`--html`, inline CSS, no JavaScript/trackers, target-derived
+strings escaped), an SVG badge (`--badge`, verdict and counts
+only — it never says "certified" or "secure"), and SARIF 2.1.0
+(`--sarif`) for the GitHub Security tab.
 
 And no: zero orders, zero revenue so far, recorded in the public
 order book. The launch announcement is posted as

@@ -4,6 +4,28 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v1.8.0 — Client-deliverable scan renderings: HTML, badge, SARIF
+
+- `python3 -m swarm650 audit [--target DIR] --html|--badge|--sarif`
+  (additive, mutually exclusive with `--markdown`; exit codes
+  unchanged: 0 unless verdict `fail`, then 1). `--html` prints a
+  standalone accessible HTML report — inline CSS only, no
+  JavaScript, no external assets or trackers — with verdict,
+  severity summary, findings table, evidence/recommendations,
+  honest limits and the report hash; every target-derived string
+  is HTML-escaped (tested with a malicious directory/file name).
+  `--badge` prints a shields-style SVG badge stating
+  "transparency scan: <verdict>" with pass/gap/fail counts only —
+  never "certified" or "secure"; README snippet:
+  `![transparency scan](scan-badge.svg)`. `--sarif` prints SARIF
+  2.1.0 for the GitHub Security tab: rules for every finding,
+  non-pass findings as results (`error`/`warning`/`note` by
+  severity) with `file:line` locations where observed and no
+  secret values. All renderings deterministic; new module
+  `swarm650.audit_render`. Revenue still zero; no client invented.
+- API.md, AUDIT.md, README, FAQ, RUNBOOK, EARNING, ROADMAP and
+  TRANSPARENCY (point 23) updated; dashboard regenerated. 153 tests.
+
 ## v1.7.0 — Target audit: the free scan runs on client repos
 
 - `python3 -m swarm650 audit --target DIR` (additive; the

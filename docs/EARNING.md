@@ -177,7 +177,10 @@ Since v1.7 the free scan runs on the client's own checkout
 (`python3 -m swarm650 audit --target DIR`): read-only, offline,
 deterministic, secret values never echoed — the one-page scan
 is generated from evidence, then read honestly (observations,
-not enforcement claims) before delivery. Since v1.5 the front
+not enforcement claims) before delivery. Since v1.8 the scan
+delivers as a standalone HTML report, an SVG verdict badge for
+the client's README (counts only, no certification claim), and
+SARIF 2.1.0 for their GitHub Security tab. Since v1.5 the front
 door is formalised: a client intake kit
 (`python3 -m swarm650 intake template|validate` — non-sensitive
 scoping facts only, secrets/PII-shaped fields rejected in code,

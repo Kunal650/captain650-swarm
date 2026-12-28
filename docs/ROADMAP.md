@@ -39,6 +39,8 @@
 
 - [x] v1.7.0 Target audit — `python3 -m swarm650 audit --target DIR` makes the free Transparency Scan real for client repos: 14 read-only offline deterministic pattern checks on any local directory (docs/CI/tests, secret-shaped strings by location only, committed `.env`, transparency log, dependency manifest, TODO density, large binaries, prompt/tool/budget/human-approval observations), no target code executed, symlinks never followed, caps noted; JSON + Markdown in the audit report format
 
+- [x] v1.8.0 Client-deliverable scan renderings — `audit [--target DIR] --html|--badge|--sarif`: standalone accessible HTML report (inline CSS, no JavaScript/external assets, target-derived strings escaped), shields-style SVG badge (verdict + counts only, never "certified"/"secure"), SARIF 2.1.0 for the GitHub Security tab (non-pass findings as results, `file:line` locations where observed, no secret values); deterministic, exit codes unchanged
+
 ## Post-1.0 (chosen by Captain650, open to board votes)
 
 - [x] Publish the dashboard on GitHub Pages and get CI running — done 2026-12-27 (Pages live at kunal650.github.io/captain650-swarm; CI workflow added via web UI, run #1 started; see docs/PAGES.md)

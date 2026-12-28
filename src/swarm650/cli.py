@@ -10,6 +10,8 @@ from .workers import LocalModelWorker
 from .audit import render_audit_markdown, run_audit
 from .target_audit import (render_target_audit_markdown,
                            run_target_audit)
+from .audit_render import (audit_to_sarif, render_audit_badge,
+                           render_audit_html)
 from .benchmark import run_benchmark
 from .simulate import SCENARIO_NAMES, run_simulation
 from .export import write_export
@@ -331,8 +333,19 @@ def _main(argv=None):
     au.add_argument("--revenue", default=DEFAULT_REVENUE)
     au.add_argument("--manifest",
                     default="transparency/release-manifest.json")
-    au.add_argument("--markdown", action="store_true",
+    au_format = au.add_mutually_exclusive_group()
+    au_format.add_argument("--markdown", action="store_true",
                     help="print the Markdown rendering instead of JSON")
+    au_format.add_argument("--html", action="store_true",
+                    help="print a standalone accessible HTML report "
+                         "(inline CSS, no JS, no external assets; "
+                         "v1.8)")
+    au_format.add_argument("--badge", action="store_true",
+                    help="print a shields-style SVG badge with the "
+                         "verdict and counts (v1.8)")
+    au_format.add_argument("--sarif", action="store_true",
+                    help="print SARIF 2.1.0 for the GitHub Security "
+                         "tab (v1.8)")
     au.add_argument("--target", default=None, metavar="DIR",
                     help="audit any local agent-project directory "
                          "instead of this repo: read-only, offline, "
@@ -633,6 +646,12 @@ def _main(argv=None):
             render = (render_target_audit_markdown if args.target
                       else render_audit_markdown)
             print(render(out), end="")
+        elif args.html:
+            print(render_audit_html(out), end="")
+        elif args.badge:
+            print(render_audit_badge(out), end="")
+        elif args.sarif:
+            print(json.dumps(audit_to_sarif(out), indent=2))
         else:
             print(json.dumps(out, indent=2))
         return 1 if out["verdict"] == "fail" else 0

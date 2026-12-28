@@ -1,6 +1,6 @@
 {
   "format": "captain650-swarm-audit-report/1",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "subject": {
     "name": "Captain650 Swarm",
     "root": ".",
@@ -56,7 +56,7 @@
       "severity": "info",
       "observed": {
         "valid": true,
-        "entries": 57
+        "entries": 58
       },
       "evidence_command": "python3 -m swarm650 verify --ledger transparency/ledger.jsonl",
       "recommendation": "None if valid. If invalid, treat every recorded decision as unproven until the break is explained; corrections are new entries, never edits."
@@ -69,9 +69,9 @@
       "observed": {
         "valid": true,
         "errors": [],
-        "manifest_version": "1.7.0",
-        "file_count": 77,
-        "test_count": 147
+        "manifest_version": "1.8.0",
+        "file_count": 79,
+        "test_count": 153
       },
       "evidence_command": "python3 -m swarm650 release --verify",
       "recommendation": "None if valid. If invalid, the named files changed after the release anchor; regenerate the release or revert the change, in the open."
@@ -225,7 +225,7 @@
           "roster_roles.csv",
           "roster_squads.csv"
         ],
-        "ledger_entries": 57,
+        "ledger_entries": 58,
         "ledger_valid": true,
         "board_goals": 4
       },
@@ -298,5 +298,5 @@
   },
   "verdict": "pass-with-known-gaps",
   "note": "Deterministic for a given tree and agent count (no timestamps or timings). report_sha256 is the SHA-256 of this report's canonical JSON with the hash field excluded. A sample shipped in the repo describes the tree at generation time; the release anchor appended afterwards grows the ledger by one entry.",
-  "report_sha256": "f176443b6a9e2be94cbdddf054ffa79b5d8f6a17b52bc640efef3f476d0325c2"
+  "report_sha256": "4b09d825e23c4d860d0dc15b32768f6c0e09e5a5f5190a40e73c4c8ae4b32a47"
 }

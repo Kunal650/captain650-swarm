@@ -338,3 +338,18 @@ signing key, self-asserted seeded votes). The dashboard links the
 live Pages URL, the Actions page, and launch issue #1; its
 external-URL allowlist is `github.com/Kunal650` plus its own
 `kunal650.github.io/captain650-swarm` address.
+
+## Target audit and scan renderings (v1.7–v1.8)
+
+`src/swarm650/target_audit.py` runs the free Transparency Scan on
+any local directory: read-only, offline, deterministic pattern
+checks, no target code executed, symlinks never followed, secret
+values never copied into the report. `src/swarm650/audit_render.py`
+renders either audit report (self or target) three ways for
+clients: standalone accessible HTML (inline CSS, no JavaScript
+or external assets, all report-derived strings escaped), a
+shields-style SVG badge (verdict and counts only, no
+certification claim), and SARIF 2.1.0 for the GitHub Security
+tab (non-pass findings as results, locations where observed).
+Renderings are pure functions of the report dict, so they inherit
+its determinism and its honest limits.

@@ -1,4 +1,4 @@
-# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0/v1.5.0/v1.7.0 additions marked; v1.6.0 truth update, no API change)
+# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0/v1.5.0/v1.7.0/v1.8.0 additions marked; v1.6.0 truth update, no API change)
 
 This document is the contract. It lists every CLI command, its flags
 and defaults, what it writes, the JSON formats it reads and writes,
@@ -6,7 +6,8 @@ and the exit codes — verified against the v1.0.0 code by running the
 commands, with v1.1.0 additions (`simulate`, anchored `verify`)
 v1.2.0 additions (`commerce`), v1.3.0 additions (`audit`),
 v1.4.0 additions (`dashboard --sample-audit`), and v1.5.0
-additions (`intake`), and v1.7.0 additions (`audit --target`)
+additions (`intake`), v1.7.0 additions (`audit --target`), and
+v1.8.0 additions (`audit --html|--badge|--sarif`)
 verified the same way. If this document and the code disagree, that is a bug:
 propose it on the board.
 
@@ -342,7 +343,7 @@ payment, collects card data, or makes a network call.
   transitions exit `2` and change nothing. Notes are public and
   PII/secrets-scanned.
 
-### `audit [--root .] [--agents 10000] [--ledger PATH] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH] [--manifest PATH] [--markdown] [--target DIR]` (v1.3; `--target` v1.7)
+### `audit [--root .] [--agents 10000] [--ledger PATH] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH] [--manifest PATH] [--markdown|--html|--badge|--sarif] [--target DIR]` (v1.3; `--target` v1.7; renderings v1.8)
 
 Sample/self-audit report (Audit report format below): runs the
 Free Transparency Scan / Agent Audit Starter methodology on this
@@ -365,7 +366,18 @@ makes no network call). Deterministic for
 a given tree and agent count (no timestamps/timings).
 `--markdown` prints the Markdown rendering
 (`docs/SAMPLE_AUDIT.md` is that rendering for the shipped
-sample) instead of JSON. Exit `0` unless a finding fails
+sample) instead of JSON. Since v1.8.0, mutually exclusive
+renderings of the same report (self-audit or `--target`):
+`--html` prints a standalone accessible HTML report (inline CSS
+only, no JavaScript, no external assets/trackers; every
+report-derived string HTML-escaped; verdict, severity summary,
+findings table, evidence, honest limits, report hash);
+`--badge` prints a shields-style SVG badge
+("transparency scan: <verdict> · N pass · N gaps · N fail" —
+counts only, never "certified"/"secure"; README snippet
+`![transparency scan](scan-badge.svg)`); `--sarif` prints SARIF
+2.1.0 (see Audit renderings below). All deterministic; exit
+codes unchanged. Exit `0` unless a finding fails
 (`1`); known gaps do not fail the audit; `--agents` below 100
 exits `2`. A broken tree produces `fail` findings, not a crash.
 
@@ -389,7 +401,8 @@ caps (512 KiB per file, 5,000 files, 64 MiB read) are noted in
 the `target-scan-coverage` finding when hit. `fail` is reserved
 for secret-shaped strings or a committed `.env`; missing
 docs/tests/CI are `known-gap`s. `--markdown` prints the scan
-rendering. Exit `0` unless the verdict is `fail` (`1`); a
+rendering; `--html`/`--badge`/`--sarif` render it as above.
+Exit `0` unless the verdict is `fail` (`1`); a
 non-directory target exits `2`.
 
 ### `intake …` (v1.5)
@@ -641,6 +654,28 @@ finding IDs are `target-docs`, `target-ci`, `target-tests`,
 `target-budget-limits`, `target-human-approval`,
 `target-scan-coverage`.
 
+### Audit renderings (v1.8)
+
+`--html`: standalone HTML document (see command above); no JSON
+format is promised for it, but it always carries the verdict,
+summary counts, every finding ID/status/severity, the honest
+limits text and `report_sha256`. `--badge`: SVG image; the
+visible text is exactly `transparency scan` and
+`<verdict> · <pass> pass · <known_gaps> gaps · <fail> fail`.
+`--sarif`: SARIF 2.1.0 log — `{"$schema", "version": "2.1.0",
+"runs": [{"tool": {"driver": {"name": "Captain650 Swarm
+Transparency Scan", "version", "informationUri", "rules":
+[one per finding: id, descriptions, help = recommendation,
+default level by severity]}}, "results": [non-pass findings
+only: ruleId, kind `fail`|`review`, level
+`error`|`warning`|`note`, message, partialFingerprints
+(report hash + finding id), locations with `file:line` where
+observed (secret hits, `.env` files, large binaries),
+properties], "properties": {verdict, summary, report_sha256,
+note}}]}`. Upload to the GitHub Security tab with
+`github/codeql-action/upload-sarif`. No secret values exist in
+the report, so none appear in any rendering.
+
 ### Intake (`captain650-swarm-intake/1`, v1.5)
 
 Input to `intake validate`; output of `intake template`. Fields
@@ -715,6 +750,7 @@ raises `ValueError`):
 - `swarm650.intake` (v1.5): `intake_template`, `validate_intake`, `summarize_intake(intake, offers_path=...)`, `intake_hash`, `INTAKE_FORMAT`, `INTAKE_SUMMARY_FORMAT`, `REQUESTABLE_OFFERS`, `INTENTS`, `TEAM_SIZES`, `AGENT_STACKS`, `MATERIAL_KINDS`, `RECORDS_TODAY`, `BUDGET_CONTROLS`, `TIMELINES`
 - `swarm650.audit` (v1.3): `run_audit(root='.', agents=10000, ledger=..., board=..., registry=..., templates=..., offers=..., revenue=..., manifest=...)`, `render_audit_markdown`, `report_hash`, `verify_audit_report`, `AUDIT_FORMAT`
 - `swarm650.target_audit` (v1.7): `run_target_audit(target)`, `render_target_audit_markdown`
+- `swarm650.audit_render` (v1.8): `render_audit_html(report)`, `render_audit_badge(report)`, `audit_to_sarif(report)`
 - `swarm650.dashboard`: `render_dashboard`, `write_dashboard`
 - `swarm650.cli`: `main(argv=None) -> int` (the exit codes above)
 
