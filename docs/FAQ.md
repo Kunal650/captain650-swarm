@@ -240,7 +240,13 @@ pass-with-known-gaps (12 pass, 0 fail, 2 known gaps since
 v1.6.0), with the gaps named (no identity signing key,
 self-asserted seeded votes; CI and Pages are pass findings with
 live status maintainer-reported). No client is involved or
-invented.
+invented. Since v1.7.0 the same scan runs on any local
+checkout: `python3 -m swarm650 audit --target DIR` (read-only,
+offline, deterministic; secret-shaped strings are reported by
+`file:line` and pattern kind only, values never echoed; no
+target code is executed and symlinks are never followed). It
+is a pattern scan, not a security certification: a mention of
+"budget" proves the word exists, not that a cap is enforced.
 
 And no: zero orders, zero revenue so far, recorded in the public
 order book. The launch announcement is posted as

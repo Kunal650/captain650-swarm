@@ -80,10 +80,24 @@ there is little to audit yet, and available on request.
        --quote-sha256 <hash-from-the-quote> --status quoted
    ```
 
-3. Run the audit methodology on the shared material
-   (`python3 -m swarm650 audit` is the same methodology on this
-   repo; [SAMPLE_AUDIT.md](SAMPLE_AUDIT.md) is the published
-   sample). Deliver the one-page report: what is recorded, what
+3. Run the scan on the client's checkout — with their
+   permission, on material they choose to share:
+
+   ```bash
+   PYTHONPATH=src python3 -m swarm650 audit \
+       --target /path/to/client-checkout --markdown
+   ```
+
+   The target audit (v1.7) is read-only and offline: it never
+   executes client code, never follows symlinks, and reports
+   secret-shaped strings by `file:line` and pattern kind only —
+   values are never copied into the report, so the report is
+   safe to share back. (`python3 -m swarm650 audit` without
+   `--target` is the sample self-audit on this repo;
+   [SAMPLE_AUDIT.md](SAMPLE_AUDIT.md) is the published sample.)
+   Read the scan as observations, not verdicts on enforcement:
+   a budget mention is not a hard cap, and absence in scanned
+   text may mean hosted config — say so in the delivery. Deliver the one-page report: what is recorded, what
    is invisible, what to fix first, and an honest verdict on
    whether a paid audit would add anything — including "no".
 4. Mark it delivered:

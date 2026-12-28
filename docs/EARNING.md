@@ -173,7 +173,12 @@ issue #1; the rest remain drafts)
 project measures anything: in public, in the ledger, starting
 from zero.
 
-Since v1.5 the front door is formalised: a client intake kit
+Since v1.7 the free scan runs on the client's own checkout
+(`python3 -m swarm650 audit --target DIR`): read-only, offline,
+deterministic, secret values never echoed — the one-page scan
+is generated from evidence, then read honestly (observations,
+not enforcement claims) before delivery. Since v1.5 the front
+door is formalised: a client intake kit
 (`python3 -m swarm650 intake template|validate` — non-sensitive
 scoping facts only, secrets/PII-shaped fields rejected in code,
 deterministic suggested offer with exact quote inputs, local

@@ -1,4 +1,4 @@
-# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0/v1.5.0 additions marked; v1.6.0 truth update, no API change)
+# Public API and stability promise (v1.0.0; v1.1.0/v1.2.0/v1.3.0/v1.4.0/v1.5.0/v1.7.0 additions marked; v1.6.0 truth update, no API change)
 
 This document is the contract. It lists every CLI command, its flags
 and defaults, what it writes, the JSON formats it reads and writes,
@@ -6,7 +6,8 @@ and the exit codes — verified against the v1.0.0 code by running the
 commands, with v1.1.0 additions (`simulate`, anchored `verify`)
 v1.2.0 additions (`commerce`), v1.3.0 additions (`audit`),
 v1.4.0 additions (`dashboard --sample-audit`), and v1.5.0
-additions (`intake`) verified the same way. If this document and the code disagree, that is a bug:
+additions (`intake`), and v1.7.0 additions (`audit --target`)
+verified the same way. If this document and the code disagree, that is a bug:
 propose it on the board.
 
 ## Invocation and conventions
@@ -341,7 +342,7 @@ payment, collects card data, or makes a network call.
   transitions exit `2` and change nothing. Notes are public and
   PII/secrets-scanned.
 
-### `audit [--root .] [--agents 10000] [--ledger PATH] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH] [--manifest PATH] [--markdown]` (v1.3)
+### `audit [--root .] [--agents 10000] [--ledger PATH] [--board PATH] [--registry PATH] [--templates PATH] [--offers PATH] [--revenue PATH] [--manifest PATH] [--markdown] [--target DIR]` (v1.3; `--target` v1.7)
 
 Sample/self-audit report (Audit report format below): runs the
 Free Transparency Scan / Agent Audit Starter methodology on this
@@ -367,6 +368,29 @@ a given tree and agent count (no timestamps/timings).
 sample) instead of JSON. Exit `0` unless a finding fails
 (`1`); known gaps do not fail the audit; `--agents` below 100
 exits `2`. A broken tree produces `fail` findings, not a crash.
+
+With `--target DIR` (v1.7) the same command runs the Free
+Transparency Scan on any local agent-project directory instead
+(other audit options are ignored): 14 read-only, offline,
+deterministic pattern checks — README/license/security/
+contributing presence, CI workflow presence, tests presence,
+secret-shaped strings (reported as `file:line` + pattern kind,
+the value is never copied into the report; obvious placeholders
+are not flagged), committed `.env` files (`.env.example` etc.
+are not flagged), transparency/audit-log presence, dependency
+manifest presence, TODO/FIXME density, large binary files, and
+agent-relevant observations (prompt/system material, tool/
+function definitions, budget/rate-limit mentions, human-approval
+mentions — phrased as observations, not judgments). No target
+code is executed, no network call is made, symlinks are never
+followed (nothing outside the target can be read), `.git`/
+`node_modules`/virtualenvs are skipped, and file/count/total
+caps (512 KiB per file, 5,000 files, 64 MiB read) are noted in
+the `target-scan-coverage` finding when hit. `fail` is reserved
+for secret-shaped strings or a committed `.env`; missing
+docs/tests/CI are `known-gap`s. `--markdown` prints the scan
+rendering. Exit `0` unless the verdict is `fail` (`1`); a
+non-directory target exits `2`.
 
 ### `intake …` (v1.5)
 
@@ -605,7 +629,17 @@ SHA-256 of the report's canonical JSON with the hash field
 excluded. The shipped sample is `docs/sample-audit.json` with
 Markdown twin `docs/SAMPLE_AUDIT.md`; a sample describes the
 tree at generation time (the release anchor appended afterwards
-grows the ledger by one entry).
+grows the ledger by one entry). The `--target` variant (v1.7)
+uses the same format and summary/verdict rules; `subject` is
+`{name, kind, note}` (directory base name only, no machine
+paths), `methodology` adds `executes_target_code: false`, and
+finding IDs are `target-docs`, `target-ci`, `target-tests`,
+`target-secrets`, `target-env-files`,
+`target-transparency-log`, `target-dependency-manifest`,
+`target-todo-density`, `target-large-binaries`,
+`target-agent-prompts`, `target-agent-tools`,
+`target-budget-limits`, `target-human-approval`,
+`target-scan-coverage`.
 
 ### Intake (`captain650-swarm-intake/1`, v1.5)
 
@@ -680,6 +714,7 @@ raises `ValueError`):
 - `swarm650.commerce` (v1.2): `load_offers`, `validate_offers`, `list_offers`, `get_offer`, `make_quote`, `verify_quote`, `quote_hash`, `load_revenue`, `validate_revenue`, `revenue_summary`, `OrderBook(revenue_path, offers_path)` with `record`, `transition`, `list`, `summary`, `save`; `assert_no_pii`, `CURRENCIES`, `ORDER_STATUSES`, `TRANSITIONS`
 - `swarm650.intake` (v1.5): `intake_template`, `validate_intake`, `summarize_intake(intake, offers_path=...)`, `intake_hash`, `INTAKE_FORMAT`, `INTAKE_SUMMARY_FORMAT`, `REQUESTABLE_OFFERS`, `INTENTS`, `TEAM_SIZES`, `AGENT_STACKS`, `MATERIAL_KINDS`, `RECORDS_TODAY`, `BUDGET_CONTROLS`, `TIMELINES`
 - `swarm650.audit` (v1.3): `run_audit(root='.', agents=10000, ledger=..., board=..., registry=..., templates=..., offers=..., revenue=..., manifest=...)`, `render_audit_markdown`, `report_hash`, `verify_audit_report`, `AUDIT_FORMAT`
+- `swarm650.target_audit` (v1.7): `run_target_audit(target)`, `render_target_audit_markdown`
 - `swarm650.dashboard`: `render_dashboard`, `write_dashboard`
 - `swarm650.cli`: `main(argv=None) -> int` (the exit codes above)
 

@@ -7,9 +7,10 @@ benchmarks, public data exports, the worker registry, the
 task templates, the end-to-end example, the adversarial
 simulation, the earning engine (offers, quotes, public
 revenue), the sample self-audit report, the landing page, and
-the client intake kit
+the client intake kit, and the
+target audit that scans any local directory
 yourself in about five minutes. Every expected output below
-was produced by running these exact commands against v1.6.0.
+was produced by running these exact commands against v1.7.0.
 
 ```bash
 git clone https://github.com/Kunal650/captain650-swarm
@@ -56,11 +57,11 @@ There are no hidden agents: the roster is a pure function of the seed.
 python3 -m swarm650 verify --ledger transparency/ledger.jsonl
 ```
 
-Expected at v1.6.0 (the count grows with later versions; `valid` is
+Expected at v1.7.0 (the count grows with later versions; `valid` is
 the invariant):
 
 ```json
-{"valid": true, "entries": 56}
+{"valid": true, "entries": 57}
 ```
 
 Every entry hashes its predecessor, so editing any past goal, vote, or
@@ -82,7 +83,7 @@ Expected:
 }
 ```
 
-This recomputes the SHA-256 of all 75 shipped files (since
+This recomputes the SHA-256 of all 77 shipped files (since
 v1.6.0 including `.github/workflows/ci.yml`), checks them
 against `transparency/release-manifest.json`, and checks that the
 manifest's own hash is anchored in the ledger as a `release` event.
@@ -135,7 +136,7 @@ python3 -m swarm650 verify --ledger /tmp/audit-ledger.jsonl
 python3 -m swarm650 board list
 ```
 
-Expected at v1.6.0: four seeded goals, each `status: "voting"` with
+Expected at v1.7.0: four seeded goals, each `status: "voting"` with
 tally 1 approve / 0 reject, quorum 3 not met — and each tally breaks
 down as 0 github-verified / 1 self-asserted. Three of them carry a
 progress note saying the work shipped (local-model adapter and this
@@ -225,7 +226,7 @@ ls /tmp/swarm650-export
 ```
 
 Expected summary: `"agents": 10000`, `"squads": 100`,
-`"board_goals": 4`, `"ledger_entries": 56`,
+`"board_goals": 4`, `"ledger_entries": 57`,
 `"ledger_valid": true`, and six files (`export.json`,
 `board_goals.csv`, `ledger_events.csv`,
 `reputation_leaders.csv`, `roster_roles.csv`,
@@ -327,13 +328,13 @@ cannot also rewrite):
 ```bash
 HEAD=$(tail -1 transparency/ledger.jsonl | python3 -c \
   'import json,sys; print(json.load(sys.stdin)["hash"])')
-python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 56
+python3 -m swarm650 verify --expect-head "$HEAD" --expect-entries 57
 echo "exit=$?"
-python3 -m swarm650 verify --expect-entries 55
+python3 -m swarm650 verify --expect-entries 56
 echo "exit=$?"
 ```
 
-Expected: first `"valid": true`, `"entries": 56`, `"errors": []`,
+Expected: first `"valid": true`, `"entries": 57`, `"errors": []`,
 `exit=0`; second `"valid": false` with an error naming the count
 mismatch, `exit=1`. Methodology and the full actual run:
 [docs/SIMULATION.md](SIMULATION.md).
@@ -420,7 +421,7 @@ print('external urls:', len(urls),
 for needle in ("10,000 deterministic lightweight agents",
                "pass-with-known-gaps",
                "0 orders", "net ₹0", "net $0",
-               "G-51fac1605f", "56 entries", "chain valid",
+               "G-51fac1605f", "57 entries", "chain valid",
                "https://kunal650.github.io/captain650-swarm/",
                "captain650-janata"):
     print(repr(needle), needle in page)
@@ -441,9 +442,9 @@ board goals and ledger status are rendered from the same public
 files the CLI reads, so the page cannot claim numbers the repo
 does not back up. Regenerate twice and diff: identical bytes.
 Honest circularity, as with the sample audit: the shipped
-`docs/index.html` snapshot was generated before the v1.6.0
-release event was anchored, so it shows 55 ledger entries; a
-fresh regeneration shows 56. The page is **live on GitHub
+`docs/index.html` snapshot was generated before the v1.7.0
+release event was anchored, so it shows 56 ledger entries; a
+fresh regeneration shows 57. The page is **live on GitHub
 Pages** at https://kunal650.github.io/captain650-swarm/ and CI
 is running on GitHub (workflow added via the web UI on
 2026-12-27, run #1 started; live runs at
@@ -498,13 +499,42 @@ the same command. A suggestion is not a quote, not a charge, and
 not a promise of availability — the full inquiry-to-refund
 procedure is [RUNBOOK.md](RUNBOOK.md).
 
-## 15. The test suite (~30 seconds)
+## 15. Target audit: the free scan on any directory (~30 seconds)
+
+```bash
+python3 -m swarm650 audit --target . | python3 -c \
+  'import json,sys; r=json.load(sys.stdin); \
+   print(r["verdict"], r["summary"])'
+mkdir -p /tmp/bare-agent-repo && echo "print('hi')" > /tmp/bare-agent-repo/main.py
+python3 -m swarm650 audit --target /tmp/bare-agent-repo | python3 -c \
+  'import json,sys; r=json.load(sys.stdin); \
+   print(r["verdict"], r["summary"])'
+python3 -m swarm650 audit --target /tmp/bare-agent-repo --markdown | head -20
+```
+
+Expected: on this repo, `pass` with 14 pass, 0 fail, 0 known
+gaps; on the bare directory, `pass-with-known-gaps` with 5
+pass, 0 fail, 9 known gaps (missing docs, CI, tests,
+transparency log, dependency manifest, and no prompt/tool/
+budget/human-approval mentions) — gaps reported, not a crash.
+The scan is read-only and offline: no target code is executed,
+symlinks are never followed, `.git`/`node_modules`/virtualenvs
+are skipped, reads are capped (512 KiB per file, 5,000 files,
+64 MiB total) with truncation noted in the
+`target-scan-coverage` finding, and secret-shaped strings are
+reported as `file:line` + pattern kind only — plant one in a
+copy and the report names the location while the value appears
+nowhere in the output (exit `1`). Mentions are observations,
+not proof of enforcement, and the scan is advisory, not a
+security certification.
+
+## 16. The test suite (~30 seconds)
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: `Ran 141 tests` and `OK`. The tests mock all HTTP — nothing
+Expected: `Ran 147 tests` and `OK`. The tests mock all HTTP — nothing
 in the suite touches the network, a model, or an API key.
 
 ## What this audit does and does not prove
@@ -525,7 +555,9 @@ report hash you just recomputed yourself, and a landing page
 files, with no JavaScript and no external assets, and a client
 intake kit (section 14) that accepts only non-sensitive scoping
 facts, rejects secrets/PII-shaped fields in code, and produces
-a deterministic suggested offer while recording nothing.
+a deterministic suggested offer while recording nothing, and a
+target audit (section 15) that scans any local directory
+read-only without executing its code or echoing secret values.
 
 It does not prove the 10,000 agents are 10,000 large models (they are
 lightweight registered agents; real model workers are batched and

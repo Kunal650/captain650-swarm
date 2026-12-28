@@ -4,6 +4,31 @@ All notable changes to Captain650 Swarm. Versions are anchored in the
 public transparency ledger from v0.4 onward; see
 `transparency/release-manifest.json` and `python3 -m swarm650 release --verify`.
 
+## v1.7.0 — Target audit: the free scan runs on client repos
+
+- `python3 -m swarm650 audit --target DIR` (additive; the
+  sample self-audit is unchanged) runs the Free Transparency
+  Scan on any local agent-project directory: 14 read-only,
+  offline, deterministic checks — README/license/security/
+  contributing, CI workflow, tests, secret-shaped strings
+  (reported as `file:line` + pattern kind, values never copied
+  into the report, obvious placeholders not flagged), committed
+  `.env`, transparency/audit log, dependency manifest,
+  TODO/FIXME density, large binaries, and agent-relevant
+  observations (prompt material, tool definitions,
+  budget/rate-limit mentions, human-approval mentions).
+  No target code is executed, symlinks are never followed,
+  `.git`/`node_modules`/virtualenvs are skipped, and
+  file/count/total caps are noted when hit. `fail` is reserved
+  for secret-shaped strings or a committed `.env`; the rest are
+  known gaps. JSON + Markdown, same report format and hash as
+  the sample audit. On this repo itself the target scan passes
+  14/14; on a bare directory it reports the gaps instead of
+  crashing. Advisory pattern scan, not a security
+  certification. Revenue still zero; no client is invented.
+- API.md, AUDIT.md, README, FAQ, EARNING, RUNBOOK, ROADMAP and
+  TRANSPARENCY (point 22) updated; dashboard regenerated.
+
 ## v1.6.0 — Truth update: Pages live, CI running
 
 - GitHub Pages is live at https://kunal650.github.io/captain650-swarm/

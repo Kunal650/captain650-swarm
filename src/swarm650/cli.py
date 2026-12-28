@@ -8,6 +8,8 @@ from .board import Board, CHOICES, STATUSES
 from .reputation import reputation_report
 from .workers import LocalModelWorker
 from .audit import render_audit_markdown, run_audit
+from .target_audit import (render_target_audit_markdown,
+                           run_target_audit)
 from .benchmark import run_benchmark
 from .simulate import SCENARIO_NAMES, run_simulation
 from .export import write_export
@@ -331,6 +333,11 @@ def _main(argv=None):
                     default="transparency/release-manifest.json")
     au.add_argument("--markdown", action="store_true",
                     help="print the Markdown rendering instead of JSON")
+    au.add_argument("--target", default=None, metavar="DIR",
+                    help="audit any local agent-project directory "
+                         "instead of this repo: read-only, offline, "
+                         "deterministic free Transparency Scan "
+                         "(v1.7); other audit options are ignored")
     ik = sub.add_parser("intake", help="client intake kit: "
                         "non-sensitive scoping in, deterministic "
                         "offer suggestion out; local only, records "
@@ -609,17 +616,23 @@ def _main(argv=None):
         print(json.dumps(out, indent=2))
     elif args.cmd == "audit":
         try:
-            out = run_audit(root=args.root, agents=args.agents,
-                            ledger=args.ledger, board=args.board,
-                            registry=args.registry,
-                            templates=args.templates,
-                            offers=args.offers, revenue=args.revenue,
-                            manifest=args.manifest)
+            if args.target:
+                out = run_target_audit(args.target)
+            else:
+                out = run_audit(root=args.root, agents=args.agents,
+                                ledger=args.ledger, board=args.board,
+                                registry=args.registry,
+                                templates=args.templates,
+                                offers=args.offers,
+                                revenue=args.revenue,
+                                manifest=args.manifest)
         except ValueError as exc:
             print(json.dumps({"error": str(exc)}), file=sys.stderr)
             return 2
         if args.markdown:
-            print(render_audit_markdown(out), end="")
+            render = (render_target_audit_markdown if args.target
+                      else render_audit_markdown)
+            print(render(out), end="")
         else:
             print(json.dumps(out, indent=2))
         return 1 if out["verdict"] == "fail" else 0

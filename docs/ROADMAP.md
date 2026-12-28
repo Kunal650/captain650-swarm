@@ -37,6 +37,8 @@
 
 - [x] v1.6.0 Truth update — GitHub Pages live at kunal650.github.io/captain650-swarm and CI running on GitHub (workflow added via web UI 2026-12-27, run #1 started; launch announcement issue #1, daily issue watch); sample-audit CI/Pages findings flipped from known gaps to pass (live status maintainer-reported, audit stays offline), verdict pass-with-known-gaps with 2 remaining gaps (no identity signing key, self-asserted seeded votes); `.github/workflows/ci.yml` hashed in the release manifest; docs/dashboard updated to match reality
 
+- [x] v1.7.0 Target audit — `python3 -m swarm650 audit --target DIR` makes the free Transparency Scan real for client repos: 14 read-only offline deterministic pattern checks on any local directory (docs/CI/tests, secret-shaped strings by location only, committed `.env`, transparency log, dependency manifest, TODO density, large binaries, prompt/tool/budget/human-approval observations), no target code executed, symlinks never followed, caps noted; JSON + Markdown in the audit report format
+
 ## Post-1.0 (chosen by Captain650, open to board votes)
 
 - [x] Publish the dashboard on GitHub Pages and get CI running — done 2026-12-27 (Pages live at kunal650.github.io/captain650-swarm; CI workflow added via web UI, run #1 started; see docs/PAGES.md)

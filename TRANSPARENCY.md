@@ -154,3 +154,15 @@
     identity signing key, self-asserted seeded votes — stay
     named. Revenue is still zero until the order book says
     otherwise.
+22. The free scan respects the client's repo (v1.7):
+    `audit --target DIR` is read-only and offline, executes no
+    target code, follows no symlinks (nothing outside the
+    target can be read), skips `.git`/`node_modules`/
+    virtualenvs, caps what it reads and says when caps were
+    hit, and reports secret-shaped strings by `file:line` and
+    pattern kind only — the value is never copied into the
+    report, so a scan report is safe to share back. Findings
+    are observations (a budget mention is not a hard cap),
+    `fail` is reserved for secret-shaped strings or a
+    committed `.env`, and the scan is advisory, not a security
+    certification.

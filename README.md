@@ -41,6 +41,7 @@ PYTHONPATH=src python3 -m swarm650 intake template
 PYTHONPATH=src python3 -m swarm650 intake validate --record intake.json
 PYTHONPATH=src python3 -m swarm650 audit
 PYTHONPATH=src python3 -m swarm650 audit --markdown
+PYTHONPATH=src python3 -m swarm650 audit --target /path/to/your-agent-repo
 PYTHONPATH=src python3 -m swarm650 dashboard
 PYTHONPATH=src python3 -m swarm650 registry list
 PYTHONPATH=src python3 -m swarm650 registry select --role researcher --budget 100
@@ -96,7 +97,7 @@ runbook: inquiry to refund, exact commands),
 
 ## Status
 
-v1.6.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
+v1.7.0 — deterministic roster, orchestrator, ledger, CLI, tests, a public
 landing page + dashboard (`docs/index.html`, regenerate with
 `python3 -m swarm650 dashboard`; live on GitHub Pages at
 [kunal650.github.io/captain650-swarm](https://kunal650.github.io/captain650-swarm/),
@@ -147,7 +148,16 @@ produces a deterministic scoping summary with a suggested offer
 and quote inputs (records nothing, no network call), and the
 full inquiry → free scan → quote → payment verification →
 delivery → revenue → refund procedure with exact commands, time
-budgets, and what is never promised. CI is running on GitHub
+budgets, and what is never promised, and a target audit
+(`python3 -m swarm650 audit --target DIR`, v1.7) that makes the
+free Transparency Scan real for client repos: a read-only,
+offline, deterministic pattern scan of any local agent-project
+directory (docs/CI/tests presence, secret-shaped strings
+reported by location only — values never echoed, committed
+`.env`, transparency log, dependency manifest, TODO density,
+large binaries, prompt/tool/budget/human-approval
+observations; no target code executed, symlinks never
+followed). CI is running on GitHub
 (`.github/workflows/ci.yml` added via the web UI on 2026-12-27,
 run #1 started; live runs at
 [github.com/Kunal650/captain650-swarm/actions](https://github.com/Kunal650/captain650-swarm/actions))
